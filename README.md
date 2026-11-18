@@ -249,3 +249,7 @@ Some tests open local sockets. In a restricted sandbox that forbids this they fa
 - [backend/README.md](backend/README.md): API reference and error codes.
 - [vscode-extension/README.md](vscode-extension/README.md): extension features, context and file rules, developer notes.
 - [docs/LIMITATIONS.md](docs/LIMITATIONS.md): known limitations and risks.
+
+## Milestone status
+
+**MS-00: COMPLETE.** Independent Claude Code review PASS and project-owner closure approval are recorded in [docs/VERIFICATION.md §5.10](docs/VERIFICATION.md). Existing test evidence and supplementary limitations remain unchanged. **MS-01 is not started or authorized by this closure**; its scope/owner decisions remain separate. See the [Master Plan](docs/development-plan/00_MASTER_PLAN.md).
