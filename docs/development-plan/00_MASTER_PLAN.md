@@ -551,7 +551,7 @@ See Section 15. In short: inference engine and models, topology, identity, TLS, 
 | Local AI chat (existing) | CAP-01, 06, 40 | preserved |
 | Secure workspace context | CAP-15, 16, 17, 19, 22 | MS-03 |
 | Streaming and cancellation | CAP-02, 03, 04, 05, 10 | MS-01 |
-| Safe logging, readiness, admission cap | CAP-07, 08, 13, 57 | MS-02 |
+| End-to-end diagnostic logging (§9.5), readiness, admission cap | CAP-07, 08, 13, 57 | MS-02 |
 | Conversation history | CAP-23, 24, 25, 26, 41 | MS-04, MS-05 |
 | Structured code edit proposals | CAP-29, 30, 45 | MS-06, MS-07 |
 | Native VS Code diff | CAP-31 | MS-08 |
@@ -569,10 +569,56 @@ Model-driven tools, any agent loop, multi-file or new-file edits, content search
 3. All requirements the owner set for V1 behaved as written when tested against a real local model.
 4. `docs/ARCHITECTURE.md` and `docs/LIMITATIONS.md` match the implementation.
 5. The release is labelled "local, single-user, not RISE-approved".
+6. End-to-end diagnostic coverage L-01…L-09 (§9.5), including fault localization and confidentiality tests, passes with recorded evidence at MS-11. Implementation alone is insufficient: tests, supporting evidence, independent Claude review and owner approval are mandatory. Missing mandatory evidence blocks V1 closure; no supplementary measurement is silently promoted to a completed result.
 
 ### 9.4 V1.x optional backlog (not a gate)
 
 **B-1 Bounded content search (CAP-18).** Literal search inside permitted files, with caps on files, bytes, matches and time. Results show path and line, never auto-attach, and open the source in the editor. Same denylist as CAP-15. Build only on demonstrated need (CONF-02).
+
+### 9.5 Mandatory V1 end-to-end diagnostic logging [P]
+
+**Status: proposed / UNVERIFIED.** The following are requirements and planned tests, not executed results or changes to MS-00 evidence. CAP-57 remains owned by Section 09 with its foundation at MS-02; later milestones extend that same format, not a second logging system. Architecture, dependencies and scope gates remain unchanged. In particular, this refinement does not resolve C-09/MS-01 or authorize streaming implementation.
+
+**Format and confidentiality.** Use one versioned structured event format across extension, HTTP client, FastAPI and adapter: `schema_version`, UTC timestamp, component, fixed event/operation name, severity, lifecycle stage/outcome, available correlation IDs, duration with units and stable error classification. Use monotonic clocks for local durations; do not subtract cross-process timestamps to invent stage timings. Fields not applicable or observable must be explicitly unavailable with a safe reason, never fabricated or zero-filled. Record only allowlisted metadata, bounded in size; validate all externally supplied values. Model identity is a safe approved tag/digest, never a raw configured URL/path. Error details use safe codes and fixed explanations, not raw exceptions, stack locals, request bodies or provider error bodies. Distinguish measured counters/timings, labelled estimates with method, and unavailable metrics; record measurement boundary and sample conditions.
+
+Never log source, prompts, full model responses, transcripts, attachments/file contents, diffs, sensitive paths (including relative paths), credentials, secrets, confidential addresses or sensitive configuration values. This applies to application, access, adapter and extension output, error reporting and any diagnostic export; a hashed path/content fingerprint is not a substitute for permission. Product edit-approval hashes remain governed by the existing approval contract and need not be logged. Diagnostic instrumentation must not alter security, approval, cancellation or request outcomes.
+
+**Local access and storage.** MS-02 must document how a developer locates and correlates extension diagnostic output and backend local output using existing facilities, with no logging service or automatic upload. Default to bounded local session diagnostics, no application-managed persistent log files or transcripts. Use explicit byte/event caps and deterministic eviction with a safe dropped-event count; logging failure or a full buffer must not leave a request busy or expose payloads through fallback logging. Test cap exhaustion and access/disposal behavior. Document any host-managed output persistence and its access/clearing limits; do not claim session-only retention if the host persists it. Persistent files, retention duration, rotation settings, access expansion and exports require applicable owner/RISE approval under D-13 before activation; if authorized, verify finite total size, rotation, expiry/deletion and restricted access. Until then persistent logging stays off. No Grafana, Elasticsearch, OpenTelemetry, cloud telemetry, logging server or new dependency is authorized; any demonstrated need requires separate owner approval (A-08). Operational diagnostics do not introduce the Enterprise audit trail (CAP-52).
+
+| ID | Required diagnostic coverage | Measurable acceptance / planned evidence |
+|---|---|---|
+| L-01 | Request start, stage transitions, completion, failure, timeout and cancellation. | Synthetic success and each terminal failure/cancel case produce ordered stage events and exactly one logical terminal outcome per component that can observe it; correlated records distinguish disconnected/unknown upstream outcome from completion. No duplicate completion or stuck busy state. |
+| L-02 | Locate slow/failing extension, HTTP transport, FastAPI, adapter or Ollama boundary. | Inject a distinct failure and controlled delay at each boundary; diagnostic-only investigation identifies the correct stage/error class in every case and reports measured local duration. Attribute time to Ollama processing only where counters support it; otherwise label upstream round-trip/unknown cause. |
+| L-03 | Safe model identity, total request, inference and first-token durations, prompt/output token counts, pre-check overhead, model errors/timeouts. | Synthetic provider counters and controlled timings match recorded values within a tolerance fixed in the task contract; real-model samples record model, hardware, settings, count and conditions. TTFT states its boundary (adapter token receipt versus visible UI); whole-response routes mark TTFT unavailable. Counts/throughput are measured, estimated or unavailable explicitly; pre-check and generation timings remain separate, no invented queue/GPU timing. |
+| L-04 | Stream start/end, interruption/error, user Stop, downstream close, upstream cancellation attempt and observed outcome. | Inject midstream error, disconnect, idle timeout and repeated Stop; each has distinct correlated events and one UI terminal state. A mock proves connection close only; real-Ollama evidence separately records upstream generation termination YES/NO/UNVERIFIED and observation method. Never label an attempted abort as verified inference/GPU stop. |
+| L-05 | Proposal creation/rejection, validation result, diff preview, native approval/rejection, apply success/failure and stale/security refusal. | At MS-07…MS-10, exercise each applicable event and negative path; records identify safe proposal/operation IDs and typed refusal without code, paths or diff text. Rejection/refusal causes zero unauthorized writes; apply outcome matches actual buffer result. A diagnostic event never grants approval. |
+| L-06 | Stable codes and safe technical context support likely-cause investigation. | A documented mapping distinguishes validation/size refusal, unavailable backend/provider, missing model, timeout, malformed response/stream, busy, stale edit and policy refusal. From captured diagnostics alone a reviewer localizes every injected case and its likely cause, marking ambiguous causes unknown instead of generic success or invented certainty. |
+| L-07 | Unexpected exceptions, unhandled failures and startup/shutdown problems; recoverable versus process failure. | Controlled handler/client/adapter exceptions and isolated startup/configuration/shutdown failures identify component, operation, safe exception classification and recovery/process outcome without payload echoes. Test logging initialization/failure paths. Document that pre-initialization crashes, hard termination and unflushed output may not be captured; absence of a terminal record is not success. |
+| L-08 | Correlate extension → FastAPI → adapter while keeping server-authoritative IDs. | Two concurrent synthetic requests and a stale/late response do not cross-correlate. Backend generates its own ID and ignores client attempts to choose it; extension binds a local attempt ID to the returned server ID when available. Pre-response transport failures retain only the local ID. Adapter events use the backend ID; if Ollama cannot propagate it, log local upstream-call boundary/outcome, not claimed upstream tracing. No new session/task/history wire identifiers are required. |
+| L-09 | Safe versions, model availability, backend connectivity, startup configuration state, timeouts, health/readiness and environment incompatibility. | Fixtures for backend down, provider down, missing model, incompatible component versions, invalid configuration and unsupported environment give distinct safe diagnoses. Startup records only allowlisted versions/configuration states, never raw environment variables/addresses. Health/readiness remain bounded and content-free; real environment evidence states its supported-platform limits. |
+
+**Verification and milestone integration.** MS-02 establishes L-01…L-04 and L-06…L-09 for the functionality then present, including diagnostics for MS-01 streaming; it does not move the logging overhaul into MS-01. MS-04/MS-05 add content-free New Chat/reset, turn completion/failure/cancellation, late-event discard, history inclusion/trimming counts and limit-refusal events; tests verify expected transitions/counts without transcript or context. MS-07…MS-10 add L-05 incrementally, including refusal/rejection and security-gate diagnostics at MS-09, without enabling apply early. These are extensions of each milestone's existing scope, not new dependencies. MS-11 verifies L-01…L-09 across all completed V1 paths.
+
+For every applicable fault above, capture all relevant diagnostic sinks with unique synthetic sentinels in prompt, editor context, attachment, history, proposal/model output, path and fake credentials. Assert zero sentinel/payload disclosure on success, validation/provider error, unexpected exception, timeout, stream interruption, disconnect/cancel and edit/refusal paths, including logging failures and cap exhaustion. Tests must also assert required safe events/codes/correlation are present: silence does not pass confidentiality plus usefulness. Use mocks/isolated processes for disruptive faults; real-model checks use synthetic inputs on authorized local services. Record test IDs, injected fault, expected/actual stage/code, diagnostic provenance and limits, commands/environment, sample counts and outcomes. A reviewer following the troubleshooting instructions must identify each representative fault without access to payload content. All these tests and runtime claims remain **UNVERIFIED** until executed; Claude independently reviews evidence and the owner decides acceptance.
+
+### 9.6 V1 capability acceptance coverage [P]
+
+This index supplements, rather than replaces, §6.2 and each milestone's acceptance criteria. Every row requires executed tests and supporting evidence, independent Claude review and owner approval; existing MS-00 evidence retains its original scope. Unimplemented behavior and unexecuted checks remain **UNVERIFIED**.
+
+| Required V1 area | Existing assignment | Measurable release evidence |
+|---|---|---|
+| Local chat and model connectivity | Preserved CAP-01/40; MS-02 readiness | Real local-model no-context response; provider unavailable/missing-model cases distinguished; legacy chat regression passes. |
+| Secure workspace context/file reading | MS-03 | Context summary equals payload; every traversal/symlink/protected/size/race negative case fails closed; no backend path reads. |
+| Streaming | MS-01 | Visible text before completion; split UTF-8/frame tests and one terminal outcome; C-09 decision still required before implementation. |
+| Real cancellation and Stop | MS-01 | UI Stop and actual upstream termination separately observed; timings and YES/NO/UNVERIFIED reported under existing MS-01 acceptance and owner gates, never inferred from disconnect. |
+| Lifecycle, timeouts and errors | MS-01/MS-02 | All defined fault cases end in one visible terminal state; zero overlap/stuck busy; distinct error codes and resource cleanup. |
+| In-memory history/follow-ups | MS-04/MS-05 | Re-resolve preserves state; synthetic real-model follow-up succeeds; deterministic trimming; New Chat removes state; no persistence. |
+| Structured single-file proposals | MS-06/MS-07 | Format decision and measured validity; every malformed/ambiguous/overlap/oversize case rejected; exact candidate text, zero writes. |
+| Native diff preview | MS-08 | Complete snapshot/candidate displayed in native diff; stale detection; reject/close perform zero writes. |
+| Explicit approval/reject/guarded apply | MS-09/MS-10 | Written G-WRITE gate; native hash/version-bound approval; negative cases change no document; positive buffer equals candidate and Undo restores base. |
+| End-to-end diagnostics | MS-02 foundation; MS-04/MS-05, MS-07…MS-10 extensions; MS-11 verification | L-01…L-09 fault localization, correlation, bounded storage and zero-disclosure tests pass with inspectable evidence. |
+| Security/regression | All milestones, especially MS-03/MS-09/MS-10 | SI-01…SI-10 and QG-01…QG-08 checked; existing suites and negative/security tests executed at the reviewed snapshot. |
+| Reliability/compatibility/release | MS-11; MS-CI retains D-18 gate | Execute the documented local setup/troubleshooting procedure and clean-profile end-to-end script; record steps, environment, actual outcomes and pass/fail. Rehearse restoration of the previous working extension package and backend tag and demonstrate working chat after rollback, with version identities and results recorded. Record explicit pass/fail for applicable version compatibility/mismatch and accessibility checks (keyboard, themes, narrow view), plus supported-platform evidence; unsupported environments remain explicitly unverified. |
 
 ---
 
@@ -690,16 +736,16 @@ Model-driven tools, any agent loop, multi-file or new-file edits, content search
 
 #### MS-02 — Safe logging, readiness and admission cap
 - **Objective:** Diagnose failures without code in logs; tell "live" from "ready"; bound the work.
-- **Scope:** structured events with allowlisted fields (timestamp, request ID, operation, status, error code, `duration_ms`, first-token time, queue wait versus inference time, model ID, token counts); log unhandled exceptions content-free (`main.py:123-125`); `GET /v1/ready` with a bounded timeout and short cache, reusing the existing model check (`ollama.py:97-112`); extension shows ready, unavailable, model missing and busy; configurable active-request cap that fails fast with the existing error envelope and a `busy` code; `TrustedHostMiddleware`-style Host allowlist for loopback names (GAP-10).
+- **Scope:** structured events with allowlisted fields (timestamp, request ID, operation, status, error code, `duration_ms`, first-token time, separately measured pre-check/inference durations where observable, model ID, token counts); establish the applicable §9.5 L-01…L-04 and L-06…L-09 diagnostic foundation for currently implemented paths (L-05 edit events remain in MS-07…MS-10), with unavailable timings labelled rather than invented; log unhandled exceptions content-free (`main.py:123-125`); `GET /v1/ready` with a bounded timeout and short cache, reusing the existing model check (`ollama.py:97-112`); extension shows ready, unavailable, model missing and busy; configurable active-request cap that fails fast with the existing error envelope and a `busy` code; `TrustedHostMiddleware`-style Host allowlist for loopback names (GAP-10).
 - **Out of scope:** queue, quotas, metrics stack, audit trail, authentication.
 - **Capabilities:** CAP-57, 07, 08, 13, 06 (busy), 61, 51 (defaults).
 - **Modules affected:** `main.py`, `config.py` (new validated env vars, in the style of `config.py:42-68`), `llm/base.py`, `llm/ollama.py` (timing), `client.ts`, `extension.ts`, `webview.ts`, tests.
 - **Depends on:** MS-01.
 - **Security checks:** logs contain only allowlisted fields and no paths; readiness leaks no internal URLs; Host header outside the allowlist is refused.
-- **Automated tests:** log-capture tests with a sentinel string and a fake token on success, error, stream and cancel paths; readiness for up, Ollama down and model missing; cap enforced and slot released on completion, cancel, error and timeout; Host rejection; old routes unchanged.
+- **Automated tests:** log-capture tests with a sentinel string and a fake token on success, error, stream and cancel paths; readiness for up, Ollama down and model missing; cap enforced and slot released on completion, cancel, error and timeout; Host rejection; old routes unchanged; §9.5 L-01…L-04 and L-06…L-09 tests for request correlation, injected fault/delay localization, metric provenance, cancellation attempts versus observed upstream outcomes, safe exceptions/startup/shutdown, environment/connectivity diagnostics, bounded-log access/disposal and logging failure; assert required safe events as well as zero sentinel leakage.
 - **Manual verification:** stop Ollama (live but not ready); remove the model; saturate the cap and confirm the slot frees after Stop.
-- **Acceptance:** the sentinel appears **0** times in any captured log; the three readiness states are distinguishable; the cap is enforced and released on every exit path; a foreign Host header is refused.
-- **DoD:** DoD-Common, plus a documented list of logged fields.
+- **Acceptance:** the sentinel appears **0** times in any captured log; the three readiness states are distinguishable; the cap is enforced and released on every exit path; a foreign Host header is refused; executed passing evidence covers the applicable §9.5 L-01…L-04 and L-06…L-09 foundation tests, including diagnostic usefulness, correlation and privacy, with observation limits recorded.
+- **DoD:** DoD-Common, plus a documented list of allowlisted fields, the versioned format, local access/storage limits, L-01…L-04 and L-06…L-09 foundation tests and fault-localization/confidentiality evidence in §9.5 for currently implemented paths. Unavailable metrics and unobservable crash/cancel outcomes are labelled explicitly.
 
 #### MS-03 — Context policy and read-path regression
 - **Objective:** Make "what is sent" unambiguous and lock the read-path security with tests.
@@ -730,7 +776,7 @@ Model-driven tools, any agent loop, multi-file or new-file edits, content search
 - **Automated tests:** state transitions; New Chat during streaming; late events ignored; re-resolve replays the transcript; ordering with a hidden view.
 - **Manual verification:** move the view (re-resolve); reload the window and confirm the transcript is gone and the UI does not claim recovery.
 - **Acceptance:** the transcript after re-resolve equals the transcript before (test); a late event after New Chat has no effect; no storage artifact is created.
-- **DoD:** DoD-Common.
+- **DoD:** DoD-Common. Require §9.5 L-01, L-04, L-06 and L-08 conversation-session diagnostics (New Chat/reset, completed/failed/cancelled turns and late-event discard), with passing event/correlation and zero-transcript-leak tests.
 
 #### MS-05 — Multi-turn history and token-budget trimming
 - **Objective:** Follow-up questions work, within the model window and with disclosed trimming.
@@ -749,7 +795,7 @@ Model-driven tools, any agent loop, multi-file or new-file edits, content search
 - **Automated tests:** schema (bad role, oversize, too many turns); prompt order; empty history gives output equal to the legacy output; trimming boundaries (Unicode, long lines, huge latest turn); deterministic oldest-first dropping; only completed turns; legacy payload unchanged.
 - **Manual verification:** a real follow-up that needs the earlier answer; a long conversation shows the trimming notice; after New Chat the model has no memory.
 - **Acceptance:** the follow-up scenario passes on the real model (recorded, synthetic code only); the same input always keeps the same turns (test); no request exceeds the window in tests with mocked counts; legacy payloads give identical results.
-- **DoD:** DoD-Common.
+- **DoD:** DoD-Common. Require §9.5 L-01, L-03, L-06 and L-08 multi-turn/history diagnostics (included/trimmed counts, limit refusal and processing failures), with passing count/correlation and zero-history/context-leak tests.
 
 #### MS-06 — Evaluation harness and edit-format decision
 - **Objective:** Evidence before building edits, in one reusable harness.
@@ -781,7 +827,7 @@ Model-driven tools, any agent loop, multi-file or new-file edits, content search
 - **Automated tests:** validation table (valid, malformed JSON, unknown fields, duplicate original, missing original, overlap, empty original, oversize, CRLF versus LF, Unicode, a model-supplied path rejected); candidate equals base with replacements applied exactly; route contract tests; a static gate proving no write API is imported.
 - **Manual verification:** real-model cases from the MS-06 suite; malformed output falls back to text; hash the target file before and after.
 - **Acceptance:** 100 % of negative cases fail closed with a typed code; file hashes are unchanged after every run; valid proposals yield exactly the candidate text (tests); the real-model validity rate is reported (a threshold applies only if the owner set one).
-- **DoD:** DoD-Common.
+- **DoD:** DoD-Common. Require §9.5 L-05, L-06 and L-08 proposal/validation diagnostics, with passing creation/rejection, typed validation-failure, correlation and zero-content-leak tests; no preview or writes.
 
 #### MS-08 — Native diff preview (no write)
 - **Objective:** Show the entire proposed change in VS Code's own diff editor, still without writing.
@@ -794,7 +840,7 @@ Model-driven tools, any agent loop, multi-file or new-file edits, content search
 - **Automated tests:** provider registration and disposal; state transitions; large diff; Unicode and CRLF; stale detection on a version change; reject leaves the file system unchanged (snapshot compare).
 - **Manual verification:** open the diff, edit the file, confirm it is marked stale, close and reopen repeatedly.
 - **Acceptance:** provider content equals the candidate and snapshot exactly (test); reject or close performs zero writes; stale detection works.
-- **DoD:** DoD-Common.
+- **DoD:** DoD-Common. Require §9.5 L-05, L-06 and L-08 diff-preview, rejection/close and stale-refusal diagnostics, with passing event/correlation and zero-diff-content-leak tests; no apply.
 
 #### MS-09 — Write-path security gate
 - **Objective:** Prove the safety properties **before any write code exists**.
@@ -807,7 +853,7 @@ Model-driven tools, any agent loop, multi-file or new-file edits, content search
 - **Automated tests:** the policy matrix; spoofed webview messages ignored at the host boundary; the apply-invariant tests exist and run against a stub that always refuses.
 - **Manual verification:** an owner walk-through of the threat model.
 - **Acceptance:** the threat model is owner-approved; the policy matrix passes; **the owner opens G-WRITE in writing**.
-- **DoD:** DoD-Common, plus the written gate decision.
+- **DoD:** DoD-Common, plus the written gate decision. Require §9.5 L-05, L-06 and L-08 write-policy refusal diagnostics, with passing protected/stale/spoofed-request security tests asserting typed refusal, correlation, zero content/path leakage and zero writes against the refusing stub; no production apply functionality.
 
 #### MS-10 — Approval and guarded apply
 - **Objective:** Apply exactly the reviewed change after explicit approval, and only if nothing changed.
@@ -820,7 +866,7 @@ Model-driven tools, any agent loop, multi-file or new-file edits, content search
 - **Automated tests:** SEC-11, 12, 13, 17; stale document; unsaved changes; two concurrent proposals; `applyEdit` returning false; reject leaves byte-equal files; no other file changed (workspace snapshot compare).
 - **Manual verification:** end-to-end with the real model; Undo restores the base; edit during preview is refused; reloading the extension drops the pending proposal.
 - **Acceptance:** every negative case refuses with zero document change; the positive case yields buffer equal to the candidate and Undo returns the exact base; the static gate finds no filesystem write call; the Claude Code review of the write path has no unresolved Critical or High finding.
-- **DoD:** DoD-Common, plus **G-WRITE evidence** attached.
+- **DoD:** DoD-Common, plus **G-WRITE evidence** attached. Require §9.5 L-05, L-06 and L-08 native approval/rejection, guarded apply, stale/security refusal and apply-failure diagnostics, with passing event/correlation and zero-content-leak tests matching actual buffer outcomes.
 
 #### MS-11 — V1 release candidate
 - **Objective:** A documented, reproducible, reversible V1.
@@ -830,9 +876,9 @@ Model-driven tools, any agent loop, multi-file or new-file edits, content search
 - **Modules affected:** docs; small version-check code if the owner approves.
 - **Depends on:** MS-02, MS-05, MS-10.
 - **Security checks:** the full SI-01…SI-10 pass; static gates clean.
-- **Automated tests:** everything above, executed.
+- **Automated tests:** everything above, executed; the §9.5 L-01…L-09 end-to-end fault-injection, correlation, bounded-log and confidentiality matrix covers every completed V1 feature, including history and edit paths.
 - **Manual verification:** the end-to-end script on a clean machine profile; accessibility checks (keyboard, themes, narrow view).
-- **Acceptance:** all QG items have attached evidence; no open Critical or High Claude Code finding without an owner decision.
+- **Acceptance:** all QG items have attached evidence; §9.5 diagnostic coverage/localization and zero-disclosure tests pass and the §9.6 capability evidence is complete; no open Critical or High Claude Code finding without an owner decision.
 - **DoD:** DoD-Common, plus the release labelled "local, single-user, not RISE-approved".
 
 #### MS-CI — CI gate (parallel track)
