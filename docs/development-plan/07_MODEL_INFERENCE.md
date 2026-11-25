@@ -87,7 +87,7 @@ The November 2026 static review of the prototype described the following. **Veri
 | Ollama integration | Calls local Ollama chat API | `backend/app/llm/ollama.py` | Implemented baseline |
 | Default coding model | `qwen2.5-coder:7b` | environment/config and `/v1/model-info` | Configured; operational verification needed |
 | Model endpoint policy | Loopback HTTP restriction | `backend/app/config.py` | Implemented local security constraint |
-| Context/window discovery | Ollama-specific checks and token pre-check | `backend/app/llm/ollama.py` | Partial; cost unmeasured |
+| Context/window discovery | Ollama-specific checks and token pre-check | `backend/app/llm/ollama.py` | Partial; cost unmeasured at the historical source-only review. Token pre-check overhead was measured in P02, with a mean of 0.066717 seconds under the tested conditions (see docs/VERIFICATION.md §5.4). This sampled local measurement is not a performance guarantee or a RISE GX10 result. |
 | Streaming | `stream:false` and buffered client response | `ollama.py`, `client.ts` | Missing |
 | Cancellation | Client timeout only; upstream cancel unverified | `client.ts`, adapter | Missing/unverified |
 | Structured edits/tool calls | Model tool API has not been evaluated | `docs/LIMITATIONS.md`, schemas | Missing |

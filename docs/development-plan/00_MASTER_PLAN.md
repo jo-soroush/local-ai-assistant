@@ -91,10 +91,10 @@
 | C-05 | The model gets no unrestricted filesystem or shell access. | Owner brief; `AGENTS.md` |
 | C-06 | Any file modification needs explicit user approval. | Owner brief; `AGENTS.md` |
 | C-07 | Extend the existing Python/FastAPI and TypeScript stack. Keep it simple, maintainable, testable. | Owner brief; `AGENTS.md` |
-| C-08 | Workflow: **Codex implements and tests; Claude Code independently reviews code, security, and architecture read-only; the owner gives final approval and makes milestone decisions for each card; stop after each card.** | `AGENTS.md`; `CLAUDE.md` |
+| C-08 | Workflow: **Codex implements and tests; Claude Code independently reviews code, security, and architecture read-only; the owner gives final approval and makes milestone decisions for each card; stop after each card.** Each MS-xx milestone requires separate, explicit project-owner authorization before implementation. Approval of a C01–C06 card does not authorize an MS-xx milestone, and vice versa. | `AGENTS.md`; `CLAUDE.md` |
 | C-09 | The prototype constraints in the cards doc (loopback only, no authentication platform, no streaming/queues) stay in force until the owner approves the Enterprise track. | Cards doc §1, §5 |
 
-Note: `CLAUDE.md`, `AGENTS.md` and the cards doc are git-ignored local files (`.gitignore:11-12`). They are the working agreement but are not in version control.
+Note: `CLAUDE.md`, `AGENTS.md` and the cards doc are git-ignored local files (`.gitignore:10-12`). They are the working agreement but are not in version control.
 
 ### 3.2 Architecture rules adopted by this plan [P]
 
