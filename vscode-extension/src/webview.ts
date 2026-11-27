@@ -29,6 +29,8 @@ export function getWebviewHtml(nonce: string, cspSource: string): string {
 <div id="att"><button id="attach">Attach workspace file…</button> <span id="attText"></span> <button id="detach" hidden>Remove</button></div>
 <textarea id="input" placeholder="Ask the assistant (Ctrl/Cmd+Enter to send)"></textarea>
 <button id="send">Send</button>
+<button id="stop" hidden>Stop</button>
+<span id="status" role="status"></span>
 <script nonce="${nonce}">
   const vscode = acquireVsCodeApi();
   const log = document.getElementById('log');
@@ -75,9 +77,21 @@ export function getWebviewHtml(nonce: string, cspSource: string): string {
     d.textContent = label + ': ' + text;
     log.appendChild(d);
   }
+  let busy = false;
+  let activeId;
+  let partial;
+  const sendButton = document.getElementById('send');
+  const stopButton = document.getElementById('stop');
+  const status = document.getElementById('status');
+  stopButton.addEventListener('click', () => vscode.postMessage({ type: 'stop' }));
+  function setBusy(value) {
+    busy = value; sendButton.disabled = value; stopButton.hidden = !value;
+  }
   function send() {
+    if (busy) { return; }
     const text = input.value;
     if (!text.trim()) { return; }
+    setBusy(true);
     add('user', 'You', text);
     vscode.postMessage({ type: 'ask', text, useContext: useContext.checked });
     input.value = '';
@@ -88,7 +102,23 @@ export function getWebviewHtml(nonce: string, cspSource: string): string {
   });
   window.addEventListener('message', (e) => {
     if (!e.data) { return; }
-    if (e.data.type === 'reply') { add('assistant', 'Assistant', e.data.text); }
+    if (e.data.type === 'requestRejected') {
+      if (busy && activeId === undefined) { setBusy(false); status.textContent = 'Request not accepted'; }
+    }
+    else if (e.data.type === 'streamBegin') {
+      activeId = e.data.id; setBusy(true); status.textContent = 'Connecting';
+      partial = document.createElement('div'); partial.className = 'msg assistant';
+      partial.textContent = 'Assistant: '; log.appendChild(partial);
+    }
+    else if (e.data.type === 'streamState' && e.data.id === activeId) { status.textContent = 'Streaming'; }
+    else if (e.data.type === 'streamToken' && e.data.id === activeId) { partial.textContent += e.data.text; }
+    else if (e.data.type === 'streamEnd' && e.data.id === activeId) {
+      if (e.data.state !== 'completed') { partial.textContent += e.data.state === 'cancelled' ? ' [Stopped]' : ' [Failed]'; }
+      else if (e.data.finishReason === 'length') { partial.textContent += ' [Response cut off at token limit]'; }
+      status.textContent = e.data.state === 'cancelled' ? 'Stopped' : e.data.state === 'failed' ? 'Failed' : 'Completed';
+      activeId = undefined; setBusy(false);
+    }
+    else if (e.data.type === 'reply') { add('assistant', 'Assistant', e.data.text); }
     else if (e.data.type === 'error') { add('error', 'Error', e.data.text); }
     else if (e.data.type === 'note') { add('note', 'Sent', e.data.text); }
     else if (e.data.type === 'attachment') {

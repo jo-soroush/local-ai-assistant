@@ -1,9 +1,10 @@
 import * as crypto from "crypto";
 import * as vscode from "vscode";
-import { BackendError, BackendOfflineError, DEFAULT_BACKEND_URL, DEFAULT_TIMEOUT_MS, getModelInfo, postChat } from "./client";
+import { BackendError, BackendOfflineError, DEFAULT_BACKEND_URL, DEFAULT_TIMEOUT_MS, getModelInfo } from "./client";
 import { ContextResult, EditorTracker, extractContext } from "./context";
 import { Outbox, ViewHolder } from "./view";
 import { getWebviewHtml } from "./webview";
+import { ActiveRequest, postChatStream } from "./stream";
 import {
   Attachment,
   AttachmentStore,
@@ -16,6 +17,8 @@ import {
   sameFolders,
   searchFiles,
 } from "./workspace";
+
+const requests = new WeakMap<vscode.WebviewView, ActiveRequest>();
 
 export const CHAT_VIEW_ID = "riseAssistant.chatView";
 
@@ -177,57 +180,80 @@ async function handleMessage(view: vscode.WebviewView, msg: unknown): Promise<vo
     dropAttachment();
     return;
   }
-  if (!m || m.type !== "ask" || typeof m.text !== "string") {
+  const lifecycle = requests.get(view)!;
+  if (m?.type === "stop") {
+    const id = lifecycle.stop();
+    if (id !== undefined) { postTo(view, { type: "streamEnd", id, state: "cancelled" }); }
     return;
   }
+  if (!m || m.type !== "ask" || typeof m.text !== "string") {
+    if (m?.type === "ask") { postTo(view, { type: "requestRejected" }); }
+    return;
+  }
+  const ticket = lifecycle.begin();
+  if (!ticket) { postTo(view, { type: "requestRejected" }); return; }
+  const fail = (text: string) => {
+    if (lifecycle.finish(ticket.id, "failed")) {
+      postTo(view, { type: "error", text });
+      postTo(view, { type: "streamEnd", id: ticket.id, state: "failed" });
+      postTo(view, { type: "requestRejected" }); // also releases a pre-acknowledgement UI wait
+    }
+  };
   // A reply that arrives after this view was disposed (or replaced) is dropped, not posted to a dead webview.
   const post = (message: WebviewMessage) => postTo(view, message);
 
-  // Context is attached only when the user asked for it; if it is unusable, send nothing.
-  let attached;
-  if (m.useContext === true) {
-    const r = currentContext();
-    if (!r.ok) {
-      post({ type: "error", text: r.message });
-      return;
-    }
-    attached = r.context;
-    post({ type: "note", text: r.summary });
-  }
-
-  // The attached file is re-read now. If that fails, nothing is sent: never ask without the file.
-  // It is consumed before the first await, so a late reply cannot clear a newer attachment.
-  let toolResults;
-  const att = attachments.peek();
-  if (att) {
-    const read = rereadAttachment(att, workspaceFolders());
-    if (!read.ok) {
-      post({ type: "error", text: `Attached file could not be read, nothing was sent. ${read.error.message} Remove it or attach it again.` });
-      return;
-    }
-    attachments.take();
-    showAttachment(undefined);
-    toolResults = [read.result];
-    post({
-      type: "note",
-      text: `read_file · ${read.result.path}:${read.result.start_line}–${read.result.end_line} · ${read.result.text.length.toLocaleString("en-US")} chars (attached by you)`,
-    });
-  }
-
-  const cfg = vscode.workspace.getConfiguration("riseAssistant");
   try {
-    const result = await postChat(
-      cfg.get<string>("backendUrl", DEFAULT_BACKEND_URL),
-      m.text,
-      cfg.get<number>("requestTimeoutMs", DEFAULT_TIMEOUT_MS),
-      attached,
-      toolResults
+    post({ type: "streamBegin", id: ticket.id });
+    // Context is attached only when the user asked for it; if it is unusable, send nothing.
+    let attached;
+    if (m.useContext === true) {
+      const r = currentContext();
+      if (!r.ok) {
+        fail(r.message);
+        return;
+      }
+      attached = r.context;
+      post({ type: "note", text: r.summary });
+    }
+
+    // The attached file is re-read now. If that fails, nothing is sent: never ask without the file.
+    // It is consumed before the first await, so a late reply cannot clear a newer attachment.
+    let toolResults;
+    const att = attachments.peek();
+    if (att) {
+      const read = rereadAttachment(att, workspaceFolders());
+      if (!read.ok) {
+        fail(`Attached file could not be read, nothing was sent. ${read.error.message} Remove it or attach it again.`);
+        return;
+      }
+      attachments.take();
+      showAttachment(undefined);
+      toolResults = [read.result];
+      post({
+        type: "note",
+        text: `read_file · ${read.result.path}:${read.result.start_line}–${read.result.end_line} · ${read.result.text.length.toLocaleString("en-US")} chars (attached by you)`,
+      });
+    }
+
+    const cfg = vscode.workspace.getConfiguration("riseAssistant");
+    await postChatStream(
+      cfg.get<string>("backendUrl", DEFAULT_BACKEND_URL), m.text, ticket.signal,
+      (event) => {
+        if (!lifecycle.isCurrent(ticket.id)) { return; }
+        if (event.type === "start" && lifecycle.started(ticket.id)) {
+          post({ type: "streamState", id: ticket.id, state: "streaming" });
+        }
+        if (event.type === "token") { post({ type: "streamToken", id: ticket.id, text: event.text }); }
+        if (event.type === "done" && lifecycle.finish(ticket.id)) {
+          post({ type: "streamEnd", id: ticket.id, state: "completed", finishReason: event.finish_reason });
+        }
+      }, cfg.get<number>("requestTimeoutMs", DEFAULT_TIMEOUT_MS), attached, toolResults
     );
-    post({ type: "reply", text: result.reply });
   } catch (err) {
+    if (ticket.signal.aborted) { return; } // Stop/disposal has already finalized this ticket.
     const text = err instanceof BackendError ? err.message : "Unexpected error contacting the backend.";
-    post({ type: "error", text });
-    void refreshModelInfo(); // the backend may have stopped: do not keep showing an old model as active
+    fail(text);
+    void refreshModelInfo();
   }
 }
 
@@ -235,7 +261,9 @@ class ChatViewProvider implements vscode.WebviewViewProvider {
   resolveWebviewView(view: vscode.WebviewView): void {
     const previous = views.get();
     views.set(view);
+    requests.set(view, new ActiveRequest());
     if (previous) {
+      requests.get(previous)?.stop();
       outboxes.get(previous)?.close(); // never replay anything to a replaced view
     }
     const outbox = new Outbox<WebviewMessage>(
@@ -256,6 +284,7 @@ class ChatViewProvider implements vscode.WebviewViewProvider {
       }
     });
     view.onDidDispose(() => {
+      requests.get(view)?.stop();
       messages.dispose();
       visibility.dispose();
       outbox.close();

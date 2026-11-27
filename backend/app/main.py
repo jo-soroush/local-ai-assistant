@@ -1,3 +1,4 @@
+import asyncio
 import logging
 import uuid
 from contextlib import asynccontextmanager
@@ -13,6 +14,7 @@ from .llm.base import LLMError, LLMProvider
 from .llm.factory import get_provider
 from .prompt import build_messages
 from .schemas import MAX_MESSAGE_CHARS, ChatRequest, ChatResponse, ModelInfoResponse
+from .streaming import prepare_stream, safe_error
 
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8765
@@ -143,6 +145,36 @@ async def chat(
 ) -> ChatResponse:
     reply = await provider.generate(build_messages(body.message, body.context, body.tool_results))
     return ChatResponse(request_id=_request_id(request), reply=reply)
+
+
+@app.post("/v1/chat/stream")
+async def chat_stream(
+    body: ChatRequest, request: Request, provider: LLMProvider = Depends(get_provider)
+):
+    async def disconnected():
+        while True:
+            if (await request.receive())["type"] == "http.disconnect":
+                return
+
+    preparation = asyncio.create_task(prepare_stream(
+        provider, build_messages(body.message, body.context, body.tool_results), _request_id(request)
+    ))
+    monitor = asyncio.create_task(disconnected())
+    try:
+        completed, _ = await asyncio.wait((preparation, monitor), return_when=asyncio.FIRST_COMPLETED)
+        if monitor in completed and not preparation.done():
+            preparation.cancel()
+            await asyncio.gather(preparation, return_exceptions=True)
+            return _error(request, 499, "client_disconnected", "Client disconnected.")
+        return await preparation
+    except LLMError as exc:
+        safe = safe_error(exc)
+        return _error(request, exc.status_code, safe["code"], safe["message"])
+    finally:
+        monitor.cancel()
+        if not preparation.done():
+            preparation.cancel()
+        await asyncio.gather(monitor, preparation, return_exceptions=True)
 
 
 if __name__ == "__main__":

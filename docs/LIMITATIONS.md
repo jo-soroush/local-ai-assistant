@@ -4,9 +4,16 @@ This is a prototype, **not production ready** and **not an approved RISE deploym
 
 ## Not implemented
 - Model-driven tool calling, an agent loop, code edits, a terminal tool, a test runner.
-- RAG, embeddings, fine-tuning, streaming, cancellation, queueing, concurrent users.
+- RAG, embeddings, fine-tuning, queueing, concurrent users.
 - Any inference backend other than Ollama (OpenAI-compatible and RISE adapters are deferred).
 - Model tool-calling reliability for `qwen2.5-coder:7b` was never evaluated.
+
+## C07 current status — 2026-11-27; MS-01 remains OPEN
+- Owner-confirmed independent Claude PASS covers B1 actual inference-task cancellation in an isolated Ollama 0.40.4 real-model run and B2 real isolated interruption/recovery at the compiled C07 client/lifecycle-helper boundary. B3 and durable B1/B2 evidence preservation are independently reviewed PASS and OWNER-APPROVED. Detailed boundaries and historical results remain in `tasks/C07_EVIDENCE.md`.
+- Exact physical GPU kernel-end timing, shared-instance inference termination, full B2 VS Code GUI behavior, real C07 GUI-08 cutoff display and missing numerical GUI timings remain **UNVERIFIED**. B1's approximately ≤102 ms task-cancel and ≤207 ms slot-release observations are single-sample server-log bounds, not GPU-end measurements or universal termination guarantees.
+- B4-1 committed the frozen contract locally as `4db39829b7b680634928cee1806df1fe2656db60`. B4-2 is not committed; these P1/D1 corrections require independent Claude read-only review and owner approval before that commit. C07/MS-01 remain **OPEN, not finally accepted**; no next card is authorized.
+- 65,536-byte SSE event limit includes UTF-8/JSON escaping and SSE framing. Overlarge events/records fail rather than silently truncate content. Idle expiry or interruption labels partial output failed; user Stop labels it Stopped.
+- Backend stream idle timeout is 120 s; the existing extension request timeout is an inactivity budget on the new route (default 130 s). Smaller user settings can expire during cold-start/preflight. A progressing stream has no fixed total deadline. Model residency was not controlled; cold TTFT is unverified.
 
 ## Security
 - The backend has no authentication or TLS and trusts anything that reaches `127.0.0.1:8765`. Other local processes or users on the machine can use it. It must not be bound to a network interface.
@@ -19,9 +26,9 @@ This is a prototype, **not production ready** and **not an approved RISE deploym
 - Only tested on one macOS machine. Windows and Linux are untested.
 - One attached file and one editor selection or file per message, 16,000 characters each; larger content is refused, never trimmed.
 - File search is by name only, up to 50 results (500 candidates examined first).
-- The long default timeout (130 s) means a stuck model leaves the chat view waiting.
+- The legacy whole-response default timeout is 130 s. Streaming uses the same setting as an inactivity budget and permits user Stop.
 - Answer quality with a 7B model is untested beyond the demos listed in VERIFICATION.md.
 - No automated GUI test; the webview and `extension.ts` wiring depend on manual checks.
 
 ## Deferred decisions (from the roadmap)
-RISE inference backend (Ollama vs vLLM vs other); OpenAI-compatible adapter; RAG; fine-tuning; streaming and cancellation; edits, tests, terminal and agent loop; production authentication, transport security and host isolation.
+RISE inference backend (Ollama vs vLLM vs other); OpenAI-compatible adapter; RAG; fine-tuning; any wider streaming/cancellation scope beyond authorized C07; edits, tests, terminal and agent loop; production authentication, transport security and host isolation.

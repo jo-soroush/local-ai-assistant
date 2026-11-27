@@ -259,12 +259,16 @@ globalThis.fetch = (async (url: unknown, init?: RequestInit) => {
   calls.fetch.push(JSON.parse(String(init?.body)));
   return nextReply();
 }) as typeof fetch;
-const reply = (text: string) => () => new Response(JSON.stringify({ request_id: "r", reply: text }), { status: 200 });
+const reply = (text: string) => () => new Response(
+  [{ type: "start" }, { type: "token", text }, { type: "done", finish_reason: "stop" }]
+    .map((e) => `event: ${e.type}\ndata: ${JSON.stringify({ version: 1, request_id: "r", ...e })}\n\n`).join(""),
+  { status: 200, headers: { "Content-Type": "text/event-stream" } }
+);
 
 extension.activate({ subscriptions: [] } as any);
 
 const ask = (text: string) => ({ type: "ask", text, useContext: false });
-const replies = (v: FakeView) => v.posted.filter((m) => m.type === "reply" || m.type === "error").map((m) => `${m.type}:${m.text}`);
+const replies = (v: FakeView) => v.posted.filter((m) => m.type === "streamToken" || m.type === "error").map((m) => `${m.type === "streamToken" ? "reply" : m.type}:${m.text}`);
 
 function resolve(): FakeView {
   const v = makeView();
@@ -297,7 +301,7 @@ test("replies and errors produced while the view is hidden are replayed once, in
   assert.deepEqual(replies(v), [], "nothing delivered while hidden");
   await v.show();
   await v.show();
-  assert.deepEqual(replies(v), ["reply:R1", "reply:R2", "error:Cannot reach backend at http://127.0.0.1:8765. Is it running?"]);
+  assert.deepEqual(replies(v), ["reply:R1", "reply:R2", "error:Connection to the local backend failed or was interrupted."]);
   v.dispose();
 });
 
@@ -485,4 +489,37 @@ test("model lookups use no chat endpoint and send no editor or file content", as
 
 test.after(() => {
   globalThis.fetch = realFetch;
+});
+
+test("stream host enforces busy, Stop/repeated Stop and discards old tokens after a new send", async () => {
+  const v = resolve(); await tick(); calls.fetch.length = 0;
+  let release!: () => void;
+  const gate = new Promise<void>(r => { release = r; });
+  nextReply = async () => { await gate; return reply("STALE")(); };
+  const running = v.send(ask("long")); await tick();
+  await v.send(ask("overlap")); assert.equal(calls.fetch.length,1);
+  await v.send({type:"stop"}); await v.send({type:"stop"});
+  assert.equal(v.posted.filter(m=>m.type==="streamEnd" && m.state==="cancelled").length,1);
+  nextReply=reply("fresh"); await v.send(ask("new"));
+  release(); await running; await tick();
+  assert.ok(replies(v).includes("reply:fresh"));
+  assert.ok(!replies(v).includes("reply:STALE"));
+  assert.equal(v.posted.filter(m=>m.type==="streamEnd").length,2);
+  v.dispose();
+});
+
+
+test("synchronous request setup failure finalizes once and permits another request", async () => {
+  const v = resolve(); await tick();
+  const original = fakeVscode.workspace.getConfiguration;
+  fakeVscode.workspace.getConfiguration = () => { throw new Error("FAKE-SECRET-SETUP"); };
+  try { await v.send(ask("setup fails")); }
+  finally { fakeVscode.workspace.getConfiguration = original; }
+  await tick();
+  assert.equal(v.posted.filter(m => m.type === "streamEnd" && m.state === "failed").length, 1);
+  assert.ok(v.posted.some(m => m.type === "requestRejected"));
+  assert.ok(!JSON.stringify(v.posted).includes("FAKE-SECRET-SETUP"));
+  nextReply = reply("recovered"); await v.send(ask("retry"));
+  assert.ok(replies(v).includes("reply:recovered"));
+  v.dispose();
 });

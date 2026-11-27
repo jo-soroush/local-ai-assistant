@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing import Literal, Protocol
+from typing import AsyncIterator, Literal, Protocol
 
 
 @dataclass(frozen=True)
@@ -16,10 +16,20 @@ class ModelInfo:
     model: str
 
 
+@dataclass(frozen=True)
+class StreamPart:
+    """Empty first part signals prepared transport; final part carries provider finish reason."""
+
+    text: str = ""
+    finish_reason: str | None = None
+
+
 class LLMProvider(Protocol):
     """Provider-neutral chat interface. Implementations hide all wire-format details."""
 
     async def generate(self, messages: list[ChatMessage]) -> str: ...
+
+    def stream(self, messages: list[ChatMessage]) -> AsyncIterator[StreamPart]: ...
 
     def model_info(self) -> ModelInfo:
         """Configured provider and model name. Must not contact the model server."""

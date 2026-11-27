@@ -12,10 +12,14 @@ The extension and the chat route do not know about Ollama's request format. A di
 
 ## Request flow
 1. The user types a question. Optionally: editor context (`context`) and one attached file (`tool_results[0]`).
-2. Extension (`context.ts`, `workspace.ts`) checks and reads the text, then `client.ts` sends `POST /v1/chat` to the configured loopback URL (redirects refused).
+2. Extension (`context.ts`, `workspace.ts`) checks and reads the text, then `stream.ts` (using the existing URL policy in `client.ts`) sends `POST /v1/chat/stream` to the configured loopback URL (redirects refused). The legacy `client.ts` `/v1/chat` function remains available and unchanged.
 3. Backend (`schemas.py`) validates; `prompt.py` places each piece in its own fenced block under a system note saying it is data, not instructions.
 4. The Ollama adapter measures the prompt against the context window and refuses instead of truncating, then calls Ollama (`trust_env=False`, so proxy variables are ignored).
-5. The reply returns as `{request_id, reply}`; errors as `{error:{code,message}, request_id}`.
+5. The streaming route returns bounded version-1 SSE `start`, `token`, `done` or `error` events. Server request IDs bind all events; `done.finish_reason` preserves model length cut-off. Before streaming, errors use HTTP envelopes; after start, errors are in-band. The legacy route still returns `{request_id, reply}` or `{error:{code,message}, request_id}`.
+6. One host-owned active request per view controls Connecting/Streaming and exactly one Completed/Failed/Stopped outcome. Stop aborts the HTTP client; disconnect cancels preparation/generation and closes the adapter transport. This does not prove inference/GPU termination. Hidden views use the existing outbox; replacement/disposal cancels old work and stale callbacks are ignored.
+
+## C07 bounds and review status
+C07 is implemented for independent review, **not accepted or closed**. Frozen wire/bounds/owner decision: `tasks/C07_TASK_CONTRACT.md`; execution evidence and outstanding checks: `tasks/C07_EVIDENCE.md`. SSE events are at most 65,536 encoded bytes including framing; provider NDJSON records have a separate 65,536-byte cap. Streaming backend idle budget is 120 s per next valid record/item, while the extension uses the existing configurable timeout as inactivity budget (default 130 s). Partial bytes do not reset timers. Legacy whole-response timeouts and context/overflow preflight remain unchanged. No logging infrastructure, history or model tools were introduced.
 
 ## Workspace tools (C05)
 `search_files` (names only) and `read_file` run **in the extension**, started by the user's "Attach workspace file…" click. The protocol is a typed request/result pair inside the extension; only a successful `read_file` result (`tool_results`, max 1) crosses to the backend.
