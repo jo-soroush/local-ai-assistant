@@ -6,12 +6,13 @@ A small AI coding assistant that runs **entirely on your own Mac**. It has three
 - a **backend** (a small FastAPI program you start in a terminal),
 - **Ollama** (runs the AI model locally).
 
-Nothing is sent to the cloud. There is no cloud inference and no fallback to one.
+The application sends prompts and code only to the local backend and Ollama. There is no cloud inference or external fallback.
 
 > **Prototype only.** This is a learning prototype. It is **not production ready** and **not approved for deployment** at RISE. It has no login and no encryption, and is meant for one developer on one machine. See [docs/LIMITATIONS.md](docs/LIMITATIONS.md). The final RISE model and inference server have not been decided.
 
 ## What it does
-- **Ask** a coding question in the **RISE Assistant** chat view and get an answer from a local model.
+- **Ask** a coding question in the **RISE Assistant** chat view and watch the local model’s reply stream into the view.
+- **Stop** an active request and keep the partial reply labelled **Stopped**.
 - **Editor context:** optionally send your current selection (or the whole open file) with the question. The chat shows what will be sent before you send it.
 - **Attach a workspace file:** optionally pick one file from the open folder to send with the question.
 - **Model and Provider display:** the top of the chat shows which model the backend is configured to use.
@@ -19,9 +20,9 @@ Nothing is sent to the cloud. There is no cloud inference and no fallback to one
 It cannot edit files or run commands. The model never chooses what to read; you do.
 
 ```
-VS Code extension ──(HTTP, this Mac only)──▶ Backend (FastAPI) ──▶ Ollama (this Mac only)
+VS Code extension ──(HTTP, this Mac only)──▶ Backend (FastAPI) ──▶ LLM adapter ──▶ Ollama (this Mac only)
 ```
-More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Model-specific formats stay in the adapter. More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ---
 
@@ -61,7 +62,7 @@ All commands below start from this folder (the **repository root**), unless stat
    ```bash
    ollama serve
    ```
-   (If it says the address is already in use, Ollama is already running. That is fine.)
+   Keep Ollama on loopback; do not configure a LAN bind. If the address is already in use, check the existing server in step 4.
 3. Download the model (several GB, once only):
    ```bash
    ollama pull qwen2.5-coder:7b
@@ -112,10 +113,12 @@ From the repository root:
 cd vscode-extension
 npm install
 npm run compile
-npx --yes @vscode/vsce@3 package --no-dependencies --allow-missing-repository
-code --install-extension rise-local-ai-assistant-0.0.1.vsix
+npx --yes @vscode/vsce@3 package --no-dependencies --allow-missing-repository --no-rewrite-relative-links
+code --install-extension rise-local-ai-assistant-0.0.1.vsix --force
 ```
-This builds the file `rise-local-ai-assistant-0.0.1.vsix` and installs it in your normal VS Code. (`vsce` is downloaded temporarily by `npx`; it is not a project dependency.)
+The current `package.json` version is `0.0.1`, so this builds `rise-local-ai-assistant-0.0.1.vsix` and installs it in your normal VS Code. `--force` replaces an installed copy with the same version; the version alone does not identify the loaded code. If the package version changes, use the matching VSIX filename. (`vsce` is downloaded temporarily by `npx`; it is not a project dependency.)
+
+`--no-rewrite-relative-links` allows packaging without a repository URL, but relative links in the packaged extension README may not work inside VS Code. The generated VSIX is currently a local build artifact; building it does not automatically commit it to Git.
 
 Then, in VS Code, open the Command Palette (**Cmd+Shift+P**) and run **Developer: Reload Window**. This restarts the VS Code window so it loads the newly installed extension. If you had no VS Code window open when you installed, just open one.
 
@@ -130,11 +133,13 @@ You should see `local.rise-local-ai-assistant@0.0.1`.
 2. In VS Code, open a **folder** (File → Open Folder…) containing the code you want to ask about.
 3. Find the **RISE Assistant** icon in the **Activity Bar**, the vertical icon strip at the far left edge of the window. Click it to open the **Chat** view. If you cannot see it, see Troubleshooting. You can also run **RISE Assistant: Ask** from the Command Palette, which only reveals the chat view.
 4. Look at the top of the chat. It shows `Model:` and `Provider:` (see below).
-5. Type a question and click **Send** (or press **Cmd+Enter**). The first reply can be slow while the model loads.
+5. Type a question and click **Send** (or press **Cmd+Enter**). The first reply can be slow while the model loads and context checks run. Text then appears incrementally; **Send** is disabled while a request is active.
+
+**Reply outcomes.** **Completed** means the stream ended successfully, not that the answer is correct. **Stop** cancels the active request, restores Send and keeps partial text marked **Stopped**. A timeout, interrupted connection or invalid stream marks partial output **Failed**. If the model reaches its output-token limit, the reply stays **Completed** and adds `[Response cut off at token limit]`; it is an incomplete answer, not a Stop or transport failure. Stop propagates cancellation and closes the upstream transport; it does not establish exact GPU-stop timing. See the [C07 evidence](docs/tasks/C07_EVIDENCE.md) for tested boundaries.
 
 **Using editor context.** The checkbox **Include editor context** is on by default.
 - If you have text selected in an open editor, that selection is sent. If nothing is selected, the whole file is sent.
-- Only **saved** files inside the open folder qualify, up to 16,000 characters. Nothing is cut off silently.
+- Only existing `file:` documents inside the open folder qualify, up to 16,000 characters. Text comes from the editor buffer, including unsaved edits; untitled and virtual documents are refused. Nothing is clipped.
 - Files that look secret (for example `.env`, `*.pem`, `*.key`, SSH keys) are refused.
 - A line in the chat shows exactly what will be sent.
 - To ask a general question with no code, **untick** the checkbox.
@@ -156,23 +161,7 @@ The extension does not start Ollama or the backend for you. The extension stays 
 
 **Restart the backend.** Stop it as above, then run the start command from section 5 again. Do this after changing any `RISE_…` setting.
 
-**Update the installed extension.** Starting in the repository root, get the new code, rebuild, and reinstall:
-```bash
-git pull
-cd vscode-extension
-npm install
-npm run compile
-npx --yes @vscode/vsce@3 package --no-dependencies --allow-missing-repository
-code --install-extension rise-local-ai-assistant-0.0.1.vsix --force
-cd ..
-```
-(`cd ..` returns the terminal to the repository root.) Then run **Developer: Reload Window**. If the backend code changed, also update its packages and restart it:
-```bash
-cd backend
-.venv/bin/python -m pip install -r requirements-dev.txt
-cd ..
-```
-The installed extension is a snapshot: code changes only appear after you rebuild and reinstall.
+**Update the installed extension.** First obtain the newer owner-approved source, for example by running `git pull` from the repository root when the working tree is clean and the configured branch/remote is the intended update source. Preserve local changes before updating. Then repeat the corrected [Section 6 build and packaging procedure](#6-build-and-install-the-extension-once-then-after-updates) from the repository root and run **Developer: Reload Window**. Rebuild and reinstall even when the package version is still `0.0.1`. If backend dependencies changed, repeat section 4's dependency installation in the existing environment, then restart the backend (section 5). The installed extension is a snapshot of the packaged code.
 
 **Uninstall the extension.**
 ```bash
@@ -182,23 +171,37 @@ Then run **Developer: Reload Window**. To remove everything else, delete the clo
 
 ## 9. Troubleshooting
 
+**npm fails with `EPERM` while packaging.**
+Its cache may not be writable. The successful workaround uses a temporary writable cache only for the packaging command, without permanent npm settings or sudo. From `vscode-extension/`, after compilation:
+```bash
+(
+  TEMP_NPM_CACHE=$(mktemp -d /private/tmp/rise-vsix-npm.XXXXXX) || exit 1
+  trap 'rm -rf -- "$TEMP_NPM_CACHE"' EXIT
+  npm_config_cache="$TEMP_NPM_CACHE" npx --yes @vscode/vsce@3 package --no-dependencies --allow-missing-repository --no-rewrite-relative-links
+)
+```
+The subshell removes only its newly created temporary cache when it exits.
+
 **The chat shows "Backend offline".**
 The backend is not running or not reachable. Start it (section 5) and check `curl http://127.0.0.1:8765/health`. Then close and reopen the chat view (or click away and back) to refresh. If you started it on a different port, set `riseAssistant.backendUrl` in VS Code settings to match.
 
-**Error mentioning "Cannot reach Ollama".**
-The backend is running but Ollama is not. Open the Ollama app or run `ollama serve`, then check `curl http://127.0.0.1:11434/api/tags`. Try your question again; no backend restart is needed.
+**Error code `llm_unavailable`.**
+The backend could not reach Ollama, or the connection was interrupted. Check that Ollama is running (open its app or run `ollama serve`), then check `curl http://127.0.0.1:11434/api/tags`. Try your question again; no backend restart is needed.
 
-**Error "Model … was not found in Ollama".**
-The model is not downloaded. Run `ollama pull qwen2.5-coder:7b`, then `ollama list` to confirm it is listed. Try again.
+**Error code `llm_model_not_found`.**
+The configured model was not found. Check `ollama list` against `RISE_OLLAMA_MODEL`; install the intended model using section 3, or correct the backend configuration and restart.
+
+**Failed reply, timeout or response cut-off.**
+The chat reports safe error codes and a request ID when available. `llm_timeout` is a backend/model timeout; “Backend stream inactivity timeout expired” is the extension’s timeout. A smaller client timeout can expire during model loading or context checks. For a cut-off answer, ask for a shorter response or adjust the backend response allowance within its context budget; see [backend configuration](backend/README.md#configuration). There is no automatic retry or continuation.
 
 **The RISE Assistant icon is missing.**
 1. Confirm the install: `code --list-extensions --show-versions | grep rise`. If nothing is printed, repeat section 6.
 2. Run **Developer: Reload Window**.
 3. The icon may be hidden: right-click the Activity Bar and tick **RISE Assistant**, or run **RISE Assistant: Ask** from the Command Palette.
-4. Make sure you installed into the same VS Code that you are looking at, and that it is version 1.141.0 or newer.
+4. Make sure you installed into the same VS Code that you are looking at, and that its version is at least 1.141.0 and below 2.0.0.
 
 **"Context unavailable", or a file or attachment is rejected.**
-The question is not sent, and the chat gives the reason. Common causes: the file is not saved; it is outside the open folder; it is over 16,000 characters (select a smaller part); it is a protected or secret-looking file; or no folder is open. Untick **Include editor context** to ask without code. An attached file that fails to read stays attached until you click **Remove** or attach it again. A message that the request is too large means: select less code or ask without context.
+The question is not sent, and the chat gives the reason. Common causes: the document is untitled or virtual; it is outside the open folder; it is over 16,000 characters (select a smaller part); it is a protected or secret-looking file; or no folder is open. Untick **Include editor context** to ask without code. An attached file that fails to read stays attached until you click **Remove** or attach it again. A `context_too_large` error means: select less code or ask without context.
 
 **The Model line shows a wrong model name.**
 The name comes from the backend's `RISE_OLLAMA_MODEL` setting. Stop the backend and restart it with the model you want (it must already be in `ollama list`):
@@ -215,13 +218,10 @@ Defaults work without any changes.
 |---|---|---|
 | `riseAssistant.backendUrl` | `http://127.0.0.1:8765` (http, this Mac only) | VS Code settings |
 | `riseAssistant.requestTimeoutMs` | `130000` (1000–180000) | VS Code settings |
-| `RISE_OLLAMA_URL` | `http://127.0.0.1:11434` (http, this Mac only) | backend environment |
-| `RISE_OLLAMA_MODEL` | `qwen2.5-coder:7b` | backend environment |
-| `RISE_LLM_TIMEOUT_S` | `120` | backend environment |
-| `RISE_OLLAMA_NUM_CTX` | `8192` (capped at the model's limit) | backend environment |
-| `RISE_MAX_RESPONSE_TOKENS` | `2048` (at most half of `RISE_OLLAMA_NUM_CTX`) | backend environment |
 
-Both URLs must be `http` loopback addresses (127.0.0.1, localhost or ::1); anything else is rejected.
+The extension timeout is an **inactivity budget** for streaming: it starts at the request and resets on complete accepted events, not partial bytes. A progressing stream has no fixed total deadline. Backend preparation and idle timeouts are separate; see [backend configuration](backend/README.md#configuration) for environment variables, model selection and token limits.
+
+Both component URLs must use `http` loopback addresses (127.0.0.1, localhost or ::1). Backend binding is a launch convention, not enforced by the application: always use section 5's loopback command. There is no authentication or TLS.
 
 ---
 
@@ -230,12 +230,7 @@ Both URLs must be `http` loopback addresses (127.0.0.1, localhost or ::1); anyth
 Only needed if you are changing the code. Everyday users should use the installed extension above.
 
 ### Run with F5 (Extension Development Host)
-1. Start Ollama and the backend (sections 3–5).
-2. Open the repository root in VS Code, run `npm install` and `npm run compile` in `vscode-extension` once, then press **F5** and choose "Run RISE Assistant Extension". A second window opens on the `dev-workspace/` folder.
-3. In that window, click the RISE Assistant icon and open `sample.py` (or untick **Include editor context**).
-4. Stop with Shift+F5 in the original window, then Ctrl+C in the backend terminal.
-
-While the VSIX is also installed, F5 still runs the development copy inside the second window.
+Before the first development build, run `npm install` in `vscode-extension` as described in [section 6](#6-build-and-install-the-extension-once-then-after-updates). Then follow the [extension F5 workflow](vscode-extension/README.md#developer-notes). It opens the [sample workspace](dev-workspace/README.md); F5 runs the development copy even when a VSIX is installed.
 
 ### Tests
 From the repository root:
@@ -243,13 +238,19 @@ From the repository root:
 (cd backend && .venv/bin/python -m pytest -q)
 (cd vscode-extension && npm run typecheck && npm test)
 ```
-Some tests open local sockets. In a restricted sandbox that forbids this they fail with `EPERM`/`PermissionError`; run them in a normal terminal. Recorded results: [docs/VERIFICATION.md](docs/VERIFICATION.md).
+Some tests open local sockets. In a restricted sandbox that forbids this they fail with `EPERM`/`PermissionError`; run them in a normal terminal. Recorded baseline results: [docs/VERIFICATION.md](docs/VERIFICATION.md); streaming checks and their limits: [C07 evidence](docs/tasks/C07_EVIDENCE.md).
 
 ## More
 - [backend/README.md](backend/README.md): API reference and error codes.
 - [vscode-extension/README.md](vscode-extension/README.md): extension features, context and file rules, developer notes.
+- [harness/README.md](harness/README.md): development workflow, independent review and owner gates.
+- [dev-workspace/README.md](dev-workspace/README.md): short manual test.
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): component boundaries and request flow.
 - [docs/LIMITATIONS.md](docs/LIMITATIONS.md): known limitations and risks.
+- [Master Plan](docs/development-plan/00_MASTER_PLAN.md): proposed roadmap and separately gated later work.
 
 ## Milestone status
 
-**MS-00: COMPLETE.** Independent Claude Code review PASS and project-owner closure approval are recorded in [docs/VERIFICATION.md §5.10](docs/VERIFICATION.md). Existing test evidence and supplementary limitations remain unchanged. **MS-01 is not started or authorized by this closure**; its scope/owner decisions remain separate. See the [Master Plan](docs/development-plan/00_MASTER_PLAN.md).
+**MS-00: COMPLETE (closed).** Independent Claude Code PASS and project-owner closure approval are recorded in [docs/VERIFICATION.md §5.10](docs/VERIFICATION.md). Its historical evidence and supplementary limitations remain unchanged.
+
+**C07/MS-01: implemented, tested and committed; formal owner acceptance remains OPEN.** The frozen contract is in commit `4db3982`; streaming/cancellation implementation and evidence are in `faa848b`. The owner authorized a bounded C-09 exception in the [C07 contract](docs/tasks/C07_TASK_CONTRACT.md). The [C07 evidence](docs/tasks/C07_EVIDENCE.md) records scoped review results and remaining limits, including unverified exact GPU-stop timing, shared-instance termination and some GUI observations. Its pre-commit wording and the Master Plan’s “not started” wording describe earlier states; neither establishes current milestone acceptance. MS-02 and all later milestones require separate owner authorization.
