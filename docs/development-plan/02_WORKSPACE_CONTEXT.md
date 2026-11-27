@@ -13,7 +13,9 @@
 
 ---
 
-**Current milestone status (recorded 2026-11-18): MS-00: COMPLETE.** Independent Claude Code review PASS and project-owner closure approval are recorded in `docs/VERIFICATION.md` §5.10 (repository root). The initial source-only tables below preserve the historical 2026-11-16 planning observations; current baseline evidence and its limits are in that verification record. This closes only the original MS-00 evidence scope, not every section work package, supplementary check or release/Enterprise gate. MS-01 is NOT STARTED; later work requires its own approved scope, and affected streaming work additionally requires the explicit C-09/MS-01 owner decision.
+**Project authority.** This is the owner’s independent personal Local AI Coding Assistant, distinct from the separate Personal AI Coding Agent project. The owner-adopted [Master Plan](00_MASTER_PLAN.md) governs the working roadmap; CI is mandatory for V1 completion. RISE is not the owner or sponsor. RISE-specific infrastructure, policy and organizational approvals apply only to a proposed future RISE adoption, not ordinary personal development. Existing branding is retained; technical safety gates and individual task authorization remain required.
+
+**C07/MS-01: CLOSED — Owner-approved, 2026-11-27.** The owner reports final independent Claude PASS and confirms every mandatory MS-01 criterion is satisfied under approved C07-REV-GUI-01, including the automated regression correction. This supersedes earlier BLOCKED/pending assessments; their original evidence remains historical. G01–G11 remain UNVERIFIED and mandatory before MS-11/V1 closure, any pilot or organizational deployment. MS-00 remains closed. The project remains personally owned, the Master Plan owner-adopted, and CI mandatory for V1. MS-02 and later development remain unauthorized. See [closure record](../VERIFICATION.md#11-c07ms-01-closure-2026-11-27).
 
 ## 1. Purpose and scope
 
@@ -105,7 +107,7 @@ Do not treat any uncertainty here as an existing defect without reproducing it.
 
 - Support zero, one, and multiple workspace roots; use stable root identifiers.
 - Enumerate file names with bounded result count, depth, and runtime.
-- Respect VS Code workspace exclusions and explicit RISE exclusions; define precedence between user settings and mandatory security rules.
+- Respect VS Code workspace exclusions and explicit owner-approved exclusions; define precedence between user settings and mandatory security rules.
 - Exclude known large/generated directories by default (`node_modules`, `.git`, build output, virtual environments), with clear policy rather than hidden broad scanning.
 - Handle symlinked directories conservatively; never traverse outside an allowed root.
 - Clearly report empty workspace, permission refusal, inaccessible filesystem, and timeouts.
@@ -113,7 +115,7 @@ Do not treat any uncertainty here as an existing defect without reproducing it.
 
 **Current state:** Partial — bounded, user-initiated file-name search exists.
 
-**Planned increment:** Multi-root/URI-aware discovery plus explicit traversal budgets, as needed by RISE environment testing.
+**Planned increment:** Multi-root/URI-aware discovery plus explicit traversal budgets, as needed by owner-selected environment testing.
 
 **Acceptance**
 
@@ -267,18 +269,18 @@ Do not treat any uncertainty here as an existing defect without reproducing it.
 **Target capabilities**
 
 - Keep existing protected-name/blocked-directory rules as a mandatory minimum.
-- Define RISE-specific restricted file/path patterns and whether content-based secret detection is required.
-- When feasible, scan outgoing context for high-confidence secret patterns; use a **block or redact + disclose** policy approved by RISE, not silent masking with false assurance.
-- Distinguish intentional sharing with the **RISE internal model** from permission to send data to any external service.
+- Define owner-approved restricted file/path patterns and whether content-based secret detection is required.
+- When feasible, scan outgoing context for high-confidence secret patterns; use a **block or redact + disclose** policy approved by the owner, not silent masking with false assurance.
+- Distinguish intentional sharing with the **owner-authorized local model** from permission to send data to any external service.
 - Do not log prompts, snippets, credentials, tokens or whole file paths unnecessarily.
 - Ensure external resources in webviews cannot exfiltrate context (UI/CSP belongs to Section 01/08).
 - Defend against instruction-bearing source text: repository content is data, not trusted control instructions.
 - Handle errors without echoing secret content back into logs or notifications.
-- Require explicit confirmation of RISE data classification, retention and internal network rules before remote deployment.
+- Require owner-approved data classification, retention and network rules plus the existing remote safety gate before remote deployment. RISE-specific confirmation applies only if future RISE adoption is proposed.
 
 **Current state:** Significant path/name-based controls; comprehensive content-based secret detection not established.
 
-**Planned increment:** Security test matrix and RISE policy decision; then targeted scanning if justified.
+**Planned increment:** Security test matrix and owner policy decision; then targeted scanning if justified.
 
 **Acceptance**
 
@@ -337,7 +339,7 @@ flowchart LR
       PACKAGE --> UI
     end
     PACKAGE -->|"Permitted content + provenance only"| API["FastAPI validation / prompt builder"]
-    API --> LLM["RISE-controlled local inference"]
+    API --> LLM["Owner-authorized local inference"]
 ```
 
 **Trust boundaries**
@@ -471,11 +473,11 @@ The phases below are **Section 02 milestones**, not a replacement for the cross-
 
 ### WC-P4 — Privacy policy & content-sensitive safeguards (P0 policy / P1 or P2 implementation)
 
-**Goal:** Align the current technical controls with RISE's actual data rules.
+**Goal:** Align technical controls with the owner’s data rules; add organizational rules only for a proposed future RISE adoption.
 
 **Work**
 
-- Obtain RISE decision on restricted source classes, remote sharing consent, logs, and retention.
+- Obtain the owner’s decision on restricted source classes, remote sharing consent, logs and retention. If proposed for RISE adoption, obtain the applicable RISE decisions separately.
 - Build a policy matrix for credential patterns and organization-specific files.
 - Evaluate high-confidence outgoing-secret scanning using representative test fixtures (never live secrets).
 - Decide whether to reject, prompt, or redact; make behavior explicit.
@@ -485,7 +487,7 @@ The phases below are **Section 02 milestones**, not a replacement for the cross-
 
 **Acceptance:** Restricted categories and handling rules are documented and tested; source content remains out of operational logs; no false claim of perfect secret detection.
 
-**Dependency:** RISE security/data decision; WC-P0. **Main risk:** Excessive false positives or gaps in pattern detection.
+**Dependency:** Owner security/data decision; WC-P0. **Main risk:** Excessive false positives or gaps in pattern detection.
 
 ### WC-P5 — Deterministic relevance suggestions (P2; conditional)
 
@@ -629,7 +631,7 @@ The phases below are **Section 02 milestones**, not a replacement for the cross-
 - [ ] Byte/request size and model-token budgets have defined behavior.
 - [ ] Overflow and truncation are visible; no silent clipping of selected code.
 - [ ] Prompt, code and credentials are absent from application logs.
-- [ ] RISE-specific restrictions are documented before shared-server deployment.
+- [ ] Owner-approved restrictions and G-REMOTE are satisfied before shared-server deployment; RISE-specific restrictions are additionally required only for future RISE adoption.
 - [ ] Repository text cannot redefine security permissions.
 
 ### Transparency and future Agent operations
@@ -687,9 +689,9 @@ The phases below are **Section 02 milestones**, not a replacement for the cross-
 
 ---
 
-## 10. Dependencies on other RISE subsystems
+## 10. Dependencies on other project subsystems
 
-| RISE section | Relationship with Workspace & Context |
+| Project section | Relationship with Workspace & Context |
 |---|---|
 | 01 — User Interface | Context picker, visible sharing summary, search/navigation UX, error states |
 | 03 — Conversation & Memory | Decide when past code snippets are re-sent, refreshed, summarized or discarded |
@@ -697,16 +699,16 @@ The phases below are **Section 02 milestones**, not a replacement for the cross-
 | 05 — Agent Orchestration | Only if accepted: bounded model-generated read/search requests through Extension |
 | 06 — Tools & Code Editing | Shared policy concepts; write side requires separate review and stronger safeguards |
 | 07 — Model & Inference | Token window/accounting, model limits, performance of count/probe |
-| 08 — Security & Governance | RISE content classification, permissions, network authentication and retention |
+| 08 — Security & Governance | Owner-approved content classification, permissions, network authentication and retention |
 | 09 — Operations & Reliability | Tests, safe logs, monitoring, rate/budget limits, CI and supported platform matrix |
 
 ---
 
-## 11. Decisions requiring RISE confirmation
+## 11. Owner decisions and conditional RISE adoption questions
 
 Only decisions materially affecting implementation:
 
-1. **Allowed code/data classes:** Can all workspace code be sent to an internal RISE-hosted model once the user attaches it, or are some repositories/categories forbidden?
+1. **Allowed code/data classes:** If future RISE adoption is proposed, can workspace code be sent to a RISE-hosted model once the user attaches it, or are some repositories/categories forbidden?
 2. **Explicit sharing semantics:** Is checking Editor Context or attaching a file sufficient user consent on every turn to a shared internal backend?
 3. **Secret policy:** Which files/patterns are mandatory-deny? Should detected secrets be blocked, redacted or require override (if overrides are permitted at all)?
 4. **Supported developer setups:** Local macOS, Linux, Windows, Remote-SSH, Dev Containers, multi-root projects?
@@ -756,10 +758,10 @@ Until answered, retain the local-only and user-driven defaults.
 
 ## 14. Document control
 
-**Status:** Proposed planning baseline, not a claim that RISE management has approved all requirements.\
-**Owner:** RISE Local AI Coding Assistant team (to confirm).\
+**Status:** Supporting plan under the owner-adopted Master Plan; no RISE management role or approval is claimed.\
+**Owner:** Personal project owner.\
 **Change policy:** Update this plan when requirements or source-backed findings change; record major decisions in the team architecture decision log if one exists.\
-**Review triggers:** RISE security approval, decision to deploy backend off-loopback, model-driven tool access, supported remote-development environments, and any change to file reading or context sharing.
+**Review triggers:** Owner security decisions, conditional future RISE adoption approval, decision to deploy backend off-loopback, model-driven tool access, supported remote-development environments, and any change to file reading or context sharing.
 
 ### Short glossary
 

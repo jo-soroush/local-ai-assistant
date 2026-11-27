@@ -6,7 +6,7 @@ This is the owner's selected development harness: Codex implements/tests; Claude
 
 Read [Engineering Policy](policy/ENGINEERING_POLICY.md) explicitly, then the appropriate [Codex role](docs/CODEX_ROLE.md) or [Claude role](docs/CLAUDE_ROLE.md). Root AGENTS.md/CLAUDE.md are entry points. Package-relative references resolve from `harness/`; product paths such as `docs/VERIFICATION.md` resolve from the repository root.
 
-The [six-card document](../RISE_LOCAL_AI_ASSISTANT_6_CARDS.md) governs C01–C06/M1–M4. The draft [Master Plan](../docs/development-plan/00_MASTER_PLAN.md) applies only to owner-approved later scope. See the [Main README milestone status](../README.md#milestone-status). The [C07 contract](../docs/tasks/C07_TASK_CONTRACT.md) records the owner’s bounded C-09 streaming/cancellation authorization. This README does not reinterpret or override the Engineering Policy or grant further authorization.
+The [six-card document](../RISE_LOCAL_AI_ASSISTANT_6_CARDS.md) governs C01–C06/M1–M4. The owner-adopted [Master Plan](../docs/development-plan/00_MASTER_PLAN.md) is the independent personal project’s working roadmap. CI is mandatory for V1 completion; each milestone still needs its own authorization. RISE is not the project owner or sponsor; its organizational approval matters only for proposed future adoption. See the [Main README milestone status](../README.md#milestone-status). The [C07 contract](../docs/tasks/C07_TASK_CONTRACT.md) records the owner’s bounded C-09 streaming/cancellation authorization. This README does not reinterpret or override the Engineering Policy or grant further authorization.
 
 ## Practical use
 

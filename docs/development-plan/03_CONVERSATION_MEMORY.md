@@ -7,11 +7,13 @@
 **Date:** 2026-11-16\
 **Architecture domain:** 03 of 09 — Conversation & Memory\
 **Target repository location:** `docs/development-plan/03_CONVERSATION_MEMORY.md`\
-**Decision status:** Design proposal; not an implementation claim or RISE-approved policy
+**Decision status:** Supporting design proposal under the owner-adopted roadmap; not an implementation claim or organizational policy
 
 ---
 
-**Current milestone status (recorded 2026-11-18): MS-00: COMPLETE.** Independent Claude Code review PASS and project-owner closure approval are recorded in `docs/VERIFICATION.md` §5.10 (repository root). The initial source-only tables below preserve the historical 2026-11-16 planning observations; current baseline evidence and its limits are in that verification record. This closes only the original MS-00 evidence scope, not every section work package, supplementary check or release/Enterprise gate. MS-01 is NOT STARTED; later work requires its own approved scope, and affected streaming work additionally requires the explicit C-09/MS-01 owner decision.
+**Project authority.** This is the owner’s independent personal Local AI Coding Assistant, distinct from the separate Personal AI Coding Agent project. The owner-adopted [Master Plan](00_MASTER_PLAN.md) governs the working roadmap; CI is mandatory for V1 completion. RISE is not the owner or sponsor. RISE-specific infrastructure, policy and organizational approvals apply only to a proposed future RISE adoption, not ordinary personal development. Existing branding is retained; technical safety gates and individual task authorization remain required.
+
+**C07/MS-01: CLOSED — Owner-approved, 2026-11-27.** The owner reports final independent Claude PASS and confirms every mandatory MS-01 criterion is satisfied under approved C07-REV-GUI-01, including the automated regression correction. This supersedes earlier BLOCKED/pending assessments; their original evidence remains historical. G01–G11 remain UNVERIFIED and mandatory before MS-11/V1 closure, any pilot or organizational deployment. MS-00 remains closed. The project remains personally owned, the Master Plan owner-adopted, and CI mandatory for V1. MS-02 and later development remain unauthorized. See [closure record](../VERIFICATION.md#11-c07ms-01-closure-2026-11-27).
 
 ## 1. Purpose and Scope
 
@@ -112,7 +114,7 @@ flowchart LR
     EC --> CL
     ST -->|selected prior turns| CL
   end
-  subgraph INTERNAL[Local or RISE-controlled backend]
+  subgraph INTERNAL[Owner-authorized local/on-premises backend]
     API[FastAPI validation]
     CB[Conversation budget and trimming]
     PB[Multi-turn prompt builder]
@@ -294,7 +296,7 @@ Use actual token accounting where reliably available. A character-count estimate
 
 **Future evaluation requirements**
 
-- Confirm with RISE whether local retention is permitted at all.
+- The owner decides whether local retention is permitted; G-PERSIST and its tests remain mandatory.
 - Explicit opt-in with clear scope, location and deletion behaviour.
 - Prefer extension-owned storage; assess VS Code storage APIs and local encryption needs.
 - Define retention and workspace boundaries; do not mix conversations across projects or users.
@@ -321,7 +323,7 @@ Use actual token accounting where reliably available. A character-count estimate
 - Apply existing workspace permission rules to any newly attached file content.
 - Do not present a simple extension-side filename filter as a comprehensive secret scanner.
 - Treat past assistant responses and code snippets as untrusted content for instruction hierarchy purposes.
-- Confirm with RISE whether an internal server is authorized to process selected confidential workspace content.
+- The owner must authorize any internal-server processing under G-REMOTE; if future RISE adoption is proposed, RISE must separately authorize its own confidential data processing.
 
 **Data-handling matrix**
 
@@ -540,7 +542,7 @@ The session format should be extensible later, but do **not** implement tool mem
 
 **Priority:** P2 · **Decision:** EVALUATE · **Complexity:** Medium–High
 
-**Trigger:** User demand **and** written RISE approval for storage policy.
+**Trigger:** User demand **and** written owner approval for storage policy under G-PERSIST.
 
 **Possible tasks**
 
@@ -553,7 +555,7 @@ The session format should be extensible later, but do **not** implement tool mem
 
 **Tests:** Persistence cycle, crashes, upgrades, deletion, permissions, cross-workspace boundaries.
 
-**Dependencies:** RISE governance decision; CM-P5.
+**Dependencies:** Owner governance decision; CM-P5.
 
 ### CM-P7 — Advanced memory research (not committed)
 
@@ -602,7 +604,7 @@ Evaluate pinned summaries or long-session summarisation only after measured cont
 - Never let the backend read arbitrary developer local paths.
 - Never silently persist or sync code-containing transcripts.
 - Never assume redaction by filename can detect every secret.
-- Never disable host/URL restrictions to support remote deployment without auth, TLS and RISE agreement.
+- Never disable host/URL restrictions to support remote deployment without auth, TLS, tests and explicit owner approval under G-REMOTE.
 
 ---
 
@@ -697,7 +699,7 @@ These are prospective metrics, not implemented measurements. Instrumentation bel
 | CM-D03 | Include prior turns explicitly in each request | **ADOPT (proposed)** | Deterministic and inspectable. |
 | CM-D04 | Preserve full visible transcript when input is trimmed | **ADOPT (proposed)** | Honest UI and better user control. |
 | CM-D05 | No persistence by default | **ADOPT (proposed)** | Confidentiality-first. |
-| CM-D06 | Optional local persistence | **EVALUATE** | Requires RISE retention/security approval. |
+| CM-D06 | Optional local persistence | **EVALUATE** | Requires owner retention/security approval under G-PERSIST; organizational approval is additional only for proposed RISE adoption. |
 | CM-D07 | Automatic semantic memory / vector DB | **AVOID now** | No demonstrated need. |
 | CM-D08 | User-selectable per-turn history controls | **WATCH** | Add if transparency requires it. |
 | CM-D09 | LLM conversation summaries | **WATCH** | Evaluate only after token-cost data and quality tests. |
@@ -705,7 +707,9 @@ These are prospective metrics, not implemented measurements. Instrumentation bel
 
 ---
 
-## 13. Open Questions for RISE
+## 13. Conditional future RISE adoption questions
+
+This subsection applies only if the owner proposes this personal project for RISE adoption; it is not a prerequisite for ordinary personal development. The project’s existing technical safety gates remain mandatory.
 
 These are **not blockers** for an ephemeral local prototype, but matter before shared-server rollout or persistence:
 
@@ -738,7 +742,7 @@ The initial Conversation & Memory capability is complete only when **all** of th
 - [ ] Existing `/v1/chat` single-turn behaviour remains compatible or has a documented migration.
 - [ ] Automated tests cover critical happy paths, failures and privacy controls.
 - [ ] A real Ollama manual test demonstrates a genuine follow-up using prior turns.
-- [ ] Results, limitations and outstanding RISE policy questions are documented.
+- [ ] Results, limitations and owner policy decisions and conditional future RISE adoption questions are documented.
 
 ---
 

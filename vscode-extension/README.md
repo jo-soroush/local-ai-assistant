@@ -62,7 +62,7 @@ Set breakpoints in `src/*.ts` in the original window; source maps are generated.
 Tests cover context/read restrictions, attachment lifecycle, client policy, SSE parsing, cancellation, stale events, hidden views and controls in a fake DOM. They do not replace real Extension Host observations. Results: [baseline verification](../docs/VERIFICATION.md) and [C07 evidence](../docs/tasks/C07_EVIDENCE.md).
 
 ## Limitations
-This is a learning prototype: **not production ready** and **not an approved RISE deployment**.
+This is an independently developed personal project, **not production ready** and not an official or sponsored RISE project. RISE organizational approval is relevant only to a proposed future RISE adoption. Existing extension/UI branding is retained.
 - It talks only to a local backend and a local Ollama model, both on loopback. The backend has no authentication or TLS, so any local process can call it; never expose it on a network interface. The extension does not start the backend or Ollama.
 - Tools are user-driven, not model-driven: there is no agent, no file editing and no terminal access.
 - Secret detection is by file name and private-key text only. Other secrets inside ordinary files can be attached and sent to the local model.

@@ -11,11 +11,13 @@
 
 ---
 
-**Current milestone status (recorded 2026-11-18): MS-00: COMPLETE.** Independent Claude Code review PASS and project-owner closure approval are recorded in `docs/VERIFICATION.md` §5.10 (repository root). The initial source-only tables below preserve the historical 2026-11-16 planning observations; current baseline evidence and its limits are in that verification record. This closes only the original MS-00 evidence scope, not every section work package, supplementary check or release/Enterprise gate. MS-01 is NOT STARTED; later work requires its own approved scope, and affected streaming work additionally requires the explicit C-09/MS-01 owner decision.
+**Project authority.** This is the owner’s independent personal Local AI Coding Assistant, distinct from the separate Personal AI Coding Agent project. The owner-adopted [Master Plan](00_MASTER_PLAN.md) governs the working roadmap; CI is mandatory for V1 completion. RISE is not the owner or sponsor. RISE-specific infrastructure, policy and organizational approvals apply only to a proposed future RISE adoption, not ordinary personal development. Existing branding is retained; technical safety gates and individual task authorization remain required.
+
+**C07/MS-01: CLOSED — Owner-approved, 2026-11-27.** The owner reports final independent Claude PASS and confirms every mandatory MS-01 criterion is satisfied under approved C07-REV-GUI-01, including the automated regression correction. This supersedes earlier BLOCKED/pending assessments; their original evidence remains historical. G01–G11 remain UNVERIFIED and mandatory before MS-11/V1 closure, any pilot or organizational deployment. MS-00 remains closed. The project remains personally owned, the Master Plan owner-adopted, and CI mandatory for V1. MS-02 and later development remain unauthorized. See [closure record](../VERIFICATION.md#11-c07ms-01-closure-2026-11-27).
 
 ## 1. Purpose and outcomes
 
-Build the minimum operational foundation needed to develop, validate, distribute, run, diagnose, and eventually support the RISE Local AI Coding Assistant on RISE-controlled infrastructure without sending confidential source code to external AI services.
+Build the minimum operational foundation needed to develop, validate, distribute, run, diagnose, and eventually support the personally owned Local AI Coding Assistant on owner-authorized local/on-premises infrastructure without sending confidential source code to external AI services.
 
 The desired result is not a large operations platform. It is a small, reliable, testable product whose failures can be diagnosed without collecting users' code or prompts.
 
@@ -44,7 +46,7 @@ flowchart LR
     W[Local workspace]
     V --> W
   end
-  subgraph R[RISE-controlled infrastructure — target, not yet deployed]
+  subgraph R[owner-authorized local/on-premises infrastructure — target, not yet deployed]
     A[FastAPI Backend]
     I[Local Inference Service]
     M[Privacy-safe metrics and logs]
@@ -107,13 +109,13 @@ flowchart LR
 - Separate Python and TypeScript build/test jobs.
 - Dependency pinning and lockfile policy appropriate to each ecosystem.
 - Syntax/type/lint checks where already established or demonstrably useful.
-- Secret scanning and dependency vulnerability review using RISE-approved, preferably offline/self-hosted mechanisms.
+- Secret scanning and dependency vulnerability review using owner-approved, preferably offline/self-hosted mechanisms; RISE tooling rules additionally apply only for proposed adoption. Existing mandatory MS-CI also covers supply-chain provenance and pinned manifest/lockfile review, with direct/transitive dependency-audit inputs, results, limitations and finding dispositions recorded. Use existing facilities; no new infrastructure or technology is introduced. Missing mandatory audit evidence blocks CI completion.
 - Generated VSIX and backend release artifact tagged with commit SHA and version.
-- Explicit gate for signed/approved release; do not auto-deploy to RISE production.
+- Explicit gate for signed/approved release; do not auto-deploy; RISE production is only a conditional future adoption target.
 
 **Current:** No CI established in the supplied audit. **Priority:** P0.
 
-**Security caveat:** Public hosted CI can leak metadata and build content. Choose runner placement and access controls with RISE before enabling any confidential repository pipeline.
+**Security caveat:** Public hosted CI can leak metadata and build content. Choose runner placement and access controls with the owner before enabling any confidential repository pipeline.
 
 **Acceptance:** A deliberately failing test blocks merge/release; artifacts are reproducible and traceable to a commit.
 
@@ -129,7 +131,7 @@ flowchart LR
 - Deployment checklist confirming authentication, TLS/internal CA, firewall rules, approved users, and data-handling requirements before any non-loopback binding.
 - Backup/restore or stateless recovery procedure for configuration; no assumption of server-side conversation persistence.
 
-**Current:** Loopback prototype only. **Priority:** P0 *before network pilot*; network work depends on Section 08 and RISE decisions.
+**Current:** Loopback prototype only. **Priority:** P0 *before network pilot*; network work depends on Section 08 and owner decisions.
 
 **Acceptance:** An authorized maintainer can deploy and roll back using documented steps; unauthorized clients are rejected; the loopback configuration remains safe by default.
 
@@ -216,7 +218,7 @@ flowchart LR
 - Extension reactivation or editor reload during an active request.
 - Safe retry policy: never blindly retry future edit/apply or other non-idempotent actions.
 
-**Current:** Typed errors exist; cancellation, streaming, and recovery behavior remain incomplete. **Priority:** P1, tightly coupled to Sections 01, 04, 06, 07.
+**Historical source-only observation (2026-11-16):** Typed errors exist; cancellation, streaming, and recovery behavior remain incomplete. Bounded C07 streaming/cancellation is now owner-accepted under MS-01; verification §6 preserves remaining recovery/GUI limits. **Priority:** P1, tightly coupled to Sections 01, 04, 06, 07.
 
 **Acceptance:** Every failure class produces a distinct human-readable outcome; no stuck UI busy indicator; no silent partial success.
 
@@ -263,12 +265,12 @@ The IDs below describe **work packages**, not independent services. Some should 
 | ID | Milestone | Priority | Depends on | Shippable proof |
 |---|---|---|---|---|
 | OR-P0 | Baseline tests and quality inventory — MS-00 scope COMPLETE | P0 | Existing repo | Recorded Python/TypeScript runs and failure classification; final Claude PASS and owner closure approval in verification §5.10 |
-| OR-P1 | Minimal CI for both languages | P0 | OR-P0, runner policy | Failing tests block changes; artifacts traceable |
+| OR-P1 | Minimal CI for both languages — mandatory for V1 completion | P0 | OR-P0, runner policy | Failing tests block changes; artifacts traceable |
 | OR-P2 | Safe structured logs and latency metrics | P0 | Request IDs, Section 04 | Correlatable logs; no prompt/source leakage |
 | OR-P3 | Readiness and diagnostics | P1 | Provider API, Section 07 | Provider-down/missing-model states detected |
 | OR-P4 | Bounded concurrency | P1 | OR-P2, Section 04 | Stable overload response and cancellation cleanup |
-| OR-P5 | Capacity assessment / queue decision | P1 conditional | OR-P4, RISE user count/GPU | Documented benchmarks and queue go/no-go |
-| OR-P6 | Internal deployment playbook and gates | P0 before pilot | Section 08, RISE infrastructure | Authenticated TLS deployment + rollback drill |
+| OR-P5 | Capacity assessment / queue decision | P1 conditional | OR-P4, Owner-selected user count/GPU | Documented benchmarks and queue go/no-go |
+| OR-P6 | Internal deployment playbook and gates | P0 before pilot | Section 08, owner-selected infrastructure | Authenticated TLS deployment + rollback drill |
 | OR-P7 | Recovery scenarios | P1 | Streaming/cancellation, Sections 04/07 | Fault-injection tests with no stuck UI |
 | OR-P8 | Version/compatibility/release process | P1 | API contract, OR-P1 | Tested release and backward compatibility matrix |
 | OR-P9 | Operational runbooks and maintenance | P1 | Earlier phases | New maintainer completes install/diagnosis/rollback |
@@ -350,7 +352,7 @@ The IDs below describe **work packages**, not independent services. Some should 
 |---|---|---|---|
 | OR-T01 | Clean Python environment | Documented backend tests run and results recorded | P0 |
 | OR-T02 | Clean TypeScript environment | Extension compile/tests run and results recorded | P0 |
-| OR-T03 | Deliberately failing unit test | CI blocks integration | P1 |
+| OR-T03 | Deliberately failing unit test | CI blocks integration | P0 |
 | OR-T04 | Source-code sentinel in request | Sentinel never appears in server logs | P2 |
 | OR-T05 | Fake token/secret in request | Credential never appears in logs or error text | P2 |
 | OR-T06 | Backend responds; Ollama stopped | Readiness reports inference unavailable | P3 |
@@ -437,7 +439,7 @@ All results should record commit, environment, setup, observed behavior, and whe
 
 ---
 
-## 10. RISE decisions needed before a network pilot
+## 10. Owner decisions before a network pilot
 
 | Decision | Why it matters | Default until decided |
 |---|---|---|
@@ -467,7 +469,7 @@ All results should record commit, environment, setup, observed behavior, and whe
 
 ### Security gate
 
-- [ ] RISE approves the inference location, network endpoints and confidentiality rules.
+- [ ] The owner approves the inference location, network endpoints and confidentiality rules under G-REMOTE; RISE approval is additional only for proposed RISE adoption.
 - [ ] Auth, TLS, trust/host policy and firewall rules are implemented and tested for non-loopback deployment.
 - [ ] Credentials are stored securely and absent from logs and artifacts.
 - [ ] File access remains controlled by the Extension and approval gates are enforced.
@@ -499,7 +501,7 @@ All results should record commit, environment, setup, observed behavior, and whe
 | vLLM / GPU scheduling changes | **EVALUATE** | Only after provider and hardware benchmarks |
 | Prometheus/Grafana | **WATCH** | Useful with operational scale, not needed to start |
 | Kubernetes, microservices, message broker | **AVOID for now** | Adds complexity without a demonstrated requirement |
-| External hosted observability/telemetry | **AVOID** | Conflicts with local/confidential processing constraints absent explicit RISE approval |
+| External hosted observability/telemetry | **AVOID** | Conflicts with the project’s local/confidential processing, no-cloud-AI and no code-bearing telemetry constraints |
 
 ---
 
@@ -508,11 +510,11 @@ All results should record commit, environment, setup, observed behavior, and whe
 Operations work should **support**, not displace, the near-term feature roadmap established in the architecture review:
 
 1. **OR-P0 / MS-00 baseline evidence: COMPLETE.** Reuse the recorded results; retain separate CI, supplementary reproducibility and operations gates.
-2. **OR-P1**: install a minimal CI gate on a RISE-approved runner.
+2. **OR-P1**: install a minimal CI gate on an owner-approved runner.
 3. Implement **streaming + cancellation** (Sections 01, 04, 07), with OR-P2 logging and OR-P7 failure tests included in that feature milestone where practical.
 4. **OR-P3 / OR-P4**: add useful readiness and a strict in-flight cap before large pilot usage.
 5. **OR-P5**: measure capacity and decide if the previously preferred enqueueing policy is actually warranted.
-6. **OR-P6**: perform deployment hardening whenever RISE supplies its network/identity requirements; this gate cannot be postponed beyond first LAN exposure.
+6. **OR-P6**: perform deployment hardening when the owner defines the target network/identity requirements; RISE requirements apply only for proposed adoption; this gate cannot be postponed beyond first LAN exposure.
 7. **OR-P8 / OR-P9**: establish formal compatibility, release and handover procedures before a shared pilot.
 
 A larger monitoring system or elaborate queue should not be built until measured operational needs justify it.
@@ -575,4 +577,4 @@ For test records, preserve execution commands, environment, commit ID, results, 
 - `docs/development-plan/08_SECURITY_GOVERNANCE.md` — Security policy and deployment gates
 - `docs/development-plan/00_MASTER_PLAN.md` — Future consolidated roadmap
 
-**Document control:** Review this plan after RISE confirms infrastructure choices and after the first tested streaming/cancellation milestone. Until then, it remains a proposed development plan rather than evidence of completed operations.
+**Document control:** Review this plan after the owner confirms infrastructure choices and after the first tested streaming/cancellation milestone. Until then, it remains a supporting plan under the owner-adopted Master Plan rather than evidence of completed operations.

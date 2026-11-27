@@ -4,13 +4,15 @@
 **Document type:** Product subsystem specification and phased development plan\
 **Baseline:** RISE nine-subsystem architecture, v1.0 (proposed); audited source commit `97a3bf6`\
 **Section:** 1 of 9 — User Interface (VS Code Extension)\
-**Status:** Planning draft — not an approved RISE requirement or implementation instruction\
+**Status:** Supporting section of the owner-adopted working roadmap; individual work requires owner authorization\
 **Date:** 2026-11-16\
 **Implementation:** Not started by this document
 
 ---
 
-**Current milestone status (recorded 2026-11-18): MS-00: COMPLETE.** Independent Claude Code review PASS and project-owner closure approval are recorded in `docs/VERIFICATION.md` §5.10 (repository root). The initial source-only tables below preserve the historical 2026-11-16 planning observations; current baseline evidence and its limits are in that verification record. This closes only the original MS-00 evidence scope, not every section work package, supplementary check or release/Enterprise gate. MS-01 is NOT STARTED; later work requires its own approved scope, and affected streaming work additionally requires the explicit C-09/MS-01 owner decision.
+**Project authority.** This is the owner’s independent personal Local AI Coding Assistant, distinct from the separate Personal AI Coding Agent project. The owner-adopted [Master Plan](00_MASTER_PLAN.md) governs the working roadmap; CI is mandatory for V1 completion. RISE is not the owner or sponsor. RISE-specific infrastructure, policy and organizational approvals apply only to a proposed future RISE adoption, not ordinary personal development. Existing branding is retained; technical safety gates and individual task authorization remain required.
+
+**C07/MS-01: CLOSED — Owner-approved, 2026-11-27.** The owner reports final independent Claude PASS and confirms every mandatory MS-01 criterion is satisfied under approved C07-REV-GUI-01, including the automated regression correction. This supersedes earlier BLOCKED/pending assessments; their original evidence remains historical. G01–G11 remain UNVERIFIED and mandatory before MS-11/V1 closure, any pilot or organizational deployment. MS-00 remains closed. The project remains personally owned, the Master Plan owner-adopted, and CI mandatory for V1. MS-02 and later development remain unauthorized. See [closure record](../VERIFICATION.md#11-c07ms-01-closure-2026-11-27).
 
 ## 1. Purpose and scope
 
@@ -19,7 +21,7 @@ Build a clear, safe, responsive user interface for the RISE Local AI Coding Assi
 This document specifies the **UI subsystem**, not the entire AI system. Features requiring new backend or tool capabilities are identified as **dependencies**, not assumed to exist. The UI must work with the existing architecture:
 
 ```text
-Developer computer                                  RISE-controlled infrastructure (future)
+Developer computer                                  owner-authorized local/on-premises infrastructure (future)
 ┌───────────────────────────────────────┐           ┌───────────────────────────────────┐
 │ VS Code Extension                     │           │ FastAPI Backend                   │
 │  - Webview UI                         │  HTTPS    │  - Request validation             │
@@ -159,7 +161,7 @@ The latest read-only Claude Code architecture audit reports the following. **Thi
 - Show backend reachable/unreachable and the model name returned by `/v1/model-info`.
 - Use existing VS Code Settings for backend address and request timeout, avoiding a second custom settings system.
 - Make connection errors distinguishable from model-not-installed, model-busy, and request-timeout errors when the backend supports those distinctions.
-- For future remote deployment, support HTTPS endpoint settings and credential storage via **VS Code SecretStorage**, subject to RISE-approved network/auth policy.
+- For future remote deployment, support HTTPS endpoint settings and credential storage via **VS Code SecretStorage**, subject to owner-approved network/auth policy.
 - Never display, log, or inject credentials into webview content.
 - A selectable model list is **optional** and must be driven by actual approved server capabilities, not a UI-only dropdown.
 
@@ -212,17 +214,17 @@ The latest read-only Claude Code architecture audit reports the following. **Thi
 | Network/Auth | Configure approved endpoint; secure token storage | Authenticate, authorize, enforce approved transport/policies |
 | Diagnostics | Display actionable errors; avoid leaking secrets | Return typed errors/request IDs; privacy-safe logs |
 
-**Streaming protocol (design proposal, not yet implemented):** Prefer a small versioned SSE contract with events such as `token`, `done`, `error`, and a request ID. Define exact framing, ordering, disconnect behavior and compatibility before coding. Future event types may include `tool_call` and `edit_proposal`, but do not implement them in the first milestone.
+**Historical streaming proposal (2026-11-16; superseded for bounded C07 by the [frozen contract](../tasks/C07_TASK_CONTRACT.md)):** Prefer a small versioned SSE contract with events such as `token`, `done`, `error`, and a request ID. Define exact framing, ordering, disconnect behavior and compatibility before coding. Future event types may include `tool_call` and `edit_proposal`, but do not implement them in the first milestone.
 
 ---
 
 ## 5. Phased implementation plan
 
-These are **UI-specific work packages**, coordinated with the wider project roadmap. Phases are sequential where dependencies matter; infrastructure/security work may proceed in parallel once RISE defines policy.
+These are **UI-specific work packages**, coordinated with the wider project roadmap. Phases are sequential where dependencies matter; infrastructure/security work may proceed in parallel once the owner approves the applicable policy.
 
 ### UI-P0 — Baseline validation and UI state contract
 
-**MS-00 reconciliation:** Baseline chat/context/attachment/failure observations and existing suite results are COMPLETE in the MS-00 record. New request-lifecycle/SSE contracts and any broader UI-P0 work remain proposed; they are not completed by baseline closure.
+**MS-00 reconciliation:** Baseline chat/context/attachment/failure observations and existing suite results are COMPLETE in the MS-00 record. The bounded C07 request-lifecycle/SSE contract and Streaming/Stop implementation are now owner-accepted under MS-01 (verification §6); broader UI-P0/UI-P1 work is not thereby marked complete.
 
 **Goal:** Confirm the actual current UI behavior and define stable request states.
 
@@ -330,7 +332,7 @@ These are **UI-specific work packages**, coordinated with the wider project road
 
 **Goal:** Provide transparency and control for bounded autonomous workflows **only if** model tool calling is reliable enough.
 
-**Go/no-go prerequisite:** Complete a read-only tool-calling evaluation with the chosen RISE-approved model and agree on acceptable accuracy and failure behavior.
+**Go/no-go prerequisite:** Complete a read-only tool-calling evaluation with the chosen owner-approved model and agree on acceptable accuracy and failure behavior.
 
 **Tasks after approval**
 
@@ -375,7 +377,7 @@ flowchart TD
     EVAL -->|No| WAIT[Keep assistant read-only or approval-based]
 ```
 
-**Note:** This is a dependency model, not a fixed calendar. Reorder UI-P2/P3/P4 only when scope, risk, and RISE priorities justify it.
+**Note:** This is a dependency model, not a fixed calendar. Reorder UI-P2/P3/P4 only when scope, risk, and owner priorities justify it.
 
 ---
 
@@ -461,7 +463,7 @@ Use this for eventual sign-off. **Unchecked items are planned, not completed.**
 - [ ] No external fonts, telemetry, or cloud AI resources.
 - [ ] Webview scripts use CSP and model output is rendered safely.
 - [ ] No auth tokens, secrets, code or prompt content are logged.
-- [ ] Remote deployment remains disabled until RISE approves auth/TLS/network policy.
+- [ ] Remote deployment remains disabled until the owner opens G-REMOTE after auth/TLS/network tests; RISE approval is additionally required only for future RISE adoption.
 
 ### Conditional Agent UI
 
@@ -497,9 +499,9 @@ Use this for eventual sign-off. **Unchecked items are planned, not completed.**
 
 ---
 
-## 10. Dependencies on other RISE subsystems
+## 10. Dependencies on other project subsystems
 
-| RISE section | UI dependency |
+| Project section | UI dependency |
 |---|---|
 | 2. Workspace & Context | Secure read controls, context summaries, later write validation |
 | 3. Conversation & Memory | Session transcript representation, token-budget and trim behavior |
@@ -514,7 +516,7 @@ The nine sections remain **logical responsibilities**, not nine network services
 
 ---
 
-## 11. Open decisions for the RISE team
+## 11. Open decisions for the project owner
 
 Only decisions that affect this UI roadmap materially:
 
@@ -544,7 +546,9 @@ Do **not** block loopback UI-P0/UI-P1 work on decisions needed only for remote d
 
 ## 13. Immediate next action
 
-**Recommendation after MS-00 closure:** only remaining UI-P0 lifecycle/event-contract work, then UI-P1, subject to the Master Plan and separate owner authorization. Baseline evidence collection is COMPLETE; no streaming work is started here.
+**Current disposition:** bounded UI lifecycle/Streaming/Stop work in C07/MS-01 is owner-accepted on 2026-11-27; see verification §6 for evidence limits. Broader UI work and later milestones retain separate authorization.
+
+**Historical implementation sequence (2026-11-16; retained, not a new instruction):**
 
 1. Reuse the completed MS-00 baseline evidence; validate only affected behavior on an approved later branch and map webview/extension/client message types for the new lifecycle contract.
 2. Freeze the minimal request lifecycle and SSE event specification.

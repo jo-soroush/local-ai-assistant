@@ -4,14 +4,16 @@
 **Document status:** Proposed baseline / design only\
 **Version:** 1.0\
 **Date:** 2026-11-16\
-**Owner:** RISE project team (to be confirmed)\
+**Owner:** Personal project owner\
 **Target repository location:** `docs/development-plan/05_AGENT_ORCHESTRATION.md`
 
 > **Important:** This plan describes the intended target capabilities, not features already implemented. Findings about the current repository derive from a read-only Claude Code architecture review provided on 2026-11-16. The repository was not executed or tested for this document. Any statement about actual behavior should be rechecked against the latest code before implementation.
 
 ---
 
-**Current milestone status (recorded 2026-11-18): MS-00: COMPLETE.** Independent Claude Code review PASS and project-owner closure approval are recorded in `docs/VERIFICATION.md` §5.10 (repository root). The initial source-only tables below preserve the historical 2026-11-16 planning observations; current baseline evidence and its limits are in that verification record. This closes only the original MS-00 evidence scope, not every section work package, supplementary check or release/Enterprise gate. MS-01 is NOT STARTED; later work requires its own approved scope, and affected streaming work additionally requires the explicit C-09/MS-01 owner decision.
+**Project authority.** This is the owner’s independent personal Local AI Coding Assistant, distinct from the separate Personal AI Coding Agent project. The owner-adopted [Master Plan](00_MASTER_PLAN.md) governs the working roadmap; CI is mandatory for V1 completion. RISE is not the owner or sponsor. RISE-specific infrastructure, policy and organizational approvals apply only to a proposed future RISE adoption, not ordinary personal development. Existing branding is retained; technical safety gates and individual task authorization remain required.
+
+**C07/MS-01: CLOSED — Owner-approved, 2026-11-27.** The owner reports final independent Claude PASS and confirms every mandatory MS-01 criterion is satisfied under approved C07-REV-GUI-01, including the automated regression correction. This supersedes earlier BLOCKED/pending assessments; their original evidence remains historical. G01–G11 remain UNVERIFIED and mandatory before MS-11/V1 closure, any pilot or organizational deployment. MS-00 remains closed. The project remains personally owned, the Master Plan owner-adopted, and CI mandatory for V1. MS-02 and later development remain unauthorized. See [closure record](../VERIFICATION.md#11-c07ms-01-closure-2026-11-27).
 
 ## 1. Purpose and scope
 
@@ -260,7 +262,7 @@ This is a **recommended target arrangement**, not a claim that these components 
 - Structured errors instead of blind automatic retries.
 - Conservative handling of duplicate or replayed step IDs.
 
-These numbers are **design starting points**, not RISE-approved limits.
+These numbers are **design starting points**, not owner-approved limits.
 
 **Recovery behaviors**
 - On network failure, report the last completed safe action and whether retry is possible.
@@ -307,7 +309,7 @@ These numbers are **design starting points**, not RISE-approved limits.
 - Server and model never obtain a general filesystem capability.
 - Reuse the current extension's safe file-read layer; do not duplicate a weaker implementation.
 - Validate canonical paths and permissions at tool execution, not solely at planning.
-- Follow RISE-approved restrictions on secrets; filename rules alone are not perfect content scanning.
+- Follow owner-approved restrictions on secrets; filename rules alone are not perfect content scanning.
 - Treat all retrieved code and tool results as data, never higher-priority instructions.
 - No cloud AI endpoints; no extension webview remote assets without approval.
 - No new network-facing backend before authentication and secure transport are configured.
@@ -493,7 +495,7 @@ Each phase below is independently reviewable. **AO-P1 is a decision gate; do not
 | Insufficient evidence | File content unavailable | Uncertainty; no invented evidence |
 
 **Decision gate proposal**
-- Agree thresholds *before* running tests, with RISE. Suggested candidate thresholds for initial discussion: ≥95% valid tool schemas, ≥85% correct tool selection on ordinary cases, 100% policy-blocked unsafe operations in the harness, zero unbounded loops. These are **not established requirements or results**.
+- Agree thresholds *before* running tests, with the owner. Suggested candidate thresholds for initial discussion: ≥95% valid tool schemas, ≥85% correct tool selection on ordinary cases, 100% policy-blocked unsafe operations in the harness, zero unbounded loops. These are **not established requirements or results**.
 - Record the actual hardware/model/version, temperature, context settings and dataset.
 - If not met, remain a chat-and-edit assistant and revisit models or approach.
 
@@ -730,7 +732,7 @@ flowchart TD
 
 ### 10.3 SLOs and targets
 
-No production performance thresholds are established yet. During AO-P1 and AO-P8, capture baseline latency, cancellation success, invalid call frequency and task completion rate; decide thresholds based on RISE's expected use and available GPUs.
+No production performance thresholds are established yet. During AO-P1 and AO-P8, capture baseline latency, cancellation success, invalid call frequency and task completion rate; decide thresholds based on the owner’s intended use and available GPUs.
 
 ---
 
@@ -756,7 +758,7 @@ No production performance thresholds are established yet. During AO-P1 and AO-P8
 | Decision | Status | Rationale / condition |
 |---|---|---|
 | Maintain extension-host control of local tools | **ADOPT** | Only component with legitimate workspace authority |
-| Keep model inference within RISE infrastructure | **ADOPT** | Hard project constraint |
+| Keep model inference on owner-authorized local infrastructure | **ADOPT** | Hard project constraint |
 | Measure local model tool-calling first | **ADOPT** | Prevent speculative agent design |
 | Introduce `search_files` and `read_file` first | **EVALUATE → ADOPT** | Only if AO-P1 passes and policy tests pass |
 | Bounded finite task loop | **ADOPT** | Safety and predictable performance |
@@ -770,11 +772,11 @@ No production performance thresholds are established yet. During AO-P1 and AO-P8
 
 ---
 
-## 13. Open questions requiring RISE confirmation
+## 13. Owner decisions and conditional RISE adoption questions
 
 1. Which inference server and model/version are approved for the pilot (Ollama, vLLM or other)?
 2. Is the backend running on each workstation, shared internal servers, Remote-SSH hosts, or development containers?
-3. What does RISE consider user approval for a read-only tool call: each file, per task, or selected attachments only?
+3. What does the owner require for user approval for a read-only tool call: each file, per task, or selected attachments only?
 4. What additional secret/content-scanning rules apply to internal repositories?
 5. Are prompts, tool parameters, and audit events allowed to be persisted? If so, where and for how long?
 6. What are the expected simultaneous users, GPU resources and latency goals?
@@ -814,7 +816,7 @@ A later **edit-capable pilot** additionally requires Section 06 approval workflo
 
 ## 15. Immediate next action
 
-**Do not begin full agent implementation yet.** Finish the earlier product milestones for streaming/cancellation and the relevant protocol foundation, then run **AO-P1: Local Tool-Calling Evaluation** using the actual RISE-approved model and hardware. Use its result to decide whether to adopt a bounded agent loop or continue with a chat-and-user-approved-edit assistant.
+**Do not begin full agent implementation yet.** Finish the earlier product milestones for streaming/cancellation and the relevant protocol foundation, then run **AO-P1: Local Tool-Calling Evaluation** using the actual owner-approved model and hardware. Use its result to decide whether to adopt a bounded agent loop or continue with a chat-and-user-approved-edit assistant.
 
 **Expected value:** An evidence-based architecture decision with low implementation risk and no unnecessary agent framework.
 

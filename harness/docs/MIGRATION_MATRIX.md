@@ -78,3 +78,22 @@ Original instruction line references identify the pre-replacement AGENTS.md (94 
 - Future automatic file loading, runtime permission enforcement and production readiness are not established by these documents or tests. Both agents can miss defects.
 - The audit's carry-over remarks about docs/VERIFICATION.md references/packet-capture wording are outside this task; that file is not changed. No independent judgment or correction of MS-00 history is implied.
 - Test output and final byte-integrity checks for this repair are separate handoff evidence. No final Claude verdict, owner acceptance or milestone transition is fabricated.
+
+
+## Personal ownership clarification — recovery record
+
+Before the owner-authorized documentation correction, the untracked `RISE_V1_DEVELOPMENT_CARDS_DRAFT.md` was copied byte-for-byte to `/private/tmp/local-assistant-ownership-wn7_vi0l/untracked-draft.before.md` and SHA256-verified: `e127916510d1efc917bb65d3ea57b5001efa8d6918b343ed671cc1fdcf7ed51b`. This temporary recovery copy is not durable storage; do not rely on it for long-term rollback. Before any authorized restore, recheck the hash and subsequent owner edits. The draft remains untracked; no Git tracking or history changes are authorized. Prior migration records above are unchanged.
+
+
+## Consolidated documentation correction — durable private recovery
+
+Before this correction, recovery set `DOC-CONSOLIDATION-2026-11-27-a32cde11` preserved all affected current documentation, the untracked development-card draft, frozen C07 records, and the previous ownership-correction baseline, report, manifest and original draft copy. The private durable location is recorded in the owner handoff, outside the repository; no private locator is published here. Recovery manifest SHA256: `0c97a2d37dd36e05d62d8920aa9cb27b22e20ef72c1086d9355fe0b1c52df7bc`; 30 copied files were hash-verified. The earlier temporary recovery references remain historical, but their relevant bytes now also exist in this durable set. The draft remains untracked; no staging, tracking or history change is authorized. Restore only after checking the manifest, applicable owner authorization and any later edits.
+
+
+## Approved MS-01 criteria revision — recovery and review change set
+
+Before editing the untracked closure amendment or cards draft, recovery set `MS01-CRITERIA-REVISION-2026-11-27-d3a418b0` preserved 29 pre-revision documentation/contract files in private durable storage outside the repository; SHA256 verification passed. Original manifest SHA256: `d68e3919decec72840044b3689c4a1a12817dfca94704fe089414a15d2383cfd`. The prior consolidation recovery set and its original draft/recovery history remain unchanged. The amendment is included as a new-file addition in the complete final review diff; it cannot become Git-tracked without an index operation, and this task explicitly forbids staging. Both current untracked files remain unstaged; no tracking/history change is claimed. Private locators and final identities are supplied in the owner handoff.
+
+## Owner-authorized MS-01 closure and local commit
+
+The subsequent “OWNER GO — Close MS-01 and Commit Final Changes” authorizes one local commit including the approved amendment, superseding only the earlier no-staging/no-commit restriction for the explicitly verified change set. Before updating its current-status note, the amendment was verified byte-identical to the durable `after/` copy in recovery set `MS01-CRITERIA-REVISION-2026-11-27-d3a418b0`; the set's final manifest SHA256 is `2d7080691068b363d54d2c66b38cacbbde879055cebdb72342c37e56afb3fdeb`. The untracked V1 draft also matches its durable recovery copy and remains excluded from staging. Original recovery copies and historical records remain intact. No push or later milestone is authorized.

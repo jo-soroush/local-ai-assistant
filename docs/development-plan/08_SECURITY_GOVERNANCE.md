@@ -2,13 +2,15 @@
 
 **Document type:** Development plan / proposed design baseline\
 **Version:** 1.0 — 2026-11-16\
-**Status:** DRAFT — requires RISE policy and infrastructure confirmation\
+**Status:** Supporting plan under the owner-adopted Master Plan; RISE requirements conditional on future adoption\
 **Scope:** Section 08 of the nine-domain product architecture\
-**Target:** A secure, fully RISE-controlled, on-premises VS Code AI coding assistant
+**Target:** A personally owned, secure local-first VS Code AI coding assistant
 
 > This is a planning document, not an implementation report or a security certification. Current-state statements are based on the previously supplied read-only Claude Code audit, not a fresh source review or dynamic security test. Verify every repository path and finding against the current commit before implementation.
 
-**Current milestone status (recorded 2026-11-18): MS-00: COMPLETE.** Independent Claude Code review PASS and project-owner closure approval are recorded in `docs/VERIFICATION.md` §5.10 (repository root). The initial source-only tables below preserve the historical 2026-11-16 planning observations; current baseline evidence and its limits are in that verification record. This closes only the original MS-00 evidence scope, not every section work package, supplementary check or release/Enterprise gate. MS-01 is NOT STARTED; later work requires its own approved scope, and affected streaming work additionally requires the explicit C-09/MS-01 owner decision.
+**Project authority.** This is the owner’s independent personal Local AI Coding Assistant, distinct from the separate Personal AI Coding Agent project. The owner-adopted [Master Plan](00_MASTER_PLAN.md) governs the working roadmap; CI is mandatory for V1 completion. RISE is not the owner or sponsor. RISE-specific infrastructure, policy and organizational approvals apply only to a proposed future RISE adoption, not ordinary personal development. Existing branding is retained; technical safety gates and individual task authorization remain required.
+
+**C07/MS-01: CLOSED — Owner-approved, 2026-11-27.** The owner reports final independent Claude PASS and confirms every mandatory MS-01 criterion is satisfied under approved C07-REV-GUI-01, including the automated regression correction. This supersedes earlier BLOCKED/pending assessments; their original evidence remains historical. G01–G11 remain UNVERIFIED and mandatory before MS-11/V1 closure, any pilot or organizational deployment. MS-00 remains closed. The project remains personally owned, the Master Plan owner-adopted, and CI mandatory for V1. MS-02 and later development remain unauthorized. See [closure record](../VERIFICATION.md#11-c07ms-01-closure-2026-11-27).
 
 ## 1. Purpose and desired outcomes
 
@@ -18,17 +20,17 @@ The product must let authorized developers obtain AI assistance on approved code
 
 ### Success criteria
 
-- Source code and prompts are processed only on approved RISE-controlled infrastructure.
+- Source code and prompts are processed only on owner-authorized local/on-premises infrastructure.
 - The extension controls access to local workspace content; the backend never resolves a developer-supplied path against its own filesystem.
 - All agent actions have explicit, technically enforced permissions; file writes require informed approval.
 - A network-exposed API is never deployed without approved authentication, transport protection, and access controls.
 - Security controls fail closed and are covered by repeatable tests.
 - Operators can diagnose incidents without storing raw code, prompt text, access tokens, or secrets in ordinary logs.
-- Data use, model licenses, retention, and access are governed by documented RISE decisions.
+- Data use, model licenses, retention, and access are governed by documented owner decisions.
 
 ### Out of scope for this section
 
-Building a general enterprise IAM platform, implementing SSO before RISE decides its identity provider, unrestricted shell tools, arbitrary server filesystem access, cloud telemetry, a new database without demonstrated need, and assertions of compliance or certification without an assessment.
+Building a general enterprise IAM platform, implementing SSO before the owner selects an identity design (RISE’s provider only for proposed adoption), unrestricted shell tools, arbitrary server filesystem access, cloud telemetry, a new database without demonstrated need, and assertions of compliance or certification without an assessment.
 
 ## 2. Historical planning baseline: architecture and security posture
 
@@ -83,9 +85,9 @@ The audit reports that the backend does not open workspace paths sent by the ext
 | Internal metadata | File names, request timing, error codes | Minimize and restrict access |
 | Confidential project data | Source snippets, editor selection, user prompts | Approved local inference only; no body logging |
 | Secrets | Tokens, private keys, credentials, sensitive `.env` content | Block and avoid storage/transmission; never log |
-| Security audit records | Access decisions, user/action IDs, timestamps | Integrity protected; retained per RISE policy |
+| Security audit records | Access decisions, user/action IDs, timestamps | Integrity protected; retained under owner-approved policy; RISE retention rules apply only for proposed adoption |
 
-**Open policy question:** RISE must confirm whether some repositories are subject to more restrictive data handling than ordinary internal code.
+**Open policy question:** For proposed RISE adoption only, RISE must confirm whether its repositories are subject to more restrictive data handling than ordinary internal code.
 
 ## 4. Ten security and governance subdomains
 
@@ -97,12 +99,12 @@ The audit reports that the backend does not open workspace paths sent by the ext
 
 - Keep the local-only prototype bound to loopback by default.
 - Deny non-loopback startup unless an approved authentication mode and secure transport configuration are present.
-- Support a minimal, clearly documented authenticated pilot only after RISE approves the mechanism.
+- Support a minimal, clearly documented authenticated pilot only after the owner approves the mechanism and G-REMOTE passes; RISE approval is additional only for proposed adoption.
 - Validate token expiry/revocation where supported; do not hard-code a shared token into source or configuration files committed to Git.
 - Store client credentials using VS Code `SecretStorage` rather than ordinary user settings.
 - Ensure 401 responses reveal no token or confidential request details.
 
-**Choice gate:** RISE decides per-user tokens, service-issued short-lived tokens, or enterprise SSO/OIDC. Shared credentials are poor for accountability and must not silently become the production default.
+**Choice gate:** The owner decides per-user tokens, service-issued short-lived tokens, or enterprise SSO/OIDC. Shared credentials are poor for accountability and must not silently become the production default.
 
 **Acceptance:** unauthenticated/invalid callers are rejected; authorized calls work; the test suite proves non-loopback deployment cannot start in insecure mode.
 
@@ -141,7 +143,7 @@ The audit reports that the backend does not open workspace paths sent by the ext
 - Reject absolute/escaping paths, prohibited directories, protected names, inappropriate file types, oversized files, and non-text data.
 - Preserve symlink, path normalization, and time-of-check/time-of-use defenses; use platform-appropriate equivalents.
 - Treat unsaved editor buffers as separate from disk files; show the actual source of transmitted context.
-- Apply a file-content secret-detection policy appropriate to RISE, not only filename blocking.
+- Apply a file-content secret-detection policy approved by the owner, not only filename blocking.
 - Future writes require write-specific checks; do not assume read authorization implies write authorization.
 - Do not let model text introduce unrestricted target paths.
 
@@ -199,7 +201,7 @@ Recommended event fields: UTC timestamp, request ID, authenticated principal (wh
 - Distinguish operational logs from security audit events.
 - Limit audit access and define retention, integrity checks, and incident-review procedures.
 - Record allow/deny outcomes for sensitive reads, edits, and agent tool requests.
-- Audit failures should not silently grant an action; define availability trade-offs with RISE.
+- Audit failures should not silently grant an action; define availability trade-offs with the owner.
 
 **Acceptance:** an administrator can determine *who approved what action and when* without reading the original source text from the audit event.
 
@@ -220,18 +222,18 @@ Security test groups:
 | Multi-user isolation | Cross-user tokens, queues, histories, approval artifacts | Before shared pilot |
 | Supply chain | Dependency audit, pinned/approved dependencies, extension packaging, model provenance | Before organizational deployment |
 
-**Threat-model workflow:** identify assets and boundaries → enumerate threats → assign owners → rank severity/likelihood → choose controls → add automated tests → record residual risk and RISE acceptance.
+**Threat-model workflow:** identify assets and boundaries → enumerate threats → assign owners → rank severity/likelihood → choose controls → add automated tests → record residual risk and owner acceptance; RISE acceptance is additional only for proposed adoption.
 
-**Acceptance:** all critical/high findings are fixed or formally risk-accepted by authorized RISE stakeholders; results are documented with actual executed test evidence.
+**Acceptance:** all critical/high findings are fixed or formally risk-accepted by the project owner (plus authorized RISE stakeholders only for proposed adoption); results are documented with actual executed test evidence.
 
 ### 8.10 Governance & Compliance
 
 **Goal:** document who can approve data use, models, deployments, and exceptions.
 
 - Keep an inventory of approved models, inference engines, versions, sources, checksums, licenses, and deployment locations.
-- Define repository/data categories permitted for inference and whether code leaves a developer workstation for a shared RISE server.
+- Define repository/data categories permitted for inference and whether code leaves a developer workstation for an owner-authorized shared server; RISE hosting is conditional on proposed adoption.
 - Set responsibilities for product owner, security reviewer, infrastructure owner, and incident responder.
-- Review relevant privacy, confidentiality, employment, copyright/license, and organizational obligations with RISE's responsible teams; **do not self-certify legal compliance**.
+- **Employment/IP safeguard:** Review applicable privacy, confidentiality, employment, intellectual-property, copyright/license and other contractual obligations with the relevant rights holders before using employer/client materials, resources or making ownership/publication claims. Personal project ownership does not itself resolve those obligations. Consult RISE’s responsible teams if applicable employment/IP obligations, its data or proposed adoption require it; **do not self-certify legal compliance**. This is a safeguard, not a decision about ownership or publication.
 - Document model update approval, prompt-policy versioning, vulnerability response, and rollback conditions.
 - Make external network access/telemetry an explicit policy decision; avoid unapproved cloud dependencies.
 - Record exceptions and their expiry dates.
@@ -245,7 +247,7 @@ flowchart TD
     U[Authorized developer] --> UI[VS Code UI]
     UI --> EH[Extension host: validation and permissions]
     EH -->|Approved context only| C[Authenticated HTTPS client]
-    C -->|RISE internal network| API[FastAPI: identity, authorization, limits]
+    C -->|Owner-authorized internal network; RISE only for proposed adoption| API[FastAPI: identity, authorization, limits]
     API --> P[Prompt/model adapter]
     P --> IM[Approved on-prem inference server]
     IM --> P
@@ -272,7 +274,7 @@ These are **security work packages**, not ten mandatory sequential releases. Eac
 
 **Tasks:** map all existing request paths; inventory data types; threat-model webview/host/API/model/workspace boundaries; classify risks; create security decision register; validate audit assumptions against code.
 
-**Deliverables:** threat model, prioritized risk register, explicit trust-boundary diagram, list of RISE approvals.
+**Deliverables:** threat model, prioritized risk register, explicit trust-boundary diagram, list of owner approvals and any conditional future organizational approvals.
 
 **Acceptance:** each critical asset has an owner and applicable boundary; open questions are tracked; no implied cloud or shared-server permission.
 
@@ -288,7 +290,7 @@ These are **security work packages**, not ten mandatory sequential releases. Eac
 
 ### SG-P2 — Authentication and authorization design (P0 before non-loopback)
 
-**Objective:** obtain a RISE-approved identity scheme and enforce it on API endpoints.
+**Objective:** obtain an owner-approved identity scheme and enforce it on API endpoints.
 
 **Tasks:** confirm identity provider; define principal and per-user scope; configure SecretStorage; reject unauthorized access; integrate tests and safe error contracts.
 
@@ -298,7 +300,7 @@ These are **security work packages**, not ten mandatory sequential releases. Eac
 
 ### SG-P3 — Internal transport and network hardening (P0 before non-loopback)
 
-**Objective:** secure extension↔backend and backend↔inference traffic according to RISE policies.
+**Objective:** secure extension↔backend and backend↔inference traffic according to owner-approved policy; additional RISE policy applies only for proposed adoption.
 
 **Tasks:** configure certificate validation/CA, host allowlist, no redirects/downgrade, firewall, DNS and proxy policy, endpoint inventories.
 
@@ -372,14 +374,14 @@ These are **security work packages**, not ten mandatory sequential releases. Eac
 |---|---|---|---|
 | SG-P0 | P0 | Current source review | Start of security-sensitive work |
 | SG-P1 | P0 | SG-P0 | New workspace reads or editing |
-| SG-P2 | P0 | RISE identity policy | Any non-loopback API deployment |
-| SG-P3 | P0 | RISE network/PKI policy | Any non-loopback API deployment |
+| SG-P2 | P0 | Owner identity decision; additional RISE policy only for proposed adoption | Any non-loopback API deployment |
+| SG-P3 | P0 | Owner network/PKI decision; additional RISE policy only for proposed adoption | Any non-loopback API deployment |
 | SG-P4 | P0 | SG-P0 and data categories | Pilot with real code/credentials |
 | SG-P5 | P0 | Section 05/06 design | Model-driven tools and edits |
-| SG-P6 | P1 | RISE retention decision | Persistent history or logs containing user data |
+| SG-P6 | P1 | Owner retention decision under G-PERSIST | Persistent history or logs containing user data |
 | SG-P7 | P1 | Auth identity, logging design | Shared-user pilot |
 | SG-P8 | P0 | Relevant implementation complete | Pilot / release approval |
-| SG-P9 | P1 | Named RISE owners | Ongoing organizational operation |
+| SG-P9 | P1 | Owner-assigned roles; RISE roles only for proposed adoption | Ongoing organizational operation |
 
 ### Hard gates
 
@@ -430,7 +432,9 @@ Not all tests can be implemented today because several capabilities do not yet e
 
 Sections 02 and 06 **implement** file controls; Section 08 defines their mandatory policy and adversarial acceptance. Section 04 **implements** API transport; Section 08 defines its minimum remote-deployment security requirements. Section 09 **implements** operational logging/CI; Section 08 defines data restrictions, audit needs, and security release gates.
 
-## 10. RISE decisions requiring confirmation
+## 10. Conditional future RISE adoption decisions
+
+This subsection applies only if the owner proposes this personal project for RISE adoption; it is not a prerequisite for ordinary personal development. The project’s existing technical safety gates remain mandatory.
 
 1. **Topology:** Where do extension host, FastAPI, and inference engine run? Are Remote-SSH and development containers supported?
 2. **Connectivity:** On-premises with restricted internet, or air-gapped? What egress policies apply?
@@ -451,23 +455,23 @@ Until RISE confirms these points, use explicitly documented **design assumptions
 
 | Decision | Status | Rationale / trade-off |
 |---|---|---|
-| Keep inference on approved RISE infrastructure | **ADOPT** | Core privacy and ownership requirement; still requires safe transport and access |
+| Keep inference on owner-authorized local infrastructure | **ADOPT** | Core privacy and ownership requirement; still requires safe transport and access |
 | Preserve extension-controlled workspace access | **ADOPT** | Prevents backend access to developer disk paths; requires careful host-side validation |
 | Fail-closed non-loopback deployment gate | **ADOPT** | Prevents accidental exposed API; may delay a demo until infrastructure ready |
 | Native diff + content-hash-bound explicit approval | **ADOPT** | Controls file writes; creates additional user review steps |
 | Metadata-only operational and audit logs | **ADOPT** | Reduces data exposure; limits some debugging detail |
 | Additional secret scanning on file content | **EVALUATE** | Increases protection; false positives and performance must be managed |
-| Enterprise SSO / centralized RBAC | **EVALUATE** | Depends on real multi-user requirements and RISE identity platform |
+| Enterprise SSO / centralized RBAC | **EVALUATE** | Depends on real multi-user requirements; a RISE identity platform is relevant only for proposed adoption |
 | Persistent encrypted conversation store | **WATCH** | Avoid until persistence need, policy, and operational cost are clear |
 | Shell, arbitrary server filesystem access, auto-apply | **AVOID** | Excessive privileges and hard-to-control side effects |
-| Cloud model/telemetry fallback | **AVOID** | Conflicts with local-only requirement unless RISE formally revises scope |
+| Cloud model/telemetry fallback | **AVOID** | Forbidden under the project’s no-cloud-AI and no code-bearing telemetry constraints |
 | Claiming compliance without formal review | **AVOID** | Audit evidence and organizational signoff are required |
 
 ## 12. Completion definition for Section 08
 
 Section 08 is **not complete** merely because this document exists. Completion requires:
 
-- A reviewed threat model and documented RISE decisions.
+- A reviewed threat model and documented owner decisions; RISE decisions only if future adoption is proposed.
 - Executed test evidence for every deployed security-sensitive feature.
 - Auth and TLS enforcement before any non-loopback exposure.
 - Verified workspace and edit boundaries before file-write capability.
@@ -478,10 +482,10 @@ Section 08 is **not complete** merely because this document exists. Completion r
 
 ## 13. Immediate next action
 
-**ADOPT SG-P0 first as a planning/audit activity**, in parallel with non-security feature work. Have Claude Code verify this document against the latest repository commit and identify where the current implementation differs; then obtain RISE's answers to the deployment, identity, and data-sharing questions. **Do not** broaden backend network binding until the remote-server security gate is complete.
+**ADOPT SG-P0 first as a planning/audit activity**, in parallel with non-security feature work. Have Claude Code verify this document against the latest repository commit and identify where the current implementation differs; then obtain owner decisions on deployment, identity and data sharing; seek RISE answers only for a proposed adoption. **Do not** broaden backend network binding until the remote-server security gate is complete.
 
 ---
 
 **Document location in repository:** `docs/development-plan/08_SECURITY_GOVERNANCE.md`\
 **Related roadmap sections:** `01_USER_INTERFACE.md` through `09_OPERATIONS_RELIABILITY.md` (as they become available)\
-**Document owner/approval:** To be assigned by RISE
+**Document owner/approval:** Personal project owner

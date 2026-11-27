@@ -1,6 +1,6 @@
 # Known limitations and residual risks
 
-This is a prototype, **not production ready** and **not an approved RISE deployment**.
+This is the owner’s independent personal prototype, **not production ready**, not an official or sponsored RISE project, and distinct from the separate Personal AI Coding Agent project. Any future RISE adoption would require separate organizational approval. The owner-adopted [Master Plan](development-plan/00_MASTER_PLAN.md) requires CI for V1 completion; this requirement does not establish implemented CI or authorize new milestone work.
 
 ## Not implemented
 - Model-driven tool calling, an agent loop, code edits, a terminal tool, a test runner.
@@ -8,10 +8,10 @@ This is a prototype, **not production ready** and **not an approved RISE deploym
 - Any inference backend other than Ollama (OpenAI-compatible and RISE adapters are deferred).
 - Model tool-calling reliability for `qwen2.5-coder:7b` was never evaluated.
 
-## C07 current status — 2026-11-27; MS-01 remains OPEN
+## C07 current status — closed; release verification remains pending
 - Owner-confirmed independent Claude PASS covers B1 actual inference-task cancellation in an isolated Ollama 0.40.4 real-model run and B2 real isolated interruption/recovery at the compiled C07 client/lifecycle-helper boundary. B3 and durable B1/B2 evidence preservation are independently reviewed PASS and OWNER-APPROVED. Detailed boundaries and historical results remain in `tasks/C07_EVIDENCE.md`.
 - Exact physical GPU kernel-end timing, shared-instance inference termination, full B2 VS Code GUI behavior, real C07 GUI-08 cutoff display and missing numerical GUI timings remain **UNVERIFIED**. B1's approximately ≤102 ms task-cancel and ≤207 ms slot-release observations are single-sample server-log bounds, not GPU-end measurements or universal termination guarantees.
-- B4-1 committed the frozen contract locally as `4db39829b7b680634928cee1806df1fe2656db60`. B4-2 is not committed; these P1/D1 corrections require independent Claude read-only review and owner approval before that commit. C07/MS-01 remain **OPEN, not finally accepted**; no next card is authorized.
+- **C07/MS-01: CLOSED — Owner-approved, 2026-11-27.** The owner reports final independent Claude PASS and confirms every mandatory MS-01 criterion is satisfied under approved C07-REV-GUI-01, including the automated regression correction. This supersedes earlier BLOCKED/pending assessments; their original evidence remains historical. G01–G11 remain UNVERIFIED and mandatory before MS-11/V1 closure, any pilot or organizational deployment. MS-00 remains closed. The project remains personally owned, the Master Plan owner-adopted, and CI mandatory for V1. MS-02 and later development remain unauthorized. See [closure record](VERIFICATION.md#11-c07ms-01-closure-2026-11-27).
 - 65,536-byte SSE event limit includes UTF-8/JSON escaping and SSE framing. Overlarge events/records fail rather than silently truncate content. Idle expiry or interruption labels partial output failed; user Stop labels it Stopped.
 - Backend stream idle timeout is 120 s; the existing extension request timeout is an inactivity budget on the new route (default 130 s). Smaller user settings can expire during cold-start/preflight. A progressing stream has no fixed total deadline. Model residency was not controlled; cold TTFT is unverified.
 
@@ -31,4 +31,4 @@ This is a prototype, **not production ready** and **not an approved RISE deploym
 - No automated GUI test; the webview and `extension.ts` wiring depend on manual checks.
 
 ## Deferred decisions (from the roadmap)
-RISE inference backend (Ollama vs vLLM vs other); OpenAI-compatible adapter; RAG; fine-tuning; any wider streaming/cancellation scope beyond authorized C07; edits, tests, terminal and agent loop; production authentication, transport security and host isolation.
+Owner’s future inference backend (Ollama vs vLLM vs other; any RISE integration conditional on proposed adoption); OpenAI-compatible adapter; RAG; fine-tuning; any wider streaming/cancellation scope beyond authorized C07; edits, tests, terminal and agent loop; production authentication, transport security and host isolation.

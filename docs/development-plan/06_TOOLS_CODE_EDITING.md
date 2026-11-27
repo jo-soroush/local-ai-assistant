@@ -3,14 +3,16 @@
 
 **Document ID:** RISE-DEV-06\
 **Version:** 1.0 (planning baseline)\
-**Status:** Proposed — not approved or implemented\
+**Status:** Supporting plan under the owner-adopted Master Plan; proposed features are not implementation claims\
 **Scope:** Tools and controlled code editing in the VS Code extension\
 **Repository destination:** `docs/development-plan/06_TOOLS_CODE_EDITING.md`\
 **Related sections:** 01 User Interface, 02 Workspace & Context, 03 Conversation & Memory, 04 API & Communication, 05 Agent Orchestration, 07 Model & Inference, 08 Security & Governance, 09 Operations & Reliability
 
 ---
 
-**Current milestone status (recorded 2026-11-18): MS-00: COMPLETE.** Independent Claude Code review PASS and project-owner closure approval are recorded in `docs/VERIFICATION.md` §5.10 (repository root). The initial source-only tables below preserve the historical 2026-11-16 planning observations; current baseline evidence and its limits are in that verification record. This closes only the original MS-00 evidence scope, not every section work package, supplementary check or release/Enterprise gate. MS-01 is NOT STARTED; later work requires its own approved scope, and affected streaming work additionally requires the explicit C-09/MS-01 owner decision.
+**Project authority.** This is the owner’s independent personal Local AI Coding Assistant, distinct from the separate Personal AI Coding Agent project. The owner-adopted [Master Plan](00_MASTER_PLAN.md) governs the working roadmap; CI is mandatory for V1 completion. RISE is not the owner or sponsor. RISE-specific infrastructure, policy and organizational approvals apply only to a proposed future RISE adoption, not ordinary personal development. Existing branding is retained; technical safety gates and individual task authorization remain required.
+
+**C07/MS-01: CLOSED — Owner-approved, 2026-11-27.** The owner reports final independent Claude PASS and confirms every mandatory MS-01 criterion is satisfied under approved C07-REV-GUI-01, including the automated regression correction. This supersedes earlier BLOCKED/pending assessments; their original evidence remains historical. G01–G11 remain UNVERIFIED and mandatory before MS-11/V1 closure, any pilot or organizational deployment. MS-00 remains closed. The project remains personally owned, the Master Plan owner-adopted, and CI mandatory for V1. MS-02 and later development remain unauthorized. See [closure record](../VERIFICATION.md#11-c07ms-01-closure-2026-11-27).
 
 ## 1. Purpose and outcome
 
@@ -28,7 +30,7 @@ The next milestone is **user-initiated, single-file edit proposals**, not an aut
 - The user inspects the **complete proposed change** in the native VS Code diff editor, then accepts or rejects it.
 - On acceptance, the extension revalidates the target and applies the exact approved change through the VS Code API; otherwise it fails closed.
 - The action produces an understandable status; errors never silently discard or overwrite content.
-- All AI inference remains on RISE-controlled infrastructure.
+- All AI inference remains on owner-authorized local/on-premises infrastructure.
 
 ### 1.2 Non-goals for the initial release
 
@@ -279,7 +281,7 @@ flowchart TD
 - Enforce time, bytes, token, match and step budgets.
 - Redact/omit secrets where required; do not log source, prompts or credentials.
 - Deny remote/untrusted workspaces according to the approved policy; define behavior for VS Code Remote-SSH and dev containers.
-- Keep local LLM requests on RISE-approved endpoints only.
+- Keep local LLM requests on owner-approved loopback endpoints only.
 
 **Current state:** Strong protection for user-initiated reads; no write/tool-call security boundary exists yet.
 
@@ -562,7 +564,7 @@ Build a small reproducible **local** set of representative edits: Python, TypeSc
 - Latency to proposal/diff preview.
 - User-confirmed correctness on manually reviewed cases.
 
-**No unverified pass-rate targets:** agree thresholds with RISE after observing a baseline. A model that repeatedly produces malformed edits should default to explanation-only mode until improved.
+**No unverified pass-rate targets:** agree thresholds with the owner after observing a baseline. A model that repeatedly produces malformed edits should default to explanation-only mode until improved.
 
 ---
 
@@ -586,7 +588,7 @@ Build a small reproducible **local** set of representative edits: Python, TypeSc
 - Native `vscode.diff` correctness and accessibility.
 - Accept/reject behavior, unsaved buffer and file changed after preview.
 - Actual `WorkspaceEdit` result and editor Undo behavior.
-- macOS first (current environment), plus Windows/Linux if RISE requires them.
+- macOS first (current environment), plus Windows/Linux if the owner selects them.
 - VS Code Remote-SSH / dev containers only after host/path behavior is verified.
 
 ### 9.4 Release gates
@@ -626,7 +628,7 @@ A practical order after the currently proposed streaming/cancellation work:
 
 ---
 
-## 11. Decisions that require RISE confirmation
+## 11. Decisions that require owner confirmation
 
 1. Which file types and folders are editable (all allowed source files vs strict allowlist)?
 2. Should edits be allowed in unsaved editor buffers, or only saved files in v1?
@@ -653,4 +655,4 @@ These are **open product/security questions**, not reasons to replace the existi
 
 **AVOID:** Model-controlled filesystem paths, unrestricted shell tools, auto-apply, server-side access to developer workspaces, heuristic full-file overwrite on patch mismatch, hidden context collection and complex new frameworks without measurable value.
 
-**Completion status:** This document is a development plan only. Nothing in this document confirms that these features have been implemented, tested or approved by RISE.
+**Completion status:** This document is a development plan only. Nothing in this document confirms that these features have been implemented or tested. Future RISE adoption would need separate organizational approval.

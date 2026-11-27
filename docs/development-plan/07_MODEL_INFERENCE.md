@@ -1,7 +1,7 @@
 # RISE Local AI Coding Assistant — Section 07: Model & Inference
 
 **Document type:** Development plan and architecture baseline\
-**Status:** Proposed / not yet approved by RISE\
+**Status:** Supporting plan under the owner-adopted Master Plan; no RISE ownership or approval\
 **Version:** 1.0\
 **Date:** 2026-11-16\
 **Scope:** Section 07 of the nine-section RISE architecture\
@@ -11,15 +11,17 @@
 
 ---
 
-**Current milestone status (recorded 2026-11-18): MS-00: COMPLETE.** Independent Claude Code review PASS and project-owner closure approval are recorded in `docs/VERIFICATION.md` §5.10 (repository root). The initial source-only tables below preserve the historical 2026-11-16 planning observations; current baseline evidence and its limits are in that verification record. This closes only the original MS-00 evidence scope, not every section work package, supplementary check or release/Enterprise gate. MS-01 is NOT STARTED; later work requires its own approved scope, and affected streaming work additionally requires the explicit C-09/MS-01 owner decision.
+**Project authority.** This is the owner’s independent personal Local AI Coding Assistant, distinct from the separate Personal AI Coding Agent project. The owner-adopted [Master Plan](00_MASTER_PLAN.md) governs the working roadmap; CI is mandatory for V1 completion. RISE is not the owner or sponsor. RISE-specific infrastructure, policy and organizational approvals apply only to a proposed future RISE adoption, not ordinary personal development. Existing branding is retained; technical safety gates and individual task authorization remain required.
+
+**C07/MS-01: CLOSED — Owner-approved, 2026-11-27.** The owner reports final independent Claude PASS and confirms every mandatory MS-01 criterion is satisfied under approved C07-REV-GUI-01, including the automated regression correction. This supersedes earlier BLOCKED/pending assessments; their original evidence remains historical. G01–G11 remain UNVERIFIED and mandatory before MS-11/V1 closure, any pilot or organizational deployment. MS-00 remains closed. The project remains personally owned, the Master Plan owner-adopted, and CI mandatory for V1. MS-02 and later development remain unauthorized. See [closure record](../VERIFICATION.md#11-c07ms-01-closure-2026-11-27).
 
 ## 1. Executive summary
 
-RISE is developing a VS Code coding assistant with a separate Python/FastAPI backend and a local language model. **Model & Inference** owns the reliable, efficient, governed execution of approved models. The primary goal is to supply useful code-related responses without sending source code to external AI providers.
+The owner is independently developing a personal VS Code coding assistant with a separate Python/FastAPI backend and a local language model. **Model & Inference** owns the reliable, efficient, governed execution of approved models. The primary goal is to supply useful code-related responses without sending source code to external AI providers.
 
-**Current baseline:** a provider interface and Ollama adapter exist; the reported default model is `qwen2.5-coder:7b`; the present chat endpoint returns a complete response rather than a token stream. The prototype is loopback-only. Model switching, model-driven tool calling, measured latency budgets, and remote inference deployment are not yet verified/implemented.
+**Historical baseline (2026-11-16):** a provider interface and Ollama adapter exist; the reported default model is `qwen2.5-coder:7b`; the present chat endpoint returns a complete response rather than a token stream. The prototype is loopback-only. Model switching, model-driven tool calling, measured latency budgets, and remote inference deployment are not yet verified/implemented.
 
-**Recommended direction:** retain the small provider abstraction, improve observable streaming and cancellation first, benchmark the actual model against representative coding tasks, and make multi-model or multi-user serving a conditional decision based on RISE infrastructure and evidence.
+**Original recommended direction (2026-11-16):** retain the small provider abstraction, improve observable streaming and cancellation first, benchmark the actual model against representative coding tasks, and make multi-model or multi-user serving a conditional decision based on RISE infrastructure and evidence.
 
 ### 1.1 Decisions at a glance
 
@@ -32,7 +34,7 @@ RISE is developing a VS Code coding assistant with a separate Python/FastAPI bac
 | Add runtime model switching | **EVALUATE** | Only if the pilot needs more than one approved model |
 | Add a vLLM adapter | **EVALUATE** | Only after hardware, throughput, and concurrency requirements are known |
 | Fine-tuning, custom model training, and premature model routing | **AVOID for now** | Unjustified cost and complexity without a measured failure mode |
-| Cloud inference endpoints | **AVOID** | Violate the known RISE local/on-premises requirement |
+| Cloud inference endpoints | **AVOID** | Violate the owner’s local/no-cloud-AI requirement |
 
 ---
 
@@ -67,9 +69,9 @@ These boundaries describe *responsibility*, not separate microservices. Most inf
 
 ### 2.3 Non-negotiable constraints
 
-- Model execution and source-code processing remain on RISE-approved local/on-premises infrastructure.
+- Model execution and source-code processing remain on owner-authorized local/on-premises infrastructure.
 - No prompts, code, tool results, or generated responses are sent to cloud AI services.
-- The backend may run on a separate RISE server **only after** network, authentication, and TLS decisions are approved.
+- The backend may leave loopback **only after** owner-approved network, authentication and TLS gates pass. RISE hosting is an additional conditional future adoption requiring organizational sign-off.
 - The backend must not open developer workspace paths supplied by a client.
 - The model cannot directly write files, run arbitrary shell commands, or bypass user approval.
 - Defaults must fail closed when endpoints, configuration, or model identity are unknown.
@@ -118,8 +120,8 @@ flowchart TD
     PB --> PI[LLM Provider Contract]
     PI --> OA[Ollama Adapter - adopt first]
     PI -.-> VA[Optional vLLM Adapter - evaluate]
-    OA --> O[RISE-approved Local Model]
-    VA -.-> V[RISE-approved Server Model]
+    OA --> O[Owner-approved Local Model]
+    VA -.-> V[Owner-approved Server Model]
     PI -->|token / done / error, cancellation| API
     API --> UI
     OBS[Safe Timing + Error Metrics] -.-> PI
@@ -145,13 +147,13 @@ The **provider contract** is a logical Python interface; it does not imply a gat
 
 **Initial approach**
 - Use the current Qwen coding model as a **baseline**, not as a predetermined winner.
-- Compare only a small number of RISE-approved alternatives after hardware capabilities are known.
+- Compare only a small number of owner-approved alternatives after hardware capabilities are known.
 - Never select a model solely from published leaderboard claims or parameter count.
 
 **Acceptance criteria**
 - A documented benchmark suite can be rerun with the same prompts and settings.
 - Each candidate has explicit pass/fail results, resource usage, and a license check.
-- The chosen model is justified against the RISE tasks it must support.
+- The chosen model is justified against the owner-selected tasks it must support.
 
 ### 7.2 Inference Engine Management
 
@@ -240,7 +242,7 @@ LLMProvider
 - Exact configured model identity visible in diagnostics.
 - Explicit behavior on model missing, mismatch, or unsupported capabilities.
 - Configuration schema validation at startup.
-- A planned reload strategy; no requirement for live switching until approved by RISE.
+- A planned reload strategy; no requirement for live switching until approved by the owner.
 - Versioned configuration and rollback instructions.
 
 **Acceptance criteria:** unsupported model configurations fail with clear errors and cannot silently switch to external endpoints.
@@ -280,10 +282,10 @@ LLMProvider
 
 ### 7.9 Model Security & Governance
 
-**Purpose:** ensure model use complies with RISE confidentiality, licensing, and deployment restrictions.
+**Purpose:** ensure model use complies with the owner’s confidentiality, licensing and deployment rules; additional RISE rules apply only to proposed organizational adoption.
 
 **Required capabilities**
-- Explicit model download/provenance procedure approved by RISE.
+- Explicit model download/provenance procedure approved by the owner.
 - License and permitted-use assessment before deployment.
 - Restricted egress/network access for inference workloads, with documented exceptions for approved installation/update activities.
 - No cloud fallback, telemetry leakage, or external font/assets from application UI.
@@ -361,7 +363,7 @@ The numbering below identifies **work packages**, not an instruction to build ev
 
 ### MI-P0 — Provider baseline and contract verification
 
-**MS-00 reconciliation:** Original provider behavior, disconnect observations and sampled preflight overhead are recorded and the baseline milestone is COMPLETE. Future stream/token/tool contracts and representative quality/cold/TTFT/performance evaluation remain proposed under their own milestones.
+**MS-00 reconciliation:** Original provider behavior, disconnect observations and sampled preflight overhead are recorded and the baseline milestone is COMPLETE. The bounded C07 stream contract and implementation are now owner-accepted under MS-01 (verification §6). Later token/tool contracts and representative quality/cold/TTFT/performance evaluation retain their own scope and verification requirements.
 
 - **Priority:** P0 — **ADOPT**.
 - **Goal:** confirm actual interface, configuration, errors, tests, and non-streaming behavior.
@@ -384,7 +386,7 @@ The numbering below identifies **work packages**, not an instruction to build ev
 - **Priority:** P0 — **ADOPT**.
 - **Goal:** evidence-based model choice.
 - **Tasks:** define representative tasks, scoring rubric, fixed generation settings, reproducible prompts and model metadata.
-- **Deliverable:** benchmark specification and results for the current model; comparison candidates only after RISE approves.
+- **Deliverable:** benchmark specification and results for the current model; comparison candidates only after the owner approves.
 - **Exit criteria:** results contain correctness, failure cases, latency, model identity and license status.
 - **Risk:** uncontrolled benchmark prompts and subjective scoring.
 
@@ -432,7 +434,7 @@ The numbering below identifies **work packages**, not an instruction to build ev
 
 - **Priority:** P2 — **EVALUATE only if needed**.
 - **Goal:** test whether a different engine materially improves approved use cases.
-- **Prerequisites:** RISE hardware, candidate model compatibility, concurrency needs, measured Ollama baseline.
+- **Prerequisites:** Owner-selected hardware, candidate model compatibility, concurrency needs, measured Ollama baseline.
 - **Tasks:** build a small adapter spike; compare correctness, first-token latency, throughput, memory, deployment effort and security.
 - **Exit criteria:** documented adopt/reject decision and rollback path.
 - **Avoid:** adding a model gateway solely to support a second engine that is not deployed.
@@ -441,7 +443,7 @@ The numbering below identifies **work packages**, not an instruction to build ev
 
 - **Priority:** P0 before organizational deployment — **ADOPT**.
 - **Goal:** approved inference endpoints, model provenance and handling rules.
-- **Tasks:** RISE sign-off on licenses, download process, egress restrictions, endpoint allowlist, logging/retention policy, access controls via Sections 08/09.
+- **Tasks:** Owner sign-off on licenses, download process, egress restrictions, endpoint allowlist, logging/retention policy, access controls via Sections 08/09.
 - **Exit criteria:** approved deployment checklist and verified local-only traffic paths.
 - **Hard gate:** no shared-network deployment before authentication and transport security are complete.
 
@@ -451,7 +453,7 @@ The numbering below identifies **work packages**, not an instruction to build ev
 2. **MI-P2 + MI-P4** to obtain quality and performance baselines (may run while UI work continues).
 3. **MI-P3 + MI-P7** to strengthen context handling and failure behavior.
 4. **MI-P6** as a controlled evaluation before Agent Orchestration.
-5. **MI-P5 + MI-P9** aligned with RISE deployment decisions; **MI-P9 is a mandatory gate for organizational deployment** and can move earlier.
+5. **MI-P5 + MI-P9** aligned with owner deployment decisions; RISE decisions apply only to proposed adoption; **MI-P9 is a mandatory gate for organizational deployment** and can move earlier.
 6. **MI-P8 only if a measured capacity/model gap justifies it**.
 
 ---
@@ -541,7 +543,7 @@ The numbering below identifies **work packages**, not an instruction to build ev
 
 | Metric | Definition | Target status |
 |---|---|---|
-| TTFT | Time from submit to first displayed text | Baseline first; numeric SLO pending RISE hardware |
+| TTFT | Time from submit to first displayed text | Baseline first; numeric SLO pending owner-selected hardware |
 | Total response latency | Submit to terminal success/error | Baseline first |
 | Throughput | Generated tokens per second | Baseline first |
 | Cancel latency | Stop click until upstream inference terminates | Verify manually and automate where possible |
@@ -549,9 +551,9 @@ The numbering below identifies **work packages**, not an instruction to build ev
 | Context overflow | Count and cause of over-budget requests | Measure and classify |
 | Model quality | Scored coding/task success rate | Benchmark rubric required |
 | Tool schema validity | Valid structured calls / attempted calls | Gate threshold to be set before trials |
-| Resource usage | RAM/VRAM and model-load time | RISE server benchmark required |
+| Resource usage | RAM/VRAM and model-load time | Target-server benchmark required only before a shared deployment |
 
-Avoid inventing numeric SLOs before RISE shares hardware and expected concurrency. The next milestone should measure them and propose defensible thresholds.
+Avoid inventing numeric SLOs before the owner selects hardware and expected concurrency. The next milestone should measure them and propose defensible thresholds.
 
 ### 10.2 Release gate for first streaming pilot
 
@@ -563,7 +565,9 @@ Avoid inventing numeric SLOs before RISE shares hardware and expected concurrenc
 - [ ] Streaming and disconnect tests pass; test evidence attached.
 - [ ] Provider contract remains simple and documented.
 
-### 10.3 Release gate for shared RISE server
+### 10.3 Conditional release gate for future shared RISE adoption
+
+This subsection applies only if the owner proposes this personal project for RISE adoption; it is not a prerequisite for ordinary personal development. The project’s existing technical safety gates remain mandatory.
 
 - [ ] RISE approves inference engine, model and license.
 - [ ] RISE confirms network topology, certificate trust and identity mechanism.
@@ -585,13 +589,13 @@ Avoid inventing numeric SLOs before RISE shares hardware and expected concurrenc
 | Over-generalized provider abstraction | Medium / Medium | Add only proven, shared methods and optional capability checks |
 | Dynamic switching complicates debugging | Medium / Medium | Retain fixed approved model for first pilot |
 | Queue waits counted as model timeouts | Medium / Medium | Explicit admission/queue metrics in Sections 04/09 |
-| Sensitive code leaves RISE via misconfiguration | Low under current loopback / Critical after network expansion | Fail-closed endpoint policy, TLS/auth, egress tests |
+| Sensitive code leaves the authorized local environment via misconfiguration | Low under current loopback / Critical after network expansion | Fail-closed endpoint policy, TLS/auth, egress tests |
 | Unexpected model upgrade changes output | Medium / High | Pin identity/digest and rerun evaluation suite |
 | Unnecessary vLLM gateway/stack | Medium / Medium | Require measured benefit before adoption |
 
 ---
 
-## 12. Decisions requiring RISE confirmation
+## 12. Owner decisions and conditional RISE adoption questions
 
 1. **Approved inference engine:** Ollama, vLLM, or another internal platform?
 2. **Hardware:** GPU model/count/VRAM, CPU/RAM, OS and available serving capacity?
@@ -600,16 +604,18 @@ Avoid inventing numeric SLOs before RISE shares hardware and expected concurrenc
 5. **Models:** exact approved coding models, model licenses and artifact acquisition process?
 6. **User scale:** expected concurrent users, acceptable wait times, service uptime objectives?
 7. **Security:** approved model-endpoint allowlist, TLS/internal CA, authentication, logging and retention?
-8. **Performance targets:** acceptable TTFT and response latency on actual RISE hardware?
+8. **Performance targets:** acceptable TTFT and response latency on owner-selected target hardware (RISE hardware only for proposed adoption)?
 9. **Lifecycle:** who authorizes new models and who owns inference-engine upgrades/rollbacks?
 
 These are genuine architecture inputs, not blockers to documenting or locally testing streaming and model evaluation.
 
 ---
 
-## 13. Recommended immediate next milestone
+## 13. MS-01 disposition and later authorization
 
-**Proposed MI-P1: Streaming and Cancellation — NOT STARTED**, jointly scoped with API & Communication Section 04 only after the C-09/MS-01 owner decision and separate authorization. MS-00 baseline evidence is COMPLETE.
+**Current disposition:** bounded MI-P1 streaming/cancellation work in C07/MS-01 is CLOSED — Owner-approved, 2026-11-27, following owner-reported final independent Claude PASS under C07-REV-GUI-01; verification §11 supersedes earlier BLOCKED assessments. G01–G11 remain UNVERIFIED mandatory MS-11/V1 checks. MS-00 closure is preserved. This does not complete all inference work or authorize later milestones.
+
+**Historical MI-P1 proposal (2026-11-16):** the rationale, scope and original completion requirements below are retained, not asserted as newly verified results.
 
 **Why first:** visible responsiveness improves immediately; the event and cancellation contract will be reused by later conversation, edit and agent capabilities.
 

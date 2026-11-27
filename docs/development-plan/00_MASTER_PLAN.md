@@ -3,10 +3,12 @@
 **Document ID:** RISE-MASTER-00
 **Version:** 1.0 (planning baseline)
 **Date:** 2026-11-16
-**Status:** Proposed. Not approved by RISE. Not an implementation record.
+**Status:** Owner-adopted working development roadmap for an independent personal project. Not an implementation record or organizational approval.
 **Consolidates:** `01_USER_INTERFACE.md` … `09_OPERATIONS_RELIABILITY.md` (this directory)
-**Prepared by:** Claude Code, read-only analysis. No source file was modified, no dependency installed, no test or application run, no network request made. The only file written is this one.
-**Current milestone status (recorded 2026-11-18): MS-00: COMPLETE.** Independent Claude Code review PASS and project-owner closure approval are confirmed in `docs/VERIFICATION.md` §5.10. MS-01 and all later milestones remain not started by this closure; the rest of this roadmap remains proposed and its existing owner/security decisions still apply.
+**Original planning pass (2026-11-16), prepared by:** Claude Code, read-only analysis. No source file was modified, no dependency installed, no test or application run, no network request made. The only file written is this one.
+**Personal ownership and adopted roadmap — owner decision.** This is an independently developed, personally owned Local AI Coding Assistant, not an official RISE project, product, sponsored initiative or organizationally approved development effort. It is distinct from the separate Personal AI Coding Agent project. The owner has final roadmap authority and adopts this Master Plan as the working development roadmap, subject to the existing card contracts, tests, independent review and safety gates. Adoption is planning authority, not blanket implementation authorization. **CI/MS-CI is mandatory for V1 completion**, although its runner decision and implementation authorization remain separate and it is not started here. No RISE infrastructure or policy has been adopted for personal development. RISE-specific organizational requirements below apply only if future RISE adoption/deployment is proposed, in addition to the project’s unchanged technical gates. Existing RISE-branded titles, paths, package/UI names and identifiers are retained pending a separate owner naming decision.
+
+**C07/MS-01: CLOSED — Owner-approved, 2026-11-27.** The owner reports final independent Claude PASS and confirms every mandatory MS-01 criterion is satisfied under approved C07-REV-GUI-01, including the automated regression correction. This supersedes earlier BLOCKED/pending assessments; their original evidence remains historical. G01–G11 remain UNVERIFIED and mandatory before MS-11/V1 closure, any pilot or organizational deployment. MS-00 remains closed. The project remains personally owned, the Master Plan owner-adopted, and CI mandatory for V1. MS-02 and later development remain unauthorized. See [closure record](../VERIFICATION.md#11-c07ms-01-closure-2026-11-27).
 ### How to read the evidence labels
 
 | Label | Meaning |
@@ -14,10 +16,10 @@
 | **[V]** | Verified by reading the current source in this pass (static reading; the code was not executed). Cited as `path:line`. |
 | **[S]** | Stated by a section plan; not independently verified here. |
 | **[P]** | Proposal or design decision made by this master plan. Not implemented. |
-| **[A]** | Assumption. Needs RISE or owner confirmation. |
+| **[A]** | Assumption. Needs owner confirmation; RISE confirmation only for proposed organizational adoption. |
 | **[U]** | Unverified. Needs a measurement or a manual check. |
 
-**Historical evidence boundary of the nine plans.** Their initial 2026-11-16 tables came from a source-only review with no runtime tests. This master plan re-checked those claims against source (Section 4) and found six incorrect/incomplete claims (Section 8.3). Original static estimates remain historical; the executed MS-00 evidence is recorded separately in `docs/VERIFICATION.md`. Current closure notes reflect MS-00 COMPLETE, not new runtime verification of the proposed section features.
+**Historical evidence boundary of the nine plans.** Their initial 2026-11-16 tables came from a source-only review with no runtime tests. This master plan re-checked those claims against source (Section 4) and found six incorrect/incomplete claims (Section 8.3). Original static estimates remain historical; the executed MS-00 evidence is recorded separately in `docs/VERIFICATION.md`. Current status notes record MS-00 closure and the owner’s 2026-11-27 MS-01 closure under C07-REV-GUI-01 (verification §11); historical source-only labels and test results are not upgraded. Verification §6 preserves the earlier criteria conflicts; G01–G11 remain UNVERIFIED mandatory MS-11/V1 checks.
 
 **Not audited in the original planning pass:** `README.md`, `docs/VERIFICATION.md`, `RISE_ASSISTANT_LEARNING_GUIDE.md`, and the bodies of the test files.
 
@@ -25,7 +27,7 @@
 
 ## 1. Executive Summary
 
-**Where the project is.** A working, single-user prototype observed listening on loopback (backend binding is not enforced by application code) (cards C01–C06 of `RISE_LOCAL_AI_ASSISTANT_6_CARDS.md`). A VS Code chat view sends one question, plus optional editor text and one attached file, to a stateless FastAPI backend. The backend asks a local Ollama model and returns one complete reply. The read-side file controls are strong **[V]**. Everything else the nine plans propose (streaming, cancellation, history, edits, diff, approval, model-callable tools, agent, authentication, TLS, multi-user, CI, logging) is **absent** from the source **[V]** (no `WorkspaceEdit`, `vscode.diff`, `child_process`, `SecretStorage` or file-write call exists in `vscode-extension/src`; no tool or subprocess code exists in `backend/app`).
+**Historical source-only summary (2026-11-16).** A working, single-user prototype observed listening on loopback (backend binding is not enforced by application code) (cards C01–C06 of `RISE_LOCAL_AI_ASSISTANT_6_CARDS.md`). A VS Code chat view sends one question, plus optional editor text and one attached file, to a stateless FastAPI backend. The backend asks a local Ollama model and returns one complete reply. The read-side file controls are strong **[V]**. Everything else the nine plans propose (streaming, cancellation, history, edits, diff, approval, model-callable tools, agent, authentication, TLS, multi-user, CI, logging) is **absent** from the source **[V]** (no `WorkspaceEdit`, `vscode.diff`, `child_process`, `SecretStorage` or file-write call exists in `vscode-extension/src`; no tool or subprocess code exists in `backend/app`).
 
 **What the nine plans agree on.** Keep the architecture (extension → FastAPI → local model). The extension is the only component that touches workspace files. The backend stays stateless. Streaming and cancellation come first. Writes need a native diff and explicit, hash-bound approval. Agent features wait for a measured model evaluation. Authentication and TLS are hard gates before any non-loopback exposure.
 
@@ -38,7 +40,7 @@
 | Contradictions between documents | **12** |
 | Other issues: missing dependencies / ordering problems / unnecessary complexity / security conflicts / plan-vs-code discrepancies | 14 / 8 / 10 / 8 / 6 |
 | Milestones | **25**: V1 = 12 (MS-00…MS-11) + 1 parallel CI track; V2 = 5 (MS-12…MS-16); Enterprise = 7 (MS-E0…MS-E6) |
-| RISE decisions | 9 confirmed requirements, 23 open questions (7 block implementation, the rest block deployment or claims only) |
+| Owner decisions; conditional organizational questions | 9 historical requirements and 23 decision entries; adopted portions, open particulars and affected stages are distinguished in §15 |
 
 **Code facts the plans missed or got wrong (all [V]):**
 
@@ -52,7 +54,7 @@
 
 **Release strategy.** V1 is a useful local assistant: chat, secure context, streaming, history, structured edits, native diff, approved apply. V2 is a controlled agent, built only if a measured evaluation says go. Enterprise deployment is a separate track whose security items are gates, not polish.
 
-**Recommended next milestone: MS-01, Streaming and cancellation — NOT STARTED.** MS-00 baseline evidence is COMPLETE; separate owner authorization, the frozen MS-01 contract and the C-09/MS-01 streaming decision are still required. Details are in Section 16.
+**C07/MS-01: CLOSED — Owner-approved, 2026-11-27.** The owner reports final independent Claude PASS and confirms every mandatory MS-01 criterion is satisfied under approved C07-REV-GUI-01, including the automated regression correction. This supersedes earlier BLOCKED/pending assessments; their original evidence remains historical. G01–G11 remain UNVERIFIED and mandatory before MS-11/V1 closure, any pilot or organizational deployment. MS-00 remains closed. The project remains personally owned, the Master Plan owner-adopted, and CI mandatory for V1. MS-02 and later development remain unauthorized. See [closure record](../VERIFICATION.md#11-c07ms-01-closure-2026-11-27).
 
 ---
 
@@ -65,7 +67,7 @@
 | G1 | A secure, fully on-premises AI coding assistant inside VS Code, with Codex-like usefulness (chat, context, edits with review). |
 | G2 | Extend the existing system incrementally. No rebuild, no replacement project. |
 | G3 | Every claim backed by evidence: executed tests, recorded measurements, cited code. |
-| G4 | A backend that can later run on a separate internal RISE server, only after authentication, TLS and policy gates pass. |
+| G4 | A backend that can later run on an owner-authorized local/on-premises server, only after authentication, TLS and policy gates pass. RISE hosting is conditional on separately proposed adoption. |
 | G5 | Small, independently testable, independently reviewable milestones (one card each). |
 
 ### Non-goals (all releases unless a later decision reverses them)
@@ -94,7 +96,11 @@
 | C-08 | Workflow: **Codex implements and tests; Claude Code independently reviews code, security, and architecture read-only; the owner gives final approval and makes milestone decisions for each card; stop after each card.** Each MS-xx milestone requires separate, explicit project-owner authorization before implementation. Approval of a C01–C06 card does not authorize an MS-xx milestone, and vice versa. | `AGENTS.md`; `CLAUDE.md` |
 | C-09 | The prototype constraints in the cards doc (loopback only, no authentication platform, no streaming/queues) stay in force until the owner approves the Enterprise track. | Cards doc §1, §5 |
 
-Note: `CLAUDE.md`, `AGENTS.md` and the cards doc are git-ignored local files (`.gitignore:10-12`). They are the working agreement but are not in version control.
+**C-01 historical wording and current applicability:** The C-01 row and its 2026-11-16 provenance are retained verbatim. The owner’s subsequent personal-ownership clarification establishes owner-authorized local/on-premises inference for personal development; RISE-controlled infrastructure is a conditional future adoption requirement. The no-cloud-AI constraint is unchanged. This applicability note does not rewrite the original historical requirement.
+
+**Recorded bounded C-09 authorization:** The [C07 contract](../tasks/C07_TASK_CONTRACT.md) records the owner’s exception only for V1 streaming/cancellation. The original C-09 requirement above is preserved; other constraints and the Enterprise gates remain unchanged.
+
+Current tracking at inspected HEAD `15a4509`: `CLAUDE.md`, `AGENTS.md`, `RISE_LOCAL_AI_ASSISTANT_6_CARDS.md` and `harness/` are tracked. Ignore patterns do not override tracked status. The separate `RISE_V1_DEVELOPMENT_CARDS_DRAFT.md` remains untracked and is protected by private recovery copies; no tracking change is made here.
 
 ### 3.2 Architecture rules adopted by this plan [P]
 
@@ -132,7 +138,7 @@ flowchart LR
 
 ---
 
-## 4. Current Implementation Baseline
+## 4. Historical Implementation Baseline (2026-11-16)
 
 Everything in this table was read in this pass **[V]** unless marked otherwise. Audited source baseline: commit `97a3bf6` (`97a3bf6e773509375cfb5f07f9a23128fd0d30fb`). Line numbers refer to that source baseline. The MS-00 reference audit/corrections are complete (`docs/VERIFICATION.md` §5.9); final Claude PASS and owner closure approval are recorded in §5.10. Re-verify affected references when later source changes.
 
@@ -213,24 +219,26 @@ flowchart LR
 
 ## 6. Unified Capability Inventory
 
-**Method.** Every one of the 78 subareas was mapped to one or more capabilities (Appendix A). Where two or more sections described the same deliverable, one section was made the **primary owner** and the others became *related* sections. A capability has exactly one implementation milestone (Section 12). Status uses the labels in Section 4.2. Priority: P0 (needed for V1 or a hard gate), P1, P2, P3 (watch). "Release": V1, V1.x (optional after V1), V2, ENT (Enterprise), Deferred, Not planned.
+**Method.** Every one of the 78 subareas was mapped to one or more capabilities (Appendix A). Where two or more sections described the same deliverable, one section was made the **primary owner** and the others became *related* sections. A capability has one primary responsible section, but its implementation, extension and verification facets may span the explicitly named milestones (Section 12). Do not equate a source baseline status with completed acceptance evidence. Status uses the labels in Section 4.2. Priority: P0 (needed for V1 or a hard gate), P1, P2, P3 (watch). "Release": V1, V1.x (optional after V1), V2, ENT (Enterprise), Deferred, Not planned.
 
-### 6.1 Inventory
+### 6.1 Historical source-only inventory (2026-11-16)
 
-| ID | Capability | Owner | Related | Current status | Pri | Release | Depends on | Milestone |
+**Applicable mapping correction (B-8; owner-approved C07-REV-GUI-01):** Historical source observations below remain historical; the delivery/verification milestone cells distinguish current applicable facets. The original CAP-12 mapping was `MS-01 (basics), MS-11`; it is preserved here as historical provenance and superseded for all outstanding accessibility verification by **MS-11/G10 only**. G01–G11 no longer constitute outstanding MS-01 manual closure requirements. Their full scope remains mandatory at MS-11, not passed or waived.
+
+| ID | Capability | Owner | Related | Historical baseline status | Pri | Release | Depends on | Applicable delivery/verification milestone(s) |
 |---|---|---|---|---|---|---|---|---|
 | CAP-01 | Versioned chat API and `/v1/chat` compatibility | 04 | 03, 06, 09 | Implemented (static) | P0 | V1 | none | preserved throughout |
-| CAP-02 | SSE streaming (provider `stream`, route, client parser) | 04 | 01, 07 | Missing | P0 | V1 | CAP-01, CAP-39, CAP-05 | MS-01 |
-| CAP-03 | User cancellation with verified upstream abort | 04 | 01, 07, 09 | Missing | P0 | V1 | CAP-02, CAP-04 | MS-01 |
-| CAP-04 | Request lifecycle state machine and in-flight guard (host) | 04 | 01, 03, 05 | Missing | P0 | V1 | none | MS-01 |
-| CAP-05 | Connection policy and timeouts (connect, idle, total; URL policy) | 04 | 07, 08 | Partial | P0 | V1 | none | MS-01 |
-| CAP-06 | Typed errors, request IDs, safe error text (incl. busy, idle timeout) | 04 | 01, 07, 09 | Implemented (static) | P0 | V1 | none | MS-01, MS-02 |
+| CAP-02 | SSE streaming (provider `stream`, route, client parser) | 04 | 01, 07 | Missing | P0 | V1 | CAP-01, CAP-39, CAP-05 | MS-01 implementation/automated transport; MS-11 G01/G02/G08 manual GUI |
+| CAP-03 | User cancellation with verified upstream abort | 04 | 01, 07, 09 | Missing | P0 | V1 | CAP-02, CAP-04 | MS-01 cancellation implementation and scoped upstream observation; MS-11 G03/G06 GUI |
+| CAP-04 | Request lifecycle state machine and in-flight guard (host) | 04 | 01, 03, 05 | Missing | P0 | V1 | none | MS-01 lifecycle implementation/automated checks; MS-11 G03–G07/G09 GUI |
+| CAP-05 | Connection policy and timeouts (connect, idle, total; URL policy) | 04 | 07, 08 | Partial | P0 | V1 | none | MS-01 transport/timeouts; MS-11 G06/G11 manual observations |
+| CAP-06 | Typed errors, request IDs, safe error text (incl. busy, idle timeout) | 04 | 01, 07, 09 | Implemented (static) | P0 | V1 | none | MS-01 protocol errors; MS-02 diagnostics/readiness/busy; MS-11 G06/G07 GUI |
 | CAP-07 | Liveness and readiness | 04 | 07, 09, 01 | Partial (liveness only, static) | P1 | V1 | CAP-39 | MS-02 |
 | CAP-08 | Admission control (active-request cap, busy response) | 04 | 09, 07 | Missing | P1 | V1 | CAP-06, CAP-57 | MS-02 |
 | CAP-09 | Bounded fair queue | 04 | 09, 08 | Missing | P3 | ENT (evaluate) | CAP-08, CAP-48, CAP-46 | MS-E3 |
-| CAP-10 | Chat UI: composer, incremental render, Stop, status labels | 01 | 03, 04 | Partial | P0 | V1 | CAP-02, CAP-03, CAP-04 | MS-01, MS-04 |
+| CAP-10 | Chat UI: composer, incremental render, Stop, status labels | 01 | 03, 04 | Partial | P0 | V1 | CAP-02, CAP-03, CAP-04 | MS-01 Streaming/Stop UI; MS-04 history UI; MS-11 G01–G09 manual GUI |
 | CAP-11 | Webview security: CSP, safe text, host-side message validation | 01 | 08 | Implemented (static) | P0 | V1 | none | preserved; extended per milestone |
-| CAP-12 | Accessibility, themes, narrow layout | 01 | none | Unverified | P1 | V1 | CAP-10 | MS-01 (basics), MS-11 |
+| CAP-12 | Accessibility, themes, narrow layout | 01 | none | Unverified | P1 | V1 | CAP-10 | MS-11 G10 — all outstanding accessibility verification; no remaining MS-01 manual closure requirement |
 | CAP-13 | Model and connection status, settings display | 01 | 04, 07, 08 | Partial | P1 | V1 | CAP-07 | MS-02 |
 | CAP-14 | Agent activity and permission UI | 01 | 05, 06, 08 | Missing | P2 | V2 | CAP-35, CAP-37 | MS-15 |
 | CAP-15 | Secure workspace file read | 02 | 06, 08 | Implemented (static) | P0 | V1 (preserve) | none | regression in MS-03 |
@@ -257,14 +265,14 @@ flowchart LR
 | CAP-36 | Agent lifecycle and state | 05 | 01, 03, 04 | Missing | P2 | V2 (gated) | CAP-35 | MS-14 |
 | CAP-37 | Bounded agent loop, limits, recovery | 05 | 04, 09 | Missing | P2 | V2 (gated) | CAP-36, CAP-03 | MS-14 |
 | CAP-38 | Task planning | 05 | 01 | Missing | P3 | Deferred (watch) | CAP-37 | none |
-| CAP-39 | Provider abstraction (generate, stream, count tokens, ready) | 07 | 04 | Partial | P0 | V1 | none | MS-01, MS-02, MS-05 |
+| CAP-39 | Provider abstraction (generate, stream, count tokens, ready) | 07 | 04 | Partial | P0 | V1 | none | MS-01 stream interface; MS-02 readiness interface; MS-05 token/history interface |
 | CAP-40 | Ollama adapter and context-overflow safety | 07 | 03 | Implemented (static) | P0 | V1 (preserve) | none | preserved |
 | CAP-41 | Provider token counting and window interface | 07 | 02, 03, 04 | Partial | P0 | V1 | CAP-40 | MS-05 |
 | CAP-42 | Model configuration, allowlist, identity pinning | 07 | 08 | Partial (env config) | P1 | ENT gate | D-01 | MS-E1 |
 | CAP-43 | Runtime model switching and model list | 07 | 01 | Missing | P3 | Deferred (watch) | CAP-42, D-20 | none |
 | CAP-44 | Alternative inference engine adapter (vLLM etc.) | 07 | 09 | Missing | P3 | Deferred (evaluate) | D-01, CAP-39, CAP-46 | none |
 | CAP-45 | Model evaluation harness (chat, edit, tool suites) | 07 | 05, 06, 09 | Missing | P0 | V1 (edit suite), V2 (tool suite) | CAP-40 | MS-06, MS-12 |
-| CAP-46 | Performance and capacity benchmarking | 07 | 09 | Missing | P1 | V1 baseline; ENT capacity | CAP-45 | MS-06, MS-E3 |
+| CAP-46 | Performance and capacity benchmarking | 07 | 09 | Missing | P1 | V1 baseline; ENT capacity | CAP-45 | MS-06 representative performance; MS-E3 capacity; MS-11 G11 transferred GUI TTFT comparison |
 | CAP-47 | Threat model and security baseline | 08 | all | Missing | P0 | V1 (write path); ENT (full) | none | MS-09, MS-E0 |
 | CAP-48 | Authentication and authorization | 08 | 04, 09 | Missing | P0 gate | ENT | D-03, CAP-49 | MS-E1 |
 | CAP-49 | Secure transport and non-loopback gate (TLS, host allowlist, redirects, config) | 04 | 08, 07, 09 | Missing | P0 gate | ENT | D-04 | MS-E1 |
@@ -274,12 +282,12 @@ flowchart LR
 | CAP-53 | Governance: model inventory, licences, approvals, exceptions | 08 | 07, 09 | Missing | P1 | ENT | D-01, D-19 | MS-E0, MS-E5 |
 | CAP-54 | Security regression and adversarial test suite | 08 | 02, 05, 06 | Partial (read-path tests exist, static) | P0 | V1 (read, write); V2 (agent); ENT | CAP-47 | MS-03, MS-09, MS-16, MS-E6 |
 | CAP-55 | Test baseline and QA practice | 09 | all | MS-00 baseline COMPLETE; ongoing regression practice retained | P0 | V1 | none | MS-00 |
-| CAP-56 | CI pipeline | 09 | 04 | Missing | P0 | V1 (parallel) | D-18 | MS-CI |
+| CAP-56 | CI pipeline | 09 | 04 | Missing | P0 | V1 (parallel) | D-18 | MS-CI implementation/audit evidence, mandatory for V1; MS-11 completion dependency |
 | CAP-57 | Structured, content-free logging and latency metrics | 09 | 04, 08 | Missing | P0 | V1 | CAP-51 defaults | MS-02 |
 | CAP-58 | Deployment and environment playbook, rollback | 09 | 08 | Missing | P0 gate | ENT | CAP-49, CAP-48 | MS-E2 |
 | CAP-59 | Release and compatibility management | 09 | 04 | Missing | P1 | V1 (matrix); ENT | CAP-01 | MS-11, MS-E5 |
 | CAP-60 | Runbooks and maintenance docs | 09 | all | Partial (`ARCHITECTURE.md`, `LIMITATIONS.md`) | P1 | V1, ENT | none | MS-11, MS-E5 |
-| CAP-61 | Failure-handling and recovery verification | 09 | 04, 07 | Missing | P1 | V1 | CAP-02, CAP-03 | MS-01, MS-02, MS-11 |
+| CAP-61 | Failure-handling and recovery verification | 09 | 04, 07 | Missing | P1 | V1 | CAP-02, CAP-03 | MS-01 automated/compiled-client faults; MS-02 expanded diagnostics/faults; MS-11 G03–G09 manual lifecycle/fault matrix |
 | CAP-62 | Monitoring infrastructure (metrics stack, alerts, GPU) | 09 | 07 | Missing | P3 | Deferred (watch) | CAP-57 | none |
 
 **Counts by owner:** 01 = 5, 02 = 8, 03 = 6, 04 = 10, 05 = 3, 06 = 7, 07 = 8, 08 = 7, 09 = 8. Total 62.
@@ -296,7 +304,7 @@ flowchart LR
 | CAP-06 | Each failure class gives a distinct message; request ID in diagnostics only. | Error text never echoes prompt or code. |
 | CAP-07 | Backend up with Ollama down reports "live, not ready"; missing model reported separately. | No internal addresses or secrets in the response. |
 | CAP-08 | Active work stays bounded; excess is rejected with a busy code; slots freed on every exit path. | Cap values validated; no unbounded memory. |
-| CAP-09 | Only built if measured need and RISE policy; cancellation frees the slot. | Queue holds no source text beyond the request; per-user isolation. |
+| CAP-09 | Only built if measured need and owner-approved policy; cancellation frees the slot. | Queue holds no source text beyond the request; per-user isolation. |
 | CAP-10 | Incremental text, Stop only while active, Send disabled while busy, Stopped/Failed partials labelled. | `textContent` only; CSP unchanged. |
 | CAP-11 | Unknown or malformed webview messages ignored; no external assets. | Webview message is never authorization; approval not taken from webview (see GAP-08). |
 | CAP-12 | Keyboard operation, visible focus, themes, narrow width checked manually. | No modal browser APIs for core flows. |
@@ -314,7 +322,7 @@ flowchart LR
 | CAP-24 | Empty history behaves exactly as today; `system` role rejected; sizes enforced. | History treated as untrusted data. |
 | CAP-25 | System prompt and current message never dropped; oldest complete turns dropped first, deterministically; user told. | No silent clipping of selected code. |
 | CAP-26 | User can tell what history was sent or omitted. | No hidden content shown in the UI. |
-| CAP-27 | Off by default; opt-in, deletable. | Retention and disk protection per RISE policy. |
+| CAP-27 | Off by default; opt-in, deletable. | Retention and disk protection under owner-approved policy; RISE rules are additional only for proposed adoption. |
 | CAP-28 | Not built. | Not applicable. |
 | CAP-29 | Schema versioned; model never supplies a path; malformed output gives a typed error and plain-text fallback. | Proposal text is untrusted. |
 | CAP-30 | Every `original` matches exactly once; overlaps, empties, oversize refused; candidate equals base with edits applied. | Fail closed; never overwrite the whole file on a mismatch. |
@@ -338,7 +346,7 @@ flowchart LR
 | CAP-48 | Unauthenticated calls refused; insufficient privilege refused. | Not shared credentials as the default. |
 | CAP-49 | Non-loopback start refused without authentication, TLS and allowlist; invalid cert refused; no HTTP fallback. | Loopback default unchanged. |
 | CAP-50 | Token stored in `SecretStorage`; absent from webview, logs, errors, VSIX. | Rotation and revocation procedure exists. |
-| CAP-51 | Defaults documented: no bodies, no paths, no transcripts logged or stored. | Retention approved by RISE before any change. |
+| CAP-51 | Defaults documented: no bodies, no paths, no transcripts logged or stored. | Retention approved by the owner before any change; RISE approval is additional only for proposed adoption. |
 | CAP-52 | An administrator can tell who approved what, and when, without reading code. | Separate from operational logs; access-controlled. |
 | CAP-53 | Named owners; model inventory with digest and licence. | No unapproved model or endpoint. |
 | CAP-54 | Every protected class has a regression test, and the tests are executed. | Adversarial fixtures use fake secrets only. |
@@ -359,13 +367,14 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-  MS00["MS-00 Baseline evidence — COMPLETE"] --> MS01["MS-01 Streaming and cancellation"]
+  MS00["MS-00 Baseline evidence — COMPLETE"] --> MS01["MS-01 Streaming and cancellation — OWNER-ACCEPTED 2026-11-27"]
   MS00 --> MS03["MS-03 Context policy"]
   MS00 --> MS06["MS-06 Evaluation harness"]
-  MS00 --> CI["MS-CI CI gate, parallel"]
+  MS00 --> CI["MS-CI CI gate, parallel — mandatory for V1"]
   MS01 --> MS02["MS-02 Logging, readiness, admission cap"]
   MS01 --> MS04["MS-04 Host transcript"]
   MS04 --> MS05["MS-05 History and trimming"]
+  MS03 --> MS05
   MS02 --> MS07["MS-07 Edit proposal and validation"]
   MS03 --> MS07
   MS04 --> MS07
@@ -376,10 +385,12 @@ flowchart TD
   MS02 --> MS11["MS-11 V1 release candidate"]
   MS05 --> MS11
   MS10 --> MS11
+  CI --> MS11
   MS06 --> MS12["MS-12 Tool-calling go or no-go"]
-  MS11 --> MS12
   MS12 -->|GO| MS13["MS-13 Tool registry, read-only"]
+  MS11 --> MS13
   MS13 --> MS14["MS-14 Bounded agent loop"]
+  MS01 --> MS14
   MS14 --> MS15["MS-15 Agent activity UI"]
   MS10 --> MS15
   MS15 --> MS16["MS-16 Agent security and V2 gate"]
@@ -389,6 +400,7 @@ flowchart TD
   ME1 --> ME2["MS-E2 Deployment playbook"]
   ME1 --> ME3["MS-E3 Capacity and queue"]
   ME1 --> ME4["MS-E4 Multi-user and audit"]
+  ME3 --> ME4
   ME2 --> ME5["MS-E5 Operations"]
   ME3 --> ME5
   ME4 --> ME5
@@ -411,7 +423,7 @@ MS-E0 is a decisions-and-paperwork track. It can start on day one and does not w
 
 ### 7.3 Critical path
 
-`MS-00 → MS-01 → MS-02 → MS-04 → MS-07 → MS-08 → MS-09 → MS-10 → MS-11` (edit path). History (MS-05), context policy (MS-03) and the harness (MS-06) are off the critical path except as inputs to MS-07. They can be done in parallel or in either order. The default order follows the owner's V1 list (history before edits).
+The edit path joins `MS-01 → MS-02` and `MS-01 → MS-04` with `MS-00 → MS-03` and `MS-00 → MS-06` at MS-07, then proceeds through MS-08 → MS-09 → MS-10. MS-04 does not depend on MS-02. History MS-05 depends on both MS-04 and MS-03. MS-11 depends on MS-02, MS-05, MS-10 and mandatory MS-CI. MS-12 evaluation depends on MS-06 and D-01/D-11, not MS-11; MS-13 implementation still requires MS-11 and MS-12 GO. These are dependency relationships, not measured duration/critical-path claims or authorization to execute work.
 
 ---
 
@@ -428,10 +440,10 @@ MS-E0 is a decisions-and-paperwork track. It can start on day one and does not w
 | CONF-05 | Is streaming a prerequisite for edits? "Not a hard blocker" versus streaming first. | 06 TE-P2 vs 01 diagram, 06 §10 | Sequence unchanged (streaming first). The edit route is decided in MS-07; proposals need the complete JSON, so they need no token stream. |
 | CONF-06 | Who creates identifiers: client-supplied `request_id`, `conversation_id`, `proposal_id`, task/step IDs versus a server-allocated request ID. The code assigns the ID server-side and rejects unknown fields (`main.py:69-70`, `schemas.py:92`). | 03 §3.3, 06 §5.1, 05 §5.1 vs 04 §5.2 | The **server request ID is authoritative** for logs and errors. An optional, validated `client_request_id` may be added for UI correlation. **No `conversation_id` on the wire in V1** (the backend is stateless). Task and step IDs exist only in V2, in the extension. |
 | CONF-07 | Approval artifacts: "two users cannot reuse an approval artifact" (SEC-14) versus "no server-issued approval token in V1; approval is local". | 08 §4 8.2, §8 vs 06 §3.2, 05 AO-P5 | V1 approvals are extension-local, so SEC-14 does not apply. It moves to MS-E4 (multi-user), where it covers queued requests and any server-side state. |
-| CONF-08 | File paths in logs: audit events carry "target identifier or minimized path metadata" versus "do not log paths". | 08 §8.8 vs 04 §11.2, 05 §10, 09 §9.4 | Operational logs: **no paths, no content**. Audit events (separate, access-controlled, MS-E4): path form decided by RISE (D-13). |
+| CONF-08 | File paths in logs: audit events carry "target identifier or minimized path metadata" versus "do not log paths". | 08 §8.8 vs 04 §11.2, 05 §10, 09 §9.4 | Operational logs: **no paths, no content**. Audit events (separate, access-controlled, MS-E4): path form decided by the owner (D-13). |
 | CONF-09 | Secret scanning: SG-P4 is P0 with acceptance "known secret fixtures never appear in prompts", yet the same plan's decision register says EVALUATE. | 08 §6 SG-P4 vs 08 §11; 02 WC-P4; 06 §8 | V1 keeps the verified name and private-key rules. Content scanning is decided in MS-03 (D-12) and gated for Enterprise. SG-P4's acceptance is restated as "fixtures covered by the implemented rules". |
 | CONF-10 | "Pilot" means a local streaming pilot (07, 05) or a shared network pilot (09, 08). | 07 §10.2, 05 vs 09 §10–11, 08 §7 | Defined terms: **V1 local release**, **V2 local release**, **Enterprise pilot**. "Pilot" alone is not used. |
-| CONF-11 | Nine different "immediate next" actions. | all nine | One recommendation: **MS-01** (NOT STARTED). Its MS-00 dependency is COMPLETE; separate owner scope/streaming decisions and authorization still apply (Section 16). |
+| CONF-11 | Nine different "immediate next" actions. | all nine | Original recommendation: **MS-01**; now owner-accepted on 2026-11-27 (verification §6). Later work retains separate authorization (Section 16). |
 | CONF-12 | Resolved role conflict: the local workflow documents previously reversed implementation and independent review. | 06 §10 vs `AGENTS.md`, `CLAUDE.md` | Codex implements and tests; Claude Code independently reviews code, security, and architecture read-only; the project owner gives final approval and makes milestone decisions (C-08). The 06 sentence is consistent with this workflow. |
 
 ### 8.2 Overlapping responsibilities (20 clusters, 33 redundant work packages)
@@ -502,7 +514,7 @@ Total absorbed: 4+3+1+1+1+2+2+1+2+3+2+1+2+1+2+1+1+1+1+1 = **33**.
 | ORD-03 | Diff UI (06 TE-P3) could be read as unlocking apply. | MS-09 sits between diff and apply and must be opened by the owner in writing. |
 | ORD-04 | 02's suggested order puts the context manifest before streaming. | Global order wins. A partial "what was sent" note already exists (`extension.ts:195,211-214`). |
 | ORD-05 | 04 lists AC-P5 (remote security) before AC-P6/P7. | It is a gate, not a step: must finish before any non-loopback use (MS-E1). |
-| ORD-06 | 09 makes CI P0, but the runner choice (D-18) is not decided anywhere. | CI is a parallel track. It does not block feature work. |
+| ORD-06 | 09 makes CI P0, but the runner choice (D-18) is not decided anywhere. | CI is a parallel track that need not block individual feature work; owner-adopted MS-CI completion is mandatory before V1 closes. |
 | ORD-07 | 01 UI-P5 includes an "unauthorized" UI state before authentication exists. | Moved to MS-E1. |
 | ORD-08 | 08 SG-P0 asks for a full threat model first. V1 needs only the write-path model. | Split: write-path model in MS-09, full model in MS-E0. |
 
@@ -534,7 +546,7 @@ Total absorbed: 4+3+1+1+1+2+2+1+2+3+2+1+2+1+2+1+1+1+1+1 = **33**.
 | SC-07 | Approved edits to execution-adjacent files. | GAP-07, D-08. |
 | SC-08 | Hosted CI versus on-premises confidentiality. The remote is `github.com`. | D-18. No confidential code in a hosted runner without owner approval. |
 
-### 8.8 Assumptions requiring RISE confirmation
+### 8.8 Owner decisions and conditional RISE adoption questions
 
 See Section 15. In short: inference engine and models, topology, identity, TLS, data classification, consent semantics, editable-file policy, retention, concurrency and GPU, supported platforms, CI runner and ownership.
 
@@ -542,7 +554,7 @@ See Section 15. In short: inference engine and models, topology, identity, TLS, 
 
 ## 9. V1 Scope — Useful AI Coding Assistant
 
-**Definition.** A local, single-user assistant that a developer can rely on for chat, follow-up questions and reviewed single-file edits. Not an approved RISE deployment.
+**Definition.** A local, single-user assistant that a developer can rely on for chat, follow-up questions and reviewed single-file edits. Personally owned; not an official or sponsored RISE project. Any future RISE adoption needs separate organizational approval.
 
 ### 9.1 In scope
 
@@ -564,12 +576,13 @@ Model-driven tools, any agent loop, multi-file or new-file edits, content search
 
 ### 9.3 V1 exit criteria
 
-1. MS-00…MS-11 closed, each with a Claude Code review and owner approval (C-08).
+1. MS-00…MS-11 **and MS-CI** closed, each with independent Claude review and owner approval (C-08). CI is mandatory for V1 completion; parallel scheduling does not make it optional.
 2. Every quality gate in Section 13 passed with recorded evidence.
 3. All requirements the owner set for V1 behaved as written when tested against a real local model.
 4. `docs/ARCHITECTURE.md` and `docs/LIMITATIONS.md` match the implementation.
-5. The release is labelled "local, single-user, not RISE-approved".
+5. The release is labelled "independent personal project, local, single-user"; any RISE adoption requires separate organizational approval.
 6. End-to-end diagnostic coverage L-01…L-09 (§9.5), including fault localization and confidentiality tests, passes with recorded evidence at MS-11. Implementation alone is insufficient: tests, supporting evidence, independent Claude review and owner approval are mandatory. Missing mandatory evidence blocks V1 closure; no supplementary measurement is silently promoted to a completed result.
+7. Owner-approved C07-REV-GUI-01 transfers G01–G11 to mandatory MS-11/V1 verification. Every transferred check needs recorded results before V1 closure, any pilot or organizational deployment; all remain UNVERIFIED until executed. CAP-12 outstanding accessibility verification is MS-11/G10 only.
 
 ### 9.4 V1.x optional backlog (not a gate)
 
@@ -577,13 +590,13 @@ Model-driven tools, any agent loop, multi-file or new-file edits, content search
 
 ### 9.5 Mandatory V1 end-to-end diagnostic logging [P]
 
-**Status: proposed / UNVERIFIED.** The following are requirements and planned tests, not executed results or changes to MS-00 evidence. CAP-57 remains owned by Section 09 with its foundation at MS-02; later milestones extend that same format, not a second logging system. Architecture, dependencies and scope gates remain unchanged. In particular, this refinement does not resolve C-09/MS-01 or authorize streaming implementation.
+**Status: proposed / UNVERIFIED.** The following are requirements and planned tests, not executed results or changes to MS-00 evidence. CAP-57 remains owned by Section 09 with its foundation at MS-02; later milestones extend that same format, not a second logging system. Architecture, dependencies and scope gates remain unchanged. This diagnostic refinement grants no implementation authorization; the separate bounded C-09 decision is recorded in the C07 contract. MS-02 requires separate owner authorization and is not started here.
 
 **Format and confidentiality.** Use one versioned structured event format across extension, HTTP client, FastAPI and adapter: `schema_version`, UTC timestamp, component, fixed event/operation name, severity, lifecycle stage/outcome, available correlation IDs, duration with units and stable error classification. Use monotonic clocks for local durations; do not subtract cross-process timestamps to invent stage timings. Fields not applicable or observable must be explicitly unavailable with a safe reason, never fabricated or zero-filled. Record only allowlisted metadata, bounded in size; validate all externally supplied values. Model identity is a safe approved tag/digest, never a raw configured URL/path. Error details use safe codes and fixed explanations, not raw exceptions, stack locals, request bodies or provider error bodies. Distinguish measured counters/timings, labelled estimates with method, and unavailable metrics; record measurement boundary and sample conditions.
 
 Never log source, prompts, full model responses, transcripts, attachments/file contents, diffs, sensitive paths (including relative paths), credentials, secrets, confidential addresses or sensitive configuration values. This applies to application, access, adapter and extension output, error reporting and any diagnostic export; a hashed path/content fingerprint is not a substitute for permission. Product edit-approval hashes remain governed by the existing approval contract and need not be logged. Diagnostic instrumentation must not alter security, approval, cancellation or request outcomes.
 
-**Local access and storage.** MS-02 must document how a developer locates and correlates extension diagnostic output and backend local output using existing facilities, with no logging service or automatic upload. Default to bounded local session diagnostics, no application-managed persistent log files or transcripts. Use explicit byte/event caps and deterministic eviction with a safe dropped-event count; logging failure or a full buffer must not leave a request busy or expose payloads through fallback logging. Test cap exhaustion and access/disposal behavior. Document any host-managed output persistence and its access/clearing limits; do not claim session-only retention if the host persists it. Persistent files, retention duration, rotation settings, access expansion and exports require applicable owner/RISE approval under D-13 before activation; if authorized, verify finite total size, rotation, expiry/deletion and restricted access. Until then persistent logging stays off. No Grafana, Elasticsearch, OpenTelemetry, cloud telemetry, logging server or new dependency is authorized; any demonstrated need requires separate owner approval (A-08). Operational diagnostics do not introduce the Enterprise audit trail (CAP-52).
+**Local access and storage.** MS-02 must document how a developer locates and correlates extension diagnostic output and backend local output using existing facilities, with no logging service or automatic upload. Default to bounded local session diagnostics, no application-managed persistent log files or transcripts. Use explicit byte/event caps and deterministic eviction with a safe dropped-event count; logging failure or a full buffer must not leave a request busy or expose payloads through fallback logging. Test cap exhaustion and access/disposal behavior. Document any host-managed output persistence and its access/clearing limits; do not claim session-only retention if the host persists it. Persistent files, retention duration, rotation settings, access expansion and exports require owner approval under D-13 (and applicable RISE approval only for proposed organizational adoption) before activation; if authorized, verify finite total size, rotation, expiry/deletion and restricted access. Until then persistent logging stays off. No Grafana, Elasticsearch, OpenTelemetry, cloud telemetry, logging server or new dependency is authorized; any demonstrated need requires separate owner approval (A-08). Operational diagnostics do not introduce the Enterprise audit trail (CAP-52).
 
 | ID | Required diagnostic coverage | Measurable acceptance / planned evidence |
 |---|---|---|
@@ -609,7 +622,7 @@ This index supplements, rather than replaces, §6.2 and each milestone's accepta
 |---|---|---|
 | Local chat and model connectivity | Preserved CAP-01/40; MS-02 readiness | Real local-model no-context response; provider unavailable/missing-model cases distinguished; legacy chat regression passes. |
 | Secure workspace context/file reading | MS-03 | Context summary equals payload; every traversal/symlink/protected/size/race negative case fails closed; no backend path reads. |
-| Streaming | MS-01 | Visible text before completion; split UTF-8/frame tests and one terminal outcome; C-09 decision still required before implementation. |
+| Streaming | MS-01 | Visible text before completion; split UTF-8/frame tests and one terminal outcome; the bounded C-09 decision is recorded in the C07 contract; owner acceptance and evidence gaps are recorded in verification §6. |
 | Real cancellation and Stop | MS-01 | UI Stop and actual upstream termination separately observed; timings and YES/NO/UNVERIFIED reported under existing MS-01 acceptance and owner gates, never inferred from disconnect. |
 | Lifecycle, timeouts and errors | MS-01/MS-02 | All defined fault cases end in one visible terminal state; zero overlap/stuck busy; distinct error codes and resource cleanup. |
 | In-memory history/follow-ups | MS-04/MS-05 | Re-resolve preserves state; synthetic real-model follow-up succeeds; deterministic trimming; New Chat removes state; no persistence. |
@@ -619,12 +632,23 @@ This index supplements, rather than replaces, §6.2 and each milestone's accepta
 | End-to-end diagnostics | MS-02 foundation; MS-04/MS-05, MS-07…MS-10 extensions; MS-11 verification | L-01…L-09 fault localization, correlation, bounded storage and zero-disclosure tests pass with inspectable evidence. |
 | Security/regression | All milestones, especially MS-03/MS-09/MS-10 | SI-01…SI-10 and QG-01…QG-08 checked; existing suites and negative/security tests executed at the reviewed snapshot. |
 | Reliability/compatibility/release | MS-11; MS-CI retains D-18 gate | Execute the documented local setup/troubleshooting procedure and clean-profile end-to-end script; record steps, environment, actual outcomes and pass/fail. Rehearse restoration of the previous working extension package and backend tag and demonstrate working chat after rollback, with version identities and results recorded. Record explicit pass/fail for applicable version compatibility/mismatch and accessibility checks (keyboard, themes, narrow view), plus supported-platform evidence; unsupported environments remain explicitly unverified. |
+| G01 — GUI final completion controls and visible timing | MS-11, approved C07-REV-GUI-01 | **UNVERIFIED**; mandatory recorded results for the exact G01 scope in the approved amendment before V1 closure, any pilot or organizational deployment. No unperformed PASS; missing mandatory evidence blocks the gate. |
+| G02 — Distinct selected/whole-file context and attachment GUI coverage | MS-11, approved C07-REV-GUI-01 | **UNVERIFIED**; mandatory recorded results for the exact G02 scope in the approved amendment before V1 closure, any pilot or organizational deployment. No unperformed PASS; missing mandatory evidence blocks the gate. |
+| G03 — Repeated/inactive Stop, late-text suppression and visible Stop timing | MS-11, approved C07-REV-GUI-01 | **UNVERIFIED**; mandatory recorded results for the exact G03 scope in the approved amendment before V1 closure, any pilot or organizational deployment. No unperformed PASS; missing mandatory evidence blocks the gate. |
+| G04 — Double-Send button/shortcut single-request protection | MS-11, approved C07-REV-GUI-01 | **UNVERIFIED**; mandatory recorded results for the exact G04 scope in the approved amendment before V1 closure, any pilot or organizational deployment. No unperformed PASS; missing mandatory evidence blocks the gate. |
+| G05 — Hide/show ordered nonduplicate completion and controls | MS-11, approved C07-REV-GUI-01 | **UNVERIFIED**; mandatory recorded results for the exact G05 scope in the approved amendment before V1 closure, any pilot or organizational deployment. No unperformed PASS; missing mandatory evidence blocks the gate. |
+| G06 — Real GUI fault matrix, stable Failed outcome and recovery | MS-11, approved C07-REV-GUI-01 | **UNVERIFIED**; mandatory recorded results for the exact G06 scope in the approved amendment before V1 closure, any pilot or organizational deployment. No unperformed PASS; missing mandatory evidence blocks the gate. |
+| G07 — Local context refusal and valid retry | MS-11, approved C07-REV-GUI-01 | **UNVERIFIED**; mandatory recorded results for the exact G07 scope in the approved amendment before V1 closure, any pilot or organizational deployment. No unperformed PASS; missing mandatory evidence blocks the gate. |
+| G08 — Identified C07 normal versus real cutoff GUI display | MS-11, approved C07-REV-GUI-01 | **UNVERIFIED**; mandatory recorded results for the exact G08 scope in the approved amendment before V1 closure, any pilot or organizational deployment. No unperformed PASS; missing mandatory evidence blocks the gate. |
+| G09 — Close/replace/reopen stale suppression and controls | MS-11, approved C07-REV-GUI-01 | **UNVERIFIED**; mandatory recorded results for the exact G09 scope in the approved amendment before V1 closure, any pilot or organizational deployment. No unperformed PASS; missing mandatory evidence blocks the gate. |
+| G10 — CAP-12 keyboard/focus/theme/narrow-view accessibility verification | MS-11, approved C07-REV-GUI-01 | **UNVERIFIED**; mandatory recorded results for the exact G10 scope in the approved amendment before V1 closure, any pilot or organizational deployment. No unperformed PASS; missing mandatory evidence blocks the gate. |
+| G11 — Original manual first-visible-token precheck comparison with safe diagnostics | MS-11, approved C07-REV-GUI-01 | **UNVERIFIED**; mandatory recorded results for the exact G11 scope in the approved amendment before V1 closure, any pilot or organizational deployment. No unperformed PASS; missing mandatory evidence blocks the gate. |
 
 ---
 
 ## 10. V2 Scope — Controlled Coding Agent
 
-**Entry condition.** MS-12 returns **GO** or **LIMITED GO** on the RISE-approved model, against thresholds the owner fixed **before** the run (D-11). A NO-GO result ends V2. The product then stays a chat-and-reviewed-edit assistant.
+**Entry condition.** MS-12 returns **GO** or **LIMITED GO** on the owner-approved model, against thresholds the owner fixed **before** the run (D-11). A NO-GO result ends V2. The product then stays a chat-and-reviewed-edit assistant.
 
 | Capability | CAP | Milestone |
 |---|---|---|
@@ -638,7 +662,7 @@ This index supplements, rather than replaces, §6.2 and each milestone's accepta
 - The loop runs in the extension host. The backend stays stateless and returns one step per request.
 - Tool execution reuses CAP-15 and CAP-17. No second policy.
 - Only two read tools at first. No write, shell or network tool.
-- Step limit starts at 5 and the invalid-call limit at 2 (05's starting points, not RISE-approved).
+- Step limit starts at 5 and the invalid-call limit at 2 (05's starting points, not owner-approved).
 - Any write goes through MS-10 approval only. There is no blanket approval state.
 - Out of scope for V2: planning beyond one step ahead (CAP-38), multiple agents, background tasks, any new framework.
 
@@ -646,24 +670,26 @@ This index supplements, rather than replaces, §6.2 and each milestone's accepta
 
 ## 11. Enterprise Deployment Requirements
 
-**Principle.** Security requirements are deployment gates. Nothing in this track relaxes a local constraint until its gate is accepted in writing. The prototype constraints (C-09) stay in force until the owner approves this track (D-22).
+These are future gated deployment requirements, not adopted organizational infrastructure or permission for network exposure. The personal project owner decides whether to pursue this track. RISE-specific identity, PKI, data-policy and organizational acceptance requirements apply only if RISE adoption is proposed; they do not govern ordinary personal development. All technical gates below still apply to any deployment in scope.
+
+**Principle.** Security requirements are deployment gates. Nothing in this track relaxes a local constraint until its gate is accepted in writing. The prototype constraints (C-09) stay in force until the owner approves this track (D-22), except for the separately recorded bounded C07 streaming/cancellation authorization; no remote or Enterprise gate is opened.
 
 ### 11.1 Hard gates
 
 | Gate | Opens only when | Blocks |
 |---|---|---|
-| **G-REMOTE** | MS-E1 complete: authentication, TLS with a trusted internal CA, host allowlist, no redirect or downgrade, fail-closed startup, token in `SecretStorage`, negative tests executed, RISE security owner sign-off. | Any bind or connection beyond loopback. |
+| **G-REMOTE** | MS-E1 complete: authentication, TLS with a trusted internal CA, host allowlist, no redirect or downgrade, fail-closed startup, token in `SecretStorage`, negative tests executed, owner sign-off after independent security review; RISE security sign-off is additional only for proposed RISE adoption. | Any bind or connection beyond loopback. |
 | **G-WRITE** | MS-09 complete and the owner has opened it in writing. | Any code that modifies a file or buffer. |
 | **G-AGENT** | MS-12 GO, MS-13 tests, MS-16 adversarial suite. | Any model-initiated tool call. |
 | **G-MULTIUSER** | MS-E4: identity, isolation tests, audit, capacity evidence (MS-E3). | A shared pilot. |
-| **G-PERSIST** | RISE retention approval (D-14), delete and clear-all functions, tests. | Any stored transcript. |
+| **G-PERSIST** | Owner retention approval (D-14), plus RISE approval only for proposed adoption, delete and clear-all functions, tests. | Any stored transcript. |
 
 ### 11.2 Enterprise requirements
 
 | Area | Requirement | CAP | Milestone |
 |---|---|---|---|
 | Secure internal access | Backend and inference reachable only over approved paths. Both relaxations (extension→backend, backend→inference) are separate, explicit settings. | CAP-49, 42 | MS-E1 |
-| Authentication and authorization | RISE-approved mechanism. Every route except minimal `/health` checks it. Authorization distinguishes chat from edit. | CAP-48 | MS-E1 |
+| Authentication and authorization | Owner-approved mechanism; additional organizational requirements only for proposed RISE adoption. Every route except minimal `/health` checks it. Authorization distinguishes chat from edit. | CAP-48 | MS-E1 |
 | TLS | HTTPS with validated certificates. No verification bypass. TLS termination point decided (D-04). | CAP-49 | MS-E1 |
 | Credentials | Client token in `SecretStorage`. Never in settings, webview, logs, VSIX or Git. Rotation and revocation documented. | CAP-50 | MS-E1 |
 | Multiple users | Per-request identity, no shared mutable per-user state in the backend, isolation tests. | CAP-48, 52 | MS-E4 |
@@ -709,7 +735,9 @@ This index supplements, rather than replaces, §6.2 and each milestone's accepta
 - **Acceptance:** a report with command, commit SHA, environment and pass/fail/skip counts for both suites; every Section 4.2 reference confirmed or corrected; failures classified as defect or environment.
 - **DoD:** DoD-Common, plus the report is recorded in the repository with the owner's approval.
 
-#### MS-01 — Streaming and cancellation  ← recommended next
+#### MS-01 — Streaming and cancellation
+- **Status:** C07/MS-01: CLOSED — Owner-approved, 2026-11-27, following final independent Claude PASS (OWNER_REPORTED); see [verification §11](../VERIFICATION.md#11-c07ms-01-closure-2026-11-27). Original pre-revision requirements below remain historical; approved R1–R7 are applicable. G01–G11 remain UNVERIFIED mandatory MS-11/V1 requirements.
+- **Applicable criteria revision:** Owner-approved `C07-REV-GUI-01` under Engineering Policy §4.1 applies R1–R7 in the [approved amendment](../tasks/C07_CLOSURE_AMENDMENT_PROPOSED.md#revised-applicable-ms-01-criteria-and-evidence). Only G01–G11 manual verification moves to MS-11; all original automated/security/review obligations remain. The original scope, manual acceptance text and DoD below are retained as **historical pre-revision criteria**, not duplicate current manual closure gates.
 - **Objective:** Tokens appear as they are generated, Stop really stops generation, and sends cannot overlap.
 - **Scope:**
   1. **Contract first** (written before code): events `start`, `token`, `done`, `error`, each with `request_id`; a versioned envelope; exactly one terminal event; an in-band `error` once the response has started; `finish_reason` carrying the length cut-off (replacing the text appended at `ollama.py:175-176`); a maximum event size.
@@ -720,7 +748,7 @@ This index supplements, rather than replaces, §6.2 and each milestone's accepta
 - **Out of scope:** history, edits, tools, authentication, TLS, backend cap or queue (MS-02), logging overhaul (MS-02), Markdown rendering, removing the token pre-check, new dependencies.
 - **Capabilities:** CAP-02, 03, 04, 05, 06 (new error cases), 10, 39 (stream), 40, 61 (partial).
 - **Modules affected:** `llm/base.py`, `llm/ollama.py`, `main.py`, `schemas.py` (event models), `client.ts`, `extension.ts`, `webview.ts`, `view.ts`, tests; docs after acceptance.
-- **Depends on:** MS-00 (COMPLETE); MS-01 remains NOT STARTED and requires separate authorization/contract plus the C-09 streaming decision.
+- **Depends on:** MS-00 (COMPLETE); the separate C07 authorization/contract and bounded C-09 decision are recorded in `docs/tasks/C07_TASK_CONTRACT.md`. MS-01 owner acceptance is recorded in verification §6; later dependencies and authorization gates are unchanged.
 - **Security checks:** loopback, redirect and proxy policy unchanged (`config.py:35`, `client.ts:48,83`, `ollama.py:59`); model text rendered with `textContent` only; no new log line carries prompt text; CSP unchanged; no CORS added.
 - **Automated tests:**
   - Backend: fake-provider ordering, exactly one terminal event, error after tokens, idle timeout, client disconnect closes the upstream call (mock transport records the close), `/v1/chat` regression.
@@ -758,7 +786,7 @@ This index supplements, rather than replaces, §6.2 and each milestone's accepta
 - **Out of scope:** content search, ranking, a scanner, a wire-level manifest, multiple attachments.
 - **Capabilities:** CAP-16, 19, 22, 17 (tests), 15 (tests), 54 (read part), 21 (decision).
 - **Modules affected:** `context.ts`, `extension.ts`, `webview.ts`, tests; `LIMITATIONS.md`.
-- **Depends on:** MS-00 (COMPLETE), D-06, D-07. This does not authorize MS-03.
+- **Depends on:** MS-00 (COMPLETE), D-06/D-07 for affected context behavior; D-12 must be explicitly decided for the secret-policy disposition before MS-03 closes. This does not authorize MS-03.
 - **Security checks:** reads are not widened; deny rules unchanged or stricter; no new filesystem API.
 - **Automated tests:** summary-equals-payload test; matrix cases; "no context and no attachment means the payload has no `context` or `tool_results`" (`client.ts:77-81`).
 - **Manual verification:** unsaved buffer, multi-root workspace, blocked file messages.
@@ -803,7 +831,7 @@ This index supplements, rather than replaces, §6.2 and each milestone's accepta
 - **Out of scope:** the tool-call suite (MS-12), other models unless approved, fine-tuning.
 - **Capabilities:** CAP-45, 46 (baseline), 29 (input).
 - **Modules affected:** new harness files only; no application change.
-- **Depends on:** MS-00 (COMPLETE). It does not need MS-01; MS-06 is not started or authorized by this closure.
+- **Depends on:** MS-00 (COMPLETE); D-10 before the final GO/fallback decision (baseline collection may precede that decision). It does not need MS-01; MS-06 is not started or authorized by this closure.
 - **Security checks:** fake secrets only; results hold no confidential data; loopback only.
 - **Automated tests:** the harness's own scoring functions are deterministic and unit-tested.
 - **Manual verification:** repeated cold and warm runs; record the environment.
@@ -848,7 +876,7 @@ This index supplements, rather than replaces, §6.2 and each milestone's accepta
 - **Out of scope:** implementing apply.
 - **Capabilities:** CAP-47, 54, 33.
 - **Modules affected:** tests and docs; the policy as a pure function with its matrix.
-- **Depends on:** MS-08.
+- **Depends on:** MS-08 and owner decision D-08 on write-target policy.
 - **Security checks:** this milestone is the check.
 - **Automated tests:** the policy matrix; spoofed webview messages ignored at the host boundary; the apply-invariant tests exist and run against a stub that always refuses.
 - **Manual verification:** an owner walk-through of the threat model.
@@ -861,7 +889,7 @@ This index supplements, rather than replaces, §6.2 and each milestone's accepta
 - **Out of scope:** multi-file, new files, formatting, Git commits, terminal.
 - **Capabilities:** CAP-32, 34, 31, 10.
 - **Modules affected:** the proposal module, `extension.ts`, `webview.ts`, tests.
-- **Depends on:** MS-09 with G-WRITE open.
+- **Depends on:** MS-09 with G-WRITE open, plus explicit D-07/D-09 decisions for the affected buffer/apply/save semantics.
 - **Security checks:** default deny; the webview cannot trigger apply; no filesystem write call in the extension (static gate); no server-issued approval token.
 - **Automated tests:** SEC-11, 12, 13, 17; stale document; unsaved changes; two concurrent proposals; `applyEdit` returning false; reject leaves byte-equal files; no other file changed (workspace snapshot compare).
 - **Manual verification:** end-to-end with the real model; Undo restores the base; edit during preview is refused; reloading the extension drops the pending proposal.
@@ -872,25 +900,27 @@ This index supplements, rather than replaces, §6.2 and each milestone's accepta
 - **Objective:** A documented, reproducible, reversible V1.
 - **Scope:** documentation sync (`ARCHITECTURE.md`, `LIMITATIONS.md`, `VERIFICATION.md`, `README.md`); a compatibility statement for `/v1/chat`, the stream route and the edit route, with a clear extension/backend mismatch error (GAP-12); a local setup and troubleshooting runbook; the full regression (both suites plus the manual end-to-end script); the Section 13 gate checklist; a known-limitations list; rollback by restoring the previous extension package and backend tag.
 - **Out of scope:** any new feature.
-- **Capabilities:** CAP-59, 60, 61, 12.
+- **Capabilities:** CAP-59, 60, 61, 12; completion also requires CAP-56 evidence from MS-CI (primary implementation ownership remains MS-CI).
 - **Modules affected:** docs; small version-check code if the owner approves.
-- **Depends on:** MS-02, MS-05, MS-10.
+- **Depends on:** MS-02, MS-05, MS-10 and MS-CI; CI is mandatory before V1 release completion.
 - **Security checks:** the full SI-01…SI-10 pass; static gates clean.
 - **Automated tests:** everything above, executed; the §9.5 L-01…L-09 end-to-end fault-injection, correlation, bounded-log and confidentiality matrix covers every completed V1 feature, including history and edit paths.
 - **Manual verification:** the end-to-end script on a clean machine profile; accessibility checks (keyboard, themes, narrow view).
-- **Acceptance:** all QG items have attached evidence; §9.5 diagnostic coverage/localization and zero-disclosure tests pass and the §9.6 capability evidence is complete; no open Critical or High Claude Code finding without an owner decision.
-- **DoD:** DoD-Common, plus the release labelled "local, single-user, not RISE-approved".
+- **Acceptance:** all QG items have attached evidence; §9.5 diagnostic coverage/localization and zero-disclosure tests pass and the §9.6 capability evidence is complete; no open Critical or High Claude Code finding without an owner decision. In addition, **G01, G02, G03, G04, G05, G06, G07, G08, G09, G10 and G11** in §9.6 and C07-REV-GUI-01 are mandatory MS-11 acceptance requirements. All require recorded results before V1 closure, any pilot or organizational deployment; the transfer is not a PASS or security/automated-test waiver.
+- **DoD:** DoD-Common, plus the release labelled "independent personal project, local, single-user"; any RISE adoption requires separate organizational approval.
 
-#### MS-CI — CI gate (parallel track)
+#### MS-CI — CI gate (parallel track; mandatory for V1 completion)
+- **Priority:** P0 — mandatory for V1 completion, not an optional quality improvement.
+- **Owner decision:** CI is a required V1 completion gate. Runner placement under D-18 remains an owner decision; no CI implementation or configuration is authorized by this documentation correction.
 - **Objective:** Regressions block integration.
-- **Scope:** separate Python and TypeScript jobs (backend tests; `tsc` and the extension tests, using the lockfile); no secrets; the log-leak tests included once MS-02 exists; static gates (forbidden APIs); package artifacts tagged with the commit SHA; no automatic deployment.
+- **Scope:** separate Python and TypeScript jobs (backend tests; `tsc` and the extension tests, using the lockfile); no secrets; the log-leak tests included once MS-02 exists; static gates (forbidden APIs); package artifacts tagged with the commit SHA; no automatic deployment. Include supply-chain/dependency-audit coverage using existing facilities: inspect pinned manifests/lockfiles, dependency provenance and available direct/transitive vulnerability/license audit evidence; record inputs, versions, limitations, findings and their disposition. No new infrastructure, technology, dependency installation or external disclosure is authorized by this documentation requirement.
 - **Out of scope:** release automation, metrics.
 - **Capabilities:** CAP-56.
 - **Modules affected:** CI configuration only.
 - **Depends on:** MS-00 (COMPLETE) and **D-18** (runner placement: the remote is `github.com`). MS-CI remains not started by this closure.
 - **Security checks:** no confidential code on a runner the owner has not approved; no tokens in logs.
 - **Automated tests:** a deliberately failing test blocks the change.
-- **Acceptance:** the blocking behaviour is demonstrated once; artifacts trace to a commit.
+- **Acceptance:** the blocking behaviour is demonstrated once; artifacts trace to a commit. Required supply-chain/dependency-audit evidence and finding dispositions are recorded; unavailable mandatory audit evidence blocks MS-CI completion rather than being treated as PASS.
 - **DoD:** DoD-Common.
 
 ### 12.2 V2 milestones (conditional on MS-12)
@@ -908,12 +938,12 @@ This index supplements, rather than replaces, §6.2 and each milestone's accepta
 | ID | Objective | Scope | Out of scope | CAPs | Modules | Depends on | Security checks | Automated tests | Manual verification | Acceptance | DoD |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | **MS-E0** | Decisions, threat model, governance baseline. | Record the Section 15 answers; the full threat model (network, identity, multi-user); named owners; model inventory with digest and licence; data classification; secret-handling policy; CI runner decision; owner approval to revise the prototype constraints (D-22). | Code. | CAP-47, 51, 53 | docs | none (can start now) | The model covers every boundary in 08 §3. | none | Owner and security review. | Each critical asset has an owner; open items are tracked. | DoD-Common |
-| **MS-E1** | **Remote access gate (G-REMOTE).** | An explicit remote mode with fail-closed startup (refuse a non-loopback bind without authentication, TLS and an allowlist); extension policy requiring `https`, an allowlisted host, no redirect, no certificate bypass; token in `SecretStorage`; authentication on every route except minimal `/health`; 401 and 403 envelopes; the backend→inference allowlist relaxed only by an explicit setting; model and endpoint allowlist with startup validation. | SSO design before D-03, multi-user quotas. | CAP-48, 49, 50, 42 | `config.py`, `main.py`, `client.ts`, `extension.ts`, `package.json`, tests | MS-E0, MS-01, MS-02 | Loopback stays the default; tokens are absent from the webview, logs, errors and the package. | SEC-05…SEC-08 (LAN bind without auth refused; invalid certificate refused; redirect refused; unauthorized call refused); expired token; wrong host; token not in logs. | A test environment with the real internal CA. | All negative paths refuse; the loopback flow still works; the RISE security owner signs. | DoD-Common, plus G-REMOTE evidence |
+| **MS-E1** | **Remote access gate (G-REMOTE).** | An explicit remote mode with fail-closed startup (refuse a non-loopback bind without authentication, TLS and an allowlist); extension policy requiring `https`, an allowlisted host, no redirect, no certificate bypass; token in `SecretStorage`; authentication on every route except minimal `/health`; 401 and 403 envelopes; the backend→inference allowlist relaxed only by an explicit setting; model and endpoint allowlist with startup validation. | SSO design before D-03, multi-user quotas. | CAP-48, 49, 50, 42 | `config.py`, `main.py`, `client.ts`, `extension.ts`, `package.json`, tests | MS-E0, MS-01, MS-02 | Loopback stays the default; tokens are absent from the webview, logs, errors and the package. | SEC-05…SEC-08 (LAN bind without auth refused; invalid certificate refused; redirect refused; unauthorized call refused); expired token; wrong host; token not in logs. | A test environment with the real internal CA. | All negative paths refuse; the loopback flow still works; the owner signs after independent security review; RISE security sign-off is additionally required only for proposed RISE adoption. | DoD-Common, plus G-REMOTE evidence |
 | **MS-E2** | A repeatable deployment. | Environment definitions; a deployment checklist; install, start, stop and rollback procedures; stateless recovery; a rollback drill. | Auto-deploy. | CAP-58 | docs, scripts if approved | MS-E1 | Non-loopback only after G-REMOTE. | none | A second person follows the runbook. | The drill restores the previous release. | DoD-Common |
 | **MS-E3** | Capacity and concurrency from data. | Benchmarks at 1, 2 and N concurrent clients; separate queue wait from inference time; decide fail-fast versus a bounded queue; per-user caps only if identity exists; queue cancellation semantics. | A queue without a measured need. | CAP-46, 08, 09 | `main.py`, `ollama.py`, tests | MS-E1, D-15, D-16 | No source text in any durable queue. | Saturation and cancellation tests. | Load run on the intended GPU. | A decision record with measurements. | DoD-Common |
 | **MS-E4** | Multi-user isolation and audit (G-MULTIUSER). | The authenticated principal in logs and an audit trail (fields in 08 §8.8, separate from operational logs); isolation tests (no cross-user mix-up of requests, replies or any shared state; review the shared provider cache, `factory.py:9`, `ollama.py:45-46`); SEC-14 applied to any server-side state. | Enterprise IAM platform. | CAP-52, 48 | `main.py`, tests | MS-E1, MS-E3 | The audit holds no code, prompts or tokens (tested). | Two-user concurrency and isolation. | Pilot users. | An administrator can attribute actions without reading code. | DoD-Common |
-| **MS-E5** | Operable by someone else. | Health and readiness wired to monitoring; runbooks (setup, troubleshooting, incident handling, upgrade, rollback); the compatibility matrix; a dependency and model review cadence; exception register. | A metrics stack unless justified. | CAP-60, 59, 53, 62 | docs | MS-E2, MS-E3, MS-E4 | Retention and access for logs per RISE. | none | A new maintainer completes install, diagnosis and rollback. | The scripted incident exercise passes. | DoD-Common |
-| **MS-E6** | Enterprise acceptance. | The full SEC suite on the deployed topology; a security review; an evidence report; sign-off by named RISE owners. | New features. | CAP-54, 47 | tests, docs | MS-E5 | All hard gates open and recorded. | Executed on the deployed system. | Review on the real topology. | No unresolved Critical or High finding without written risk acceptance. | DoD-Common |
+| **MS-E5** | Operable by someone else. | Health and readiness wired to monitoring; runbooks (setup, troubleshooting, incident handling, upgrade, rollback); the compatibility matrix; a dependency and model review cadence; exception register. | A metrics stack unless justified. | CAP-60, 59, 53, 62 | docs | MS-E2, MS-E3, MS-E4 | Retention and access under owner-approved policy; RISE rules additionally apply only for proposed adoption. | none | A new maintainer completes install, diagnosis and rollback. | The scripted incident exercise passes. | DoD-Common |
+| **MS-E6** | Enterprise acceptance. | The full SEC suite on the deployed topology; a security review; an evidence report; owner sign-off after independent review; named RISE sign-off only for proposed RISE adoption. | New features. | CAP-54, 47 | tests, docs | MS-E5 | All hard gates open and recorded. | Executed on the deployed system. | Review on the real topology. | No unresolved Critical or High finding without written risk acceptance. | DoD-Common |
 
 ---
 
@@ -951,12 +981,13 @@ This index supplements, rather than replaces, §6.2 and each milestone's accepta
 
 | Milestone | Gate to **enter** | Gate to **close** |
 |---|---|---|
-| MS-01 | MS-00 COMPLETE; MS-01 contract/owner authorization and C-09 streaming decision still required | QG-01…QG-08; upstream stop recorded |
+| MS-01 | MS-00 COMPLETE; bounded C07 contract/authorization recorded; owner-accepted 2026-11-27 (verification §6) | CLOSED — Owner-approved, 2026-11-27; final Claude PASS reported under approved R1–R7 (verification §11); G01–G11 remain UNVERIFIED MS-11/V1 requirements |
 | MS-02 | MS-01 closed | Sentinel test passes on all paths |
+| MS-CI | MS-00 complete; owner D-18 runner/artifact placement and separate authorization | Deliberately failing tests block integration; both-language jobs and required checks pass; artifacts trace to a commit; required before V1 closes |
 | MS-07 | MS-02, MS-03, MS-04, MS-06 closed | Zero writes proven |
 | MS-10 | **G-WRITE open** (MS-09, owner in writing) | Write-path review has no unresolved Critical or High |
 | MS-13 | MS-12 GO | Injection suite passes |
-| MS-E1 | MS-E0 decisions D-02…D-05 | **G-REMOTE** opened by RISE security owner |
+| MS-E1 | MS-E0 decisions D-02…D-05 | **G-REMOTE** opened by the owner after independent security review; RISE sign-off additionally only for proposed adoption |
 
 ---
 
@@ -969,7 +1000,7 @@ Severity assumes the system as planned. "Basis": V = verified in source, I = inf
 | R-01 | Relaxing the loopback checks carelessly exposes an unauthenticated API holding source code. Backend bind is not enforced in code. | Critical | V | Gated remote mode; fail-closed startup; no relaxation before MS-E1. | MS-E1 |
 | R-02 | The write path introduces a destructive capability. | Critical (if validation is incomplete) | I | MS-09 gate before MS-10; hash-bound native approval; fail closed. | MS-09, MS-10 |
 | R-03 | An approved edit to an execution-adjacent file (`.vscode/tasks.json`, `package.json` scripts, CI workflow, git hook) causes code execution later. | High | I | Deny list in the write policy; owner decision D-08. | MS-09 |
-| R-04 | Upstream cancellation may not free the GPU. | High | V for baseline continuation; U for general GPU-stop timing | MS-00 observation complete (D01/D02); verify future MS-01 stop behavior and record yes or no. | MS-01 |
+| R-04 | Upstream cancellation may not free the GPU. | High | V for baseline continuation; U for general GPU-stop timing | MS-00 observation complete (D01/D02); C07 B1 records isolated inference-task cancellation, not exact GPU-end timing or shared-instance termination. Those limits remain UNVERIFIED (verification §6). | MS-01 |
 | R-05 | The model's structured-edit or tool-call reliability is poor. | High | U | MS-06 and MS-12 measurements; explain-only fallback; no loop without GO. | MS-06, MS-12 |
 | R-06 | Secrets in ordinary files are sent to the model. Only names and a private-key marker are checked. | High on a shared server | V | D-12 policy decision; never claim full detection. | MS-03, MS-E0 |
 | R-07 | Editor context is on by default, which is implicit sharing on a shared server. | Medium to High | V | D-06; default off for non-loopback. | MS-03 |
@@ -989,11 +1020,11 @@ Severity assumes the system as planned. "Basis": V = verified in source, I = inf
 
 ---
 
-## 15. RISE Decision Register
+## 15. Owner Decision Register and conditional RISE adoption decisions
 
-**Confirmed requirements** are C-01…C-09 in Section 3.1. The rest are **open**. "Blocks" says what cannot proceed without the answer. "Neither" means the stated default holds and nothing waits.
+**Historical requirements** C-01…C-09 remain in Section 3.1 with their original provenance and current applicability notes. D-01…D-23 are owner decisions for the personal project; adopted portions and open particulars are distinguished below. RISE-specific decisions apply only to proposed adoption. "Blocks" identifies the affected stage, not blanket permission to start work.
 
-**Decisions that block implementation work:** D-06, D-07, D-08, D-09, D-10, D-18 (CI only), D-11 (V2 only). Everything else blocks **deployment** or **claims**, not code.
+**Stage-specific decision dependencies:** D-01/D-11 are required before MS-12 model evaluation; D-06/D-07 govern affected MS-03 context behavior; D-12 must be decided for the MS-03 secret-policy disposition. D-08 governs MS-09 target-policy work; D-07/D-09 govern MS-10 apply semantics. D-10 is required for the MS-06 final GO/fallback decision and dependent MS-07 scope, not a reason to repeat completed baseline measurements. D-18 placement governs MS-CI. D-13 governs diagnostics policy/retention beyond approved safe defaults; no persistent logging is enabled by a default. Deployment/claim decisions retain their stated gates; no owner decision is inferred from a technical dependency.
 
 | ID | Decision | Status | Default until decided | Blocks | Raised by |
 |---|---|---|---|---|---|
@@ -1008,14 +1039,14 @@ Severity assumes the system as planned. "Basis": V = verified in source, I = inf
 | D-09 | Apply semantics: change the editor buffer only (user saves) or also save. | Open | Buffer only | **Implementation (MS-10)** | 06 |
 | D-10 | Edit-proposal quality threshold and fallback behaviour. | Open | Explain-only fallback if validity is low | **Implementation (MS-06, MS-07)** | 06, 07 |
 | D-11 | Tool-calling go/no-go thresholds, and read-tool approval granularity (per call, per task, or auto with visibility). | Open | No agent | V2 only (MS-12, MS-15) | 05, 07, 01, 08 |
-| D-12 | Secret-scanning policy: block, redact or override; patterns; owner of the rules. | Open | Names plus private-key marker only | Deployment; decision recorded in MS-03 | 02, 06, 08 |
-| D-13 | Log content, retention and access; audit fields including whether paths are recorded. | Open | No content, no paths, no transcripts | Deployment (MS-E4) | 03, 04, 05, 08, 09 |
+| D-12 | Secret-scanning policy: block, redact or override; patterns; owner of the rules. | Open — owner decision | Names plus private-key marker only | MS-03 policy disposition before closure; affected expansion/deployment | 02, 06, 08 |
+| D-13 | Log content, retention and access; audit fields including whether paths are recorded. | Open particulars — owner decision | Approved safe defaults: no content, no paths, no transcripts; persistence off | Changes beyond safe defaults, persistence activation and deployment/audit (MS-E4) | 03, 04, 05, 08, 09 |
 | D-14 | May conversations be persisted, and for how long? | Open | Off | Neither (blocks CAP-27 only) | 01, 03, 08 |
 | D-15 | Expected concurrent users, latency expectations, queue policy (fail-fast or enqueue), fairness. The earlier "enqueue" preference is **provisional**. | Open | Fail-fast cap, no queue | Deployment (MS-E3) | 04, 07, 08, 09 |
 | D-16 | GPU model and count, memory, number of model instances. | Open | None assumed | Deployment (MS-E3) | 07, 09 |
 | D-17 | Supported platforms: macOS, Windows, Linux, Remote-SSH, dev containers, multi-root. | Open | macOS, local only | Claims and test matrix (not code) | 01–09 |
-| D-18 | CI runner and artifact repository (hosted or self-hosted). The repository remote is `github.com`. | Open | Local runs only | **Implementation (MS-CI)** | 04, 09 |
-| D-19 | Named owners: product, security reviewer, infrastructure, incident response; who approves models and exceptions. | Open | The owner | Deployment (MS-E0, MS-E2) | 08, 09 |
+| D-18 | CI is mandatory for V1 completion (owner decision). Runner and artifact repository placement (hosted or self-hosted) remain to be selected; repository remote is `github.com`. | CI requirement adopted; placement open | Local trusted builds until runner approved | **Implementation (MS-CI); V1 closure requires completed CI** | 04, 09 |
+| D-19 | Personal product/roadmap authority is the owner. Any delegated security, infrastructure or incident roles must be explicitly assigned; RISE roles apply only to proposed adoption. | Personal owner confirmed; delegation open | Owner retains final authority; no employee/management decision-maker inferred | Applicable role assignments before deployment (MS-E0, MS-E2) | 08, 09 |
 | D-20 | Is runtime model switching required? | Open | Fixed model | Neither | 01, 07 |
 | D-21 | Is an alternative engine (vLLM) needed? | Open | Ollama only | Neither (depends on D-01) | 07 |
 | D-22 | Owner approval to revise the prototype constraints in the cards doc (loopback only, no authentication platform) for the Enterprise track. | Open | Constraints stay | Deployment (starts MS-E1) | 04, 08 |
@@ -1023,17 +1054,19 @@ Severity assumes the system as planned. "Basis": V = verified in source, I = inf
 
 ---
 
-## 16. Immediate Next Milestone
+## 16. MS-01 disposition and next authorization boundary
 
-**Recommendation: MS-01 — Streaming and cancellation (NOT STARTED).** Its **MS-00** baseline dependency is COMPLETE. A separate approved MS-01 contract, explicit owner authorization and the C-09/MS-01 streaming decision are still required.
+**C07/MS-01: CLOSED — Owner-approved, 2026-11-27.** The owner reports final independent Claude PASS and confirms every mandatory MS-01 criterion is satisfied under approved C07-REV-GUI-01, including the automated regression correction. This supersedes earlier BLOCKED/pending assessments; their original evidence remains historical. G01–G11 remain UNVERIFIED and mandatory before MS-11/V1 closure, any pilot or organizational deployment. MS-00 remains closed. The project remains personally owned, the Master Plan owner-adopted, and CI mandatory for V1. MS-02 and later development remain unauthorized. See [closure record](../VERIFICATION.md#11-c07ms-01-closure-2026-11-27).
 
-**Why this first.**
+**Historical recommendation (2026-11-16; superseded):** MS-01 streaming/cancellation was recommended after MS-00, subject to a frozen contract, explicit owner authorization and a bounded C-09 decision. The rationale and verification criteria below are retained as the original plan, not new execution evidence.
+
+**Historical rationale for choosing MS-01 first (2026-11-16).**
 - It is the largest user-visible gain per unit of risk. The reply today arrives all at once after up to 120 s of silence (`ollama.py:55`, `webview.ts:75`).
 - It forces the decisions every later feature reuses: the versioned event contract, request correlation, the cancel semantics and the in-flight rule. Edits, history trimming and tool calls all report through it.
 - It needs no RISE decision. Every other candidate either waits on one (Enterprise) or on this contract (history, edits).
 - All nine plans either start with it or defer to it (CONF-11).
 
-**MS-00 dependency satisfied.** The canonical suites passed (122 Python, 121 TypeScript); disconnect continuation and token-count overhead have baseline evidence. MS-00 is **COMPLETE** following independent Claude PASS and project-owner closure approval (`docs/VERIFICATION.md` §5.10). This closure does not authorize or start MS-01; the C-09 streaming conflict and its own contract/owner gates remain.
+**MS-00 dependency satisfied.** The canonical suites passed (122 Python, 121 TypeScript); disconnect continuation and token-count overhead have baseline evidence. MS-00 is **COMPLETE** following independent Claude PASS and project-owner closure approval (`docs/VERIFICATION.md` §5.10). That MS-00 closure did not authorize MS-01; its later bounded authorization is in the C07 contract and owner acceptance is now recorded in verification §6. Neither decision authorizes MS-02 or later work.
 
 **Measurable value.**
 - Time to first visible token, recorded before and after.
@@ -1066,7 +1099,7 @@ Severity assumes the system as planned. "Basis": V = verified in source, I = inf
 | 08 | `docs/development-plan/08_SECURITY_GOVERNANCE.md` | §6 (CAP-47…54), §11, §13, §8 (CONF-07, CONF-08, CONF-09, SC-01…SC-08), MS-09, MS-E0…MS-E6 |
 | 09 | `docs/development-plan/09_OPERATIONS_RELIABILITY.md` | §6 (CAP-55…62), §8 (CONF-01, CONF-10), MS-00, MS-02, MS-CI, MS-E2…MS-E5 |
 
-**Other references:** `docs/ARCHITECTURE.md`, `docs/LIMITATIONS.md`, `docs/VERIFICATION.md`, `RISE_LOCAL_AI_ASSISTANT_6_CARDS.md` (local, ignored by Git), `AGENTS.md` and `CLAUDE.md` (local, ignored by Git).
+**Other references:** `docs/ARCHITECTURE.md`, `docs/LIMITATIONS.md`, `docs/VERIFICATION.md`, `RISE_LOCAL_AI_ASSISTANT_6_CARDS.md`, `AGENTS.md` and `CLAUDE.md` (tracked at inspected HEAD; the separate V1 draft is untracked).
 
 ---
 
@@ -1100,4 +1133,4 @@ Severity assumes the system as planned. "Basis": V = verified in source, I = inf
 
 ---
 
-*End of master plan. MS-00 baseline evidence (CAP-55 baseline scope) is COMPLETE following independent Claude PASS and owner closure approval; see `docs/VERIFICATION.md` §5.10. All other proposed capabilities/milestones retain their scope, dependencies and gates; no MS-01 or later work is started or authorized by this closure.*
+*End of master plan. MS-00 baseline evidence (CAP-55 baseline scope) is COMPLETE following independent Claude PASS and owner closure approval; see `docs/VERIFICATION.md` §5.10. C07/MS-01 is CLOSED — Owner-approved, 2026-11-27 (verification §11), with G01–G11 pending at MS-11/V1 and all recorded limits preserved. All later proposed capabilities/milestones retain their scope, dependencies and gates; MS-02 and later work are not started or authorized by either closure.*

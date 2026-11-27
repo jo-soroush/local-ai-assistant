@@ -1,5 +1,7 @@
 # C07 — Post-implementation snapshot
 
+**C07/MS-01: CLOSED — Owner-approved, 2026-11-27.** The owner reports final independent Claude PASS and confirms every mandatory MS-01 criterion is satisfied under approved C07-REV-GUI-01, including the automated regression correction. This supersedes earlier BLOCKED/pending assessments; their original evidence remains historical. G01–G11 remain UNVERIFIED and mandatory before MS-11/V1 closure, any pilot or organizational deployment. MS-00 remains closed. The project remains personally owned, the Master Plan owner-adopted, and CI mandatory for V1. MS-02 and later development remain unauthorized. See [closure record](../VERIFICATION.md#11-c07ms-01-closure-2026-11-27). The dated record below remains verbatim historical evidence, including then-current OPEN/uncommitted statements, results and UNVERIFIED limits.
+
 ## Current status and provenance — 2026-11-27
 
 Current HEAD is `4db39829b7b680634928cee1806df1fe2656db60`: B4-1 committed only the frozen contract; B4-2 is not committed. Owner-confirmed independent Claude PASS applies to isolated B1 inference-task cancellation and B2 interruption/recovery at the compiled-client/lifecycle-helper boundary. B3 and durable B1/B2 evidence preservation are independently reviewed PASS and OWNER-APPROVED. These verdict/approval attributions are OWNER_REPORTED. **C07/MS-01 remain OPEN, not finally accepted.** Exact physical GPU-end timing, shared-instance inference termination, full B2 GUI behavior, real GUI-08 cutoff and missing numerical GUI timings remain UNVERIFIED.

@@ -1,5 +1,7 @@
 # Architecture
 
+This architecture belongs to the owner’s independent personal Local AI Coding Assistant, not an official or sponsored RISE project and not the separate Personal AI Coding Agent project. The owner-adopted [Master Plan](development-plan/00_MASTER_PLAN.md) governs the roadmap; CI is mandatory for V1 completion. RISE infrastructure and organizational requirements are conditional on a proposed future adoption. Existing component identifiers and UI branding are unchanged.
+
 ## Components
 | Component | Location | Responsibility |
 |---|---|---|
@@ -8,7 +10,7 @@
 | LLM adapter | `backend/app/llm` | `LLMProvider` interface; the Ollama implementation holds all Ollama wire formats, context-window checks and error mapping. |
 | Ollama | external, local | Serves the installed model on loopback. |
 
-The extension and the chat route do not know about Ollama's request format. A different local server (for example an OpenAI-compatible one, or a RISE API) would be a new `LLMProvider` implementation plus a line in `llm/factory.py`. None exists yet, and the RISE inference server is unknown.
+The extension and the chat route do not know about Ollama's request format. A different local server (for example an OpenAI-compatible one, or a RISE API) would be a new `LLMProvider` implementation plus a line in `llm/factory.py`. None exists yet. A RISE integration is only a conditional future possibility if organizational adoption is proposed; no such server or policy is assumed for this personal project.
 
 ## Request flow
 1. The user types a question. Optionally: editor context (`context`) and one attached file (`tool_results[0]`).
@@ -19,7 +21,7 @@ The extension and the chat route do not know about Ollama's request format. A di
 6. One host-owned active request per view controls Connecting/Streaming and exactly one Completed/Failed/Stopped outcome. Stop aborts the HTTP client; disconnect cancels preparation/generation and closes the adapter transport. This does not prove inference/GPU termination. Hidden views use the existing outbox; replacement/disposal cancels old work and stale callbacks are ignored.
 
 ## C07 bounds and review status
-C07 is implemented for independent review, **not accepted or closed**. Frozen wire/bounds/owner decision: `tasks/C07_TASK_CONTRACT.md`; execution evidence and outstanding checks: `tasks/C07_EVIDENCE.md`. SSE events are at most 65,536 encoded bytes including framing; provider NDJSON records have a separate 65,536-byte cap. Streaming backend idle budget is 120 s per next valid record/item, while the extension uses the existing configurable timeout as inactivity budget (default 130 s). Partial bytes do not reset timers. Legacy whole-response timeouts and context/overflow preflight remain unchanged. No logging infrastructure, history or model tools were introduced.
+**C07/MS-01: CLOSED — Owner-approved, 2026-11-27.** The owner reports final independent Claude PASS and confirms every mandatory MS-01 criterion is satisfied under approved C07-REV-GUI-01, including the automated regression correction. This supersedes earlier BLOCKED/pending assessments; their original evidence remains historical. G01–G11 remain UNVERIFIED and mandatory before MS-11/V1 closure, any pilot or organizational deployment. MS-00 remains closed. The project remains personally owned, the Master Plan owner-adopted, and CI mandatory for V1. MS-02 and later development remain unauthorized. See [closure record](VERIFICATION.md#11-c07ms-01-closure-2026-11-27). Frozen wire/bounds/owner decision: `tasks/C07_TASK_CONTRACT.md`; execution evidence and outstanding checks: `tasks/C07_EVIDENCE.md`. SSE events are at most 65,536 encoded bytes including framing; provider NDJSON records have a separate 65,536-byte cap. Streaming backend idle budget is 120 s per next valid record/item, while the extension uses the existing configurable timeout as inactivity budget (default 130 s). Partial bytes do not reset timers. Legacy whole-response timeouts and context/overflow preflight remain unchanged. No logging infrastructure, history or model tools were introduced.
 
 ## Workspace tools (C05)
 `search_files` (names only) and `read_file` run **in the extension**, started by the user's "Attach workspace file…" click. The protocol is a typed request/result pair inside the extension; only a successful `read_file` result (`tool_results`, max 1) crosses to the backend.

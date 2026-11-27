@@ -1,6 +1,10 @@
 # RISE Local AI Coding Assistant (prototype)
 
-A small AI coding assistant that runs **entirely on your own Mac**. It has three parts:
+This is an **independently developed, personally owned Local AI Coding Assistant**, distinct from the separate Personal AI Coding Agent project. It is not an official RISE project, product, sponsored initiative or organizationally approved effort. Existing RISE-branded names are retained pending a separate owner decision.
+
+The owner has final roadmap authority and has adopted the [Master Plan](docs/development-plan/00_MASTER_PLAN.md) as the working development roadmap. **CI is mandatory for V1 completion**; adoption does not authorize starting another milestone. RISE organizational requirements apply only if future RISE adoption is proposed.
+
+The assistant runs **entirely on your own Mac**. It has three parts:
 
 - a **VS Code extension** (the chat window you use),
 - a **backend** (a small FastAPI program you start in a terminal),
@@ -8,7 +12,7 @@ A small AI coding assistant that runs **entirely on your own Mac**. It has three
 
 The application sends prompts and code only to the local backend and Ollama. There is no cloud inference or external fallback.
 
-> **Prototype only.** This is a learning prototype. It is **not production ready** and **not approved for deployment** at RISE. It has no login and no encryption, and is meant for one developer on one machine. See [docs/LIMITATIONS.md](docs/LIMITATIONS.md). The final RISE model and inference server have not been decided.
+> **Prototype only.** This is a learning prototype. It is **not production ready**. Any future proposal for RISE adoption or deployment would require separate organizational approval. It has no login and no encryption, and is meant for one developer on one machine. See [docs/LIMITATIONS.md](docs/LIMITATIONS.md). The owner has not selected a final model/server beyond the current local Ollama prototype; no RISE infrastructure is assumed.
 
 ## What it does
 - **Ask** a coding question in the **RISE Assistant** chat view and watch the local model’s reply stream into the view.
@@ -247,10 +251,16 @@ Some tests open local sockets. In a restricted sandbox that forbids this they fa
 - [dev-workspace/README.md](dev-workspace/README.md): short manual test.
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): component boundaries and request flow.
 - [docs/LIMITATIONS.md](docs/LIMITATIONS.md): known limitations and risks.
-- [Master Plan](docs/development-plan/00_MASTER_PLAN.md): proposed roadmap and separately gated later work.
+- [Master Plan](docs/development-plan/00_MASTER_PLAN.md): owner-adopted working roadmap and separately gated later work.
+
+## Pending Manual GUI Tests — G01–G11
+
+All eleven checks remain **UNVERIFIED** and mandatory before MS-11/V1 closure, any pilot or organizational deployment. MS-01 closure does not mark them completed.
+
+Use the [authoritative G01–G11 checklist](docs/tasks/C07_CLOSURE_AMENDMENT_PROPOSED.md#exhaustive-pending-manual-gui-subchecks-in-the-inspected-records) for each check’s exact scope, and the [execution instructions, expected behavior and evidence-recording location](docs/VERIFICATION.md#12-pending-g01g11-manual-gui-execution) to run and report them. Full setup remains in this README; no GUI tests were performed for closure.
 
 ## Milestone status
 
 **MS-00: COMPLETE (closed).** Independent Claude Code PASS and project-owner closure approval are recorded in [docs/VERIFICATION.md §5.10](docs/VERIFICATION.md). Its historical evidence and supplementary limitations remain unchanged.
 
-**C07/MS-01: implemented, tested and committed; formal owner acceptance remains OPEN.** The frozen contract is in commit `4db3982`; streaming/cancellation implementation and evidence are in `faa848b`. The owner authorized a bounded C-09 exception in the [C07 contract](docs/tasks/C07_TASK_CONTRACT.md). The [C07 evidence](docs/tasks/C07_EVIDENCE.md) records scoped review results and remaining limits, including unverified exact GPU-stop timing, shared-instance termination and some GUI observations. Its pre-commit wording and the Master Plan’s “not started” wording describe earlier states; neither establishes current milestone acceptance. MS-02 and all later milestones require separate owner authorization.
+**C07/MS-01: CLOSED — Owner-approved, 2026-11-27.** The owner reports final independent Claude PASS and confirms every mandatory MS-01 criterion is satisfied under approved C07-REV-GUI-01, including the automated regression correction. This supersedes earlier BLOCKED/pending assessments; their original evidence remains historical. G01–G11 remain UNVERIFIED and mandatory before MS-11/V1 closure, any pilot or organizational deployment. MS-00 remains closed. The project remains personally owned, the Master Plan owner-adopted, and CI mandatory for V1. MS-02 and later development remain unauthorized. See [closure record](docs/VERIFICATION.md#11-c07ms-01-closure-2026-11-27).

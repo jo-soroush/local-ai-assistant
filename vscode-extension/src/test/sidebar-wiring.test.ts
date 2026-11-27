@@ -210,7 +210,7 @@ function makeView(): FakeView {
   return v;
 }
 
-const calls = { inputBox: 0, quickPick: 0, executed: [] as string[], fetch: [] as any[], modelInfo: 0 };
+const calls = { inputBox: 0, quickPick: 0, executed: [] as string[], fetch: [] as any[], fetchSignals: [] as (AbortSignal | null | undefined)[], modelInfo: 0 };
 const registered: { provider?: any; options?: any; id?: string; commands: Record<string, Handler> } = { commands: {} };
 const disposable = { dispose() {} };
 const fakeVscode = {
@@ -257,6 +257,7 @@ globalThis.fetch = (async (url: unknown, init?: RequestInit) => {
     return nextModelInfo();
   }
   calls.fetch.push(JSON.parse(String(init?.body)));
+  calls.fetchSignals.push(init?.signal);
   return nextReply();
 }) as typeof fetch;
 const reply = (text: string) => () => new Response(
@@ -507,6 +508,69 @@ test("stream host enforces busy, Stop/repeated Stop and discards old tokens afte
   assert.equal(v.posted.filter(m=>m.type==="streamEnd").length,2);
   v.dispose();
 });
+
+for (const action of ["replaced", "disposed"] as const) {
+  test(`an active streaming request is aborted when its view is ${action} and cannot update the replacement`, async () => {
+    const old = resolve();
+    await tick();
+    calls.fetch.length = calls.fetchSignals.length = 0;
+    let stream!: ReadableStreamDefaultController<Uint8Array>;
+    const emit = (event: { type: string; text?: string; finish_reason?: string }) => stream.enqueue(new TextEncoder().encode(
+      `event: ${event.type}\ndata: ${JSON.stringify({ version: 1, request_id: "r", ...event })}\n\n`
+    ));
+    nextReply = () => new Response(new ReadableStream<Uint8Array>({ start(controller) {
+      stream = controller;
+      emit({ type: "start" });
+      emit({ type: "token", text: "before" });
+    } }), { status: 200, headers: { "Content-Type": "text/event-stream" } });
+    const running = old.send(ask("long"));
+    let current: FakeView | undefined;
+    let closed = false;
+    try {
+      await tick();
+      assert.deepEqual(replies(old), ["reply:before"]);
+      assert.ok(old.posted.some(m => m.type === "streamState" && m.state === "streaming"));
+      const signal = calls.fetchSignals[0];
+      assert.ok(signal, "chat fetch receives an AbortSignal");
+      assert.equal(signal.aborted, false, "request is still active");
+      const oldMessages = [...old.posted];
+
+      if (action === "disposed") {
+        old.dispose();
+        assert.equal(signal.aborted, true, "disposal aborts before another view resolves");
+      }
+      current = resolve(); // replacement may resolve before the old view is disposed
+      assert.equal(signal.aborted, true, "the original fetch is aborted");
+      if (action === "replaced") { assert.equal(old.disposed, false); }
+      await tick();
+      assert.deepEqual(replies(current), []);
+
+      nextReply = reply("fresh");
+      await current.send(ask("new view"));
+      await tick();
+      assert.equal(calls.fetch.length, 2, "replacement starts its own request");
+      assert.notEqual(calls.fetchSignals[1], signal);
+      assert.deepEqual(replies(current), ["reply:fresh"]);
+      assert.deepEqual(current.posted.filter(m => m.type === "streamEnd").map(m => m.state), ["completed"]);
+      const currentMessages = [...current.posted];
+
+      // Deliberately ignore abort in this fake transport to exercise late event suppression.
+      emit({ type: "token", text: "STALE" });
+      emit({ type: "done", finish_reason: "stop" });
+      stream.close();
+      closed = true;
+      await running;
+      await tick();
+      assert.deepEqual(old.posted, oldMessages, "old view receives no late events");
+      assert.deepEqual(current.posted, currentMessages, "stale tokens/terminal events cannot reach replacement");
+    } finally {
+      old.dispose();
+      current?.dispose();
+      if (!closed) { stream.close(); }
+      await running;
+    }
+  });
+}
 
 
 test("synchronous request setup failure finalizes once and permits another request", async () => {

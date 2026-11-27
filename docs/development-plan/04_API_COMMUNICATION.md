@@ -3,7 +3,7 @@
 
 **Document ID:** RISE-DP-04\
 **Version:** 1.0 — Planning baseline\
-**Status:** PROPOSED / NOT IMPLEMENTED\
+**Status:** Planning baseline; bounded C07/MS-01 status below; remaining section scope proposed\
 **Date:** 2026-11-16\
 **Related sections:** 01 User Interface · 03 Conversation & Memory · 07 Model & Inference · 08 Security & Governance · 09 Operations & Reliability
 
@@ -11,11 +11,13 @@
 
 ---
 
-**Current milestone status (recorded 2026-11-18): MS-00: COMPLETE.** Independent Claude Code review PASS and project-owner closure approval are recorded in `docs/VERIFICATION.md` §5.10 (repository root). The initial source-only tables below preserve the historical 2026-11-16 planning observations; current baseline evidence and its limits are in that verification record. This closes only the original MS-00 evidence scope, not every section work package, supplementary check or release/Enterprise gate. MS-01 is NOT STARTED; later work requires its own approved scope, and affected streaming work additionally requires the explicit C-09/MS-01 owner decision.
+**Project authority.** This is the owner’s independent personal Local AI Coding Assistant, distinct from the separate Personal AI Coding Agent project. The owner-adopted [Master Plan](00_MASTER_PLAN.md) governs the working roadmap; CI is mandatory for V1 completion. RISE is not the owner or sponsor. RISE-specific infrastructure, policy and organizational approvals apply only to a proposed future RISE adoption, not ordinary personal development. Existing branding is retained; technical safety gates and individual task authorization remain required.
+
+**C07/MS-01: CLOSED — Owner-approved, 2026-11-27.** The owner reports final independent Claude PASS and confirms every mandatory MS-01 criterion is satisfied under approved C07-REV-GUI-01, including the automated regression correction. This supersedes earlier BLOCKED/pending assessments; their original evidence remains historical. G01–G11 remain UNVERIFIED and mandatory before MS-11/V1 closure, any pilot or organizational deployment. MS-00 remains closed. The project remains personally owned, the Master Plan owner-adopted, and CI mandatory for V1. MS-02 and later development remain unauthorized. See [closure record](../VERIFICATION.md#11-c07ms-01-closure-2026-11-27).
 
 ## 1. Purpose and outcomes
 
-Provide a small, well-defined communication layer between the VS Code extension, the Python/FastAPI backend, and a RISE-controlled inference service. The layer must make long-running model requests understandable, cancellable, reliable, and—when RISE approves network deployment—secure for internal users.
+Provide a small, well-defined communication layer between the VS Code extension, the Python/FastAPI backend, and an owner-authorized local inference service. The layer must make long-running model requests understandable, cancellable, reliable, and—if the owner later authorizes gated network deployment—secure for internal users.
 
 **Target outcomes**
 
@@ -24,7 +26,7 @@ Provide a small, well-defined communication layer between the VS Code extension,
 3. Reliable cancellation from UI through backend to the inference request.
 4. Consistent timeout, disconnect, retry, and concurrency behaviour.
 5. No accidental external transmission of source code or prompts.
-6. A secure migration path from single-machine loopback to an RISE internal server.
+6. A secure migration path from single-machine loopback to an owner-authorized internal server; RISE hosting is conditional on future adoption.
 7. Diagnostics that explain what failed without logging source code or secrets.
 8. Compatibility with the current `/v1/chat` endpoint during incremental rollout.
 
@@ -94,7 +96,7 @@ flowchart LR
       MW --> API --> PB --> PV
     end
     HC <-->|HTTP localhost now; HTTPS internal later| MW
-    PV <-->|Controlled private connection| LLM[RISE-controlled inference]
+    PV <-->|Controlled private connection| LLM[owner-authorized local inference]
 ```
 
 **Separation of concerns**
@@ -281,7 +283,7 @@ Make connection problems diagnosable and prevent unsafe failovers or accidental 
 - Use one validated backend base URL policy across all extension requests.
 - Default to loopback for local prototype development.
 - Reject credentials embedded in URLs and reject unwanted redirects.
-- Avoid accidental proxy routing for RISE-controlled model requests; document trust policy for extension-side fetch and backend HTTP clients.
+- Avoid accidental proxy routing for owner-authorized local model requests; document trust policy for extension-side fetch and backend HTTP clients.
 - Make connect, read-idle and overall budget policies explicit rather than a single opaque timeout.
 - Show whether a failure occurred before model generation or during it.
 - Retry only safe, explicitly idempotent operations (for example a health check) where justified.
@@ -300,7 +302,7 @@ Make connection problems diagnosable and prevent unsafe failovers or accidental 
 
 ### 8.1 Goal
 
-Avoid GPU overload and misleading timeouts while preserving fair access when multiple users share a RISE server.
+Avoid GPU overload and misleading timeouts while preserving fair access when multiple users share an owner-authorized server.
 
 ### 8.2 Two deployment stages
 
@@ -311,7 +313,7 @@ Avoid GPU overload and misleading timeouts while preserving fair access when mul
 - Prefer explicit `busy`/`429` or `503` results over an unbounded hidden wait.
 - Measure inference latency and queue delay separately when the provider exposes sufficient signals.
 
-**Stage B — RISE shared backend (conditional)**
+**Stage B — RISE shared backend (conditional on proposed future RISE adoption)**
 
 - Determine expected concurrent developers, GPU capacity and per-model throughput.
 - Specify an admission policy: maximum running requests, bounded pending queue, maximum wait, and cancellation of queued requests.
@@ -319,7 +321,7 @@ Avoid GPU overload and misleading timeouts while preserving fair access when mul
 - Return an explicit queued/busy status; do not disguise time in queue as inference timeout.
 - Keep queues and request state isolated; avoid storing source code in a durable queue unless approved.
 
-### 8.3 Policy decisions requiring RISE input
+### 8.3 Owner policy decisions; RISE input only for proposed adoption
 
 - Is **enqueue** mandatory, or is backpressure with a busy response acceptable for the first pilot?
 - Per-user and global concurrency caps?
@@ -340,14 +342,14 @@ Avoid GPU overload and misleading timeouts while preserving fair access when mul
 
 ### 9.1 Non-negotiable deployment gate
 
-**Never expose FastAPI on a non-loopback interface until authentication, authorization, trusted TLS and network policy are tested and approved by RISE.** The present localhost-only policy is a deliberate safety boundary.
+**Never expose FastAPI on a non-loopback interface until authentication, authorization, trusted TLS and network policy are tested and approved by the owner under G-REMOTE; RISE approval is additional only for a proposed RISE deployment.** The present localhost-only policy is a deliberate safety boundary.
 
 ### 9.2 Required capabilities for remote deployment
 
-- Decide whether RISE uses per-user tokens, an internal identity proxy, or SSO/OIDC.
+- The owner decides whether a future deployment uses per-user tokens, an internal identity proxy, or SSO/OIDC.
 - Validate every non-public API request, not only chat; `/health` may have a separate minimal policy.
 - Store client credentials using VS Code `SecretStorage`, not ordinary workspace settings or webview HTML.
-- Use HTTPS to internal hostnames with a RISE-trusted certificate chain; **do not disable certificate verification** as a workaround.
+- Use HTTPS to internal hostnames with a trusted certificate chain approved for that deployment (RISE’s CA only for proposed RISE adoption); **do not disable certificate verification** as a workaround.
 - Enforce an approved host allowlist and prevent redirecting secrets to another host.
 - Apply server-side identity and authorization; browser-origin restrictions and CORS do not replace authentication.
 - Avoid wildcard CORS. Configure only required origins, if any; a VS Code extension host may not require broad browser CORS at all.
@@ -366,7 +368,7 @@ Avoid GPU overload and misleading timeouts while preserving fair access when mul
 
 ### 9.4 Explicit exclusions
 
-- No production SSO design without knowing RISE identity infrastructure.
+- No production SSO design before the target identity requirements are known; RISE infrastructure is relevant only for proposed RISE adoption.
 - No accepting arbitrary certificates, self-signed trust bypasses or plaintext HTTP over the LAN.
 - No use of commercial cloud API gateways without explicit authorization and on-prem compatibility.
 
@@ -440,7 +442,7 @@ Collect enough performance and failure data to debug the pilot **without** colle
 
 ### AC-P0 — Contract inventory and design freeze (P0, ADOPT)
 
-**MS-00 reconciliation:** Existing endpoint/source/test baseline verification is COMPLETE. Freezing the future stream/error contract and AC-P1/AC-P2 behavior remains separate, not started work.
+**MS-00 reconciliation:** Existing endpoint/source/test baseline verification is COMPLETE. The bounded C07 stream/error contract and Streaming/Stop implementation are owner-accepted under MS-01 (verification §6); broader AC-P0/AC-P1/AC-P2 scope is not thereby marked complete.
 
 **Goal:** Record existing API and message schemas before changing transports.
 
@@ -516,18 +518,18 @@ Collect enough performance and failure data to debug the pilot **without** colle
 **Tasks**
 
 1. Record local load measurements and initial limits.
-2. Choose fail-fast vs bounded enqueue based on RISE-approved capacity and user expectations.
+2. Choose fail-fast vs bounded enqueue based on owner-approved capacity and user expectations.
 3. Introduce configurable running/pending limits and cancellation semantics only if required.
 4. Expose queue/busy outcomes with request IDs and safe metadata.
 5. Test load and cancellation under saturation.
 
 **Acceptance:** no unbounded waiting; fair policy documented if multi-user; clear errors; benchmark results included.
 
-**Dependencies:** AC-P2/AC-P3; RISE concurrency and infrastructure decisions.
+**Dependencies:** AC-P2/AC-P3; Owner concurrency and infrastructure decisions.
 
 ### AC-P5 — Remote-server security gate (P0 *before any network exposure*, ADOPT)
 
-**Goal:** Approved secure connection to a separate internal RISE backend.
+**Goal:** Owner-approved secure connection to a separate internal backend; RISE hosting additionally requires organizational adoption approval.
 
 **Tasks**
 
@@ -538,7 +540,7 @@ Collect enough performance and failure data to debug the pilot **without** colle
 5. Restrict bind interfaces, redirects, allowed hosts and network access.
 6. Test negative paths: missing/expired token, wrong host, untrusted certificate, privilege mismatch.
 
-**Acceptance:** no unprotected non-loopback bind; security tests and RISE approval; localhost defaults still work.
+**Acceptance:** no unprotected non-loopback bind; security tests and owner approval; RISE approval additionally for proposed RISE adoption; localhost defaults still work.
 
 **Schedule:** May be developed in parallel once requirements are confirmed. **Must finish before remote deployment irrespective of its numeric position.**
 
@@ -637,7 +639,7 @@ Collect enough performance and failure data to debug the pilot **without** colle
 - Disconnect backend during generation and check user-visible failure state.
 - Switch between visible and hidden webview while stream is active; ensure no lost or wrong-order messages.
 - Confirm sensitive source text does not appear in logs or diagnostic panels.
-- Test on approved macOS, Linux and Windows extension-host environments if required by RISE.
+- Test on approved macOS, Linux and Windows extension-host environments if selected by the owner.
 
 ### 15.4 Evidence format
 
@@ -645,12 +647,12 @@ For each milestone, report **commit/branch**, commands executed, tests **passed/
 
 ---
 
-## 16. RISE decisions to confirm
+## 16. Owner deployment decisions; conditional RISE requirements
 
 1. **Deployment location:** local machine, internal GPU server, Remote-SSH or dev container? Where does the extension host actually execute?
 2. **Approved inference server:** Ollama, vLLM or another; exact model tags and supported cancellation/streaming capabilities.
 3. **Transport requirements:** internal DNS, HTTPS, corporate/internal CA and allowed ports.
-4. **Identity:** per-user tokens, SSO/OIDC, reverse proxy or another existing RISE identity solution.
+4. **Identity:** per-user tokens, SSO/OIDC, reverse proxy or an existing organizational identity solution only if such adoption is proposed.
 5. **Concurrent usage:** expected number of users, acceptable waiting time, GPU capacity, model-instance count.
 6. **Queue policy:** bounded enqueue vs fail-fast, fairness, per-user limits and cancellation semantics.
 7. **Logging and data retention:** which operational metadata may be stored and for how long?
@@ -677,7 +679,7 @@ These are **open questions**, not blockers for the local Streaming + Cancellatio
 - [ ] No prompt/secret logging; security bounds preserved.
 - [ ] Automated tests pass and manual inference results documented.
 
-### Deployment gate: separate RISE server
+### Deployment gate: separate server (RISE only if adoption is proposed)
 
 - [ ] Network placement and approved inference host documented.
 - [ ] HTTPS and certificate trust verified.
@@ -686,7 +688,7 @@ These are **open questions**, not blockers for the local Streaming + Cancellatio
 - [ ] Destination and redirect restrictions tested.
 - [ ] Credential storage and redaction reviewed.
 - [ ] Concurrency/admission policy agreed for expected load.
-- [ ] RISE security/infrastructure owner signs off.
+- [ ] The personal project owner signs off under G-REMOTE; RISE security/infrastructure sign-off is additional only for proposed RISE adoption.
 
 ---
 
@@ -699,7 +701,7 @@ These are **open questions**, not blockers for the local Streaming + Cancellatio
 | Propagate cancellation to inference | **ADOPT** | Saves resources; requires measured validation |
 | One active request per chat view initially | **ADOPT** | Prevents cross-request UI corruption |
 | Run backend remotely without auth/TLS | **AVOID** | Breaks security boundary |
-| Bounded enqueue for shared model | **EVALUATE** | Depends on RISE capacity and fairness requirements |
+| Bounded enqueue for shared model | **EVALUATE** | Depends on owner-approved capacity and fairness requirements |
 | New WebSocket stack | **AVOID for now** | Not justified for one-way token streams |
 | Enterprise SSO implementation before identity decision | **WATCH** | Do not invent an identity architecture |
 | Agent/tool protocol now | **WATCH** | Keep stream extensible; do not implement speculative events |
@@ -718,16 +720,16 @@ Section 04 is **not** complete merely because SSE is added. The section's baseli
 5. Health/readiness and safe diagnostics are adequate for the pilot.
 6. Tests and CI guard against regressions.
 7. **If deployed off-loopback:** secure transport, authentication, authorization and infrastructure sign-off are complete.
-8. No sensitive source code or user secrets leave RISE-approved infrastructure.
+8. No sensitive source code or user secrets leave owner-authorized local/on-premises infrastructure.
 
-**Proposed next API work after MS-00 (COMPLETE):** remaining **AC-P0 contract freeze → AC-P1 → AC-P2**, subject to the C-09/MS-01 owner decision and separate authorization, not started by this closure. Do not start with an Agent framework, a database, or a network-facing server.
+**Current disposition:** bounded C07 stream-contract, transport and cancellation work is owner-accepted under MS-01 on 2026-11-27 (verification §6). The original AC-P0 → AC-P1 → AC-P2 sequence above remains historical planning scope; broader API work, MS-02 and later milestones are not started or authorized by this decision. Do not start with an Agent framework, a database, or a network-facing server.
 
 ---
 
 ## 20. Document maintenance
 
-- Owner: RISE project team (to be assigned).
-- Status: planning draft pending team and RISE infrastructure review.
+- Owner: Personal project owner.
+- Status: supporting plan under the owner-adopted Master Plan; any future RISE deployment requires separate organizational review.
 - Update after every implemented milestone with commit references, measured results and any changed assumptions.
 - Keep this plan in `docs/development-plan/04_API_COMMUNICATION.md`.
 - Do not mark a planned feature as implemented until source code and tests support the claim.
