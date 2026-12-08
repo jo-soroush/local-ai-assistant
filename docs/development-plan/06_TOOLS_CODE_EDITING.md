@@ -14,6 +14,16 @@
 
 **C07/MS-01: CLOSED — Owner-approved, 2026-11-27.** The owner reports final independent Claude PASS and confirms every mandatory MS-01 criterion is satisfied under approved C07-REV-GUI-01, including the automated regression correction. This supersedes earlier BLOCKED/pending assessments; their original evidence remains historical. G01–G11 remain UNVERIFIED and mandatory before MS-11/V1 closure, any pilot or organizational deployment. MS-00 remains closed. The project remains personally owned, the Master Plan owner-adopted, and CI mandatory for V1. MS-02 and later development remain unauthorized. See [closure record](../VERIFICATION.md#11-c07ms-01-closure-2026-11-27).
 
+## RISE team integration applicability — draft
+
+**Historical/current applicability.** Original 2026-11-16 source assessments, examples and diagrams below are historical, not fresh verification. Streaming/Stop and the bounded [C07 contract](../tasks/C07_TASK_CONTRACT.md) were completed under [owner-approved MS-01 closure, 2026-11-27](../VERIFICATION.md#11-c07ms-01-closure-2026-11-27); G01–G11 remain **UNVERIFIED** mandatory MS-11/V1 checks. The owner-adopted personal roadmap remains distinct from proposed §18: **DRAFT / NOT OWNER-ACCEPTED**, team governance inactive, all 30 cards **PLANNED / NOT AUTHORIZED**. Team interfaces remain proposed pending owner acceptance, T01 freeze and separate card GO; no organizational adoption, infrastructure access or deployment permission is inferred. Historical sequencing does not waive applicable security controls or acceptance criteria.
+
+**PLANNED / NOT AUTHORIZED.** The owner requests team development by John, Sahar and Philip. [Master Plan §18](00_MASTER_PLAN.md#18-rise-team-delivery-revision--draft) is the single proposed successor delivery/sequence; [team API v1](../contracts/RISE_TEAM_API_V1.md) owns shared interface details. Current proposed cards: [T13](../tasks/team/RISE-T13.md) · [T19](../tasks/team/RISE-T19.md) · [T20](../tasks/team/RISE-T20.md) · [T21](../tasks/team/RISE-T21.md) · [T22](../tasks/team/RISE-T22.md) · [T28](../tasks/team/RISE-T28.md).
+
+Reuse protected tools; single existing-file manual proposal/validation/full native diff/explicit approval/guarded Apply/Undo. Preserve G-WRITE. Agent-controlled/automatic, new-file and multi-file edits remain excluded.
+
+The final test policy permits existing mocks/FakeProvider, real local-model development tests and actual RISE verification; no mock/local PASS establishes RISE compatibility. Assignments rotate per card, with separate human reviewer, independent Claude review and owner acceptance. None of those future reviews/acceptances is claimed here. The personal-project origin, source-only observations and older future work packages below remain historical input; their conflicting future order/scope is explicitly reconciled by §18, not a second active sequence. MS-00/MS-01 and G01–G11 remain as recorded.
+
 ## 1. Purpose and outcome
 
 Deliver trustworthy developer tools that can **read and search workspace content**, request **structured code changes** from the local model, show **native VS Code diffs**, and **apply edits only after explicit human approval**.
@@ -128,6 +138,8 @@ flowchart TD
 
 ### 6.1 Tool Registry & Definitions
 
+**Team naming/scope:** canonical read-only Agent tools are `list_files`, `read_file` and `search_content`; `search_files` is the legacy user-driven filename helper. The historical `propose_edit` registry idea below is not a team Agent write tool: manual proposals use a separate permissioned route, and read-only Agent delivery does not depend on completed editing.
+
 **Purpose:** Define a small, typed inventory of allowed operations without exposing arbitrary functions to the model.
 
 **Required capabilities**
@@ -232,6 +244,8 @@ flowchart TD
 
 ### 6.7 Approval & Apply
 
+**Proposed team authorization boundary:** backend project policy must permit `edit.propose`; that grants generation only, not a write. Native Apply needs separate G-WRITE/user consent bound to the exact target/base/candidate and a fresh authenticated project-policy check; stale, revoked or unavailable policy refuses Apply. The proposed `local-dev-readonly-v1` profile permits neither `edit.propose` nor `edit.apply`; local proposal integration requires its separately authorized authenticated grant. See the [editing contract](../contracts/RISE_TEAM_API_V1.md#manual-editing-contract); no existing edit implementation or permission is inferred.
+
 **Purpose:** Apply only the exact content a user has approved, and only if the file is unchanged.
 
 **Required capabilities**
@@ -290,6 +304,8 @@ flowchart TD
 ---
 
 ## 5. Proposed contracts and state model
+
+**Historical edit JSON — non-normative and superseded.** Both request/response samples below are retained as original examples, including their string version/client IDs/target shape. Use proposed `POST /v1/edit/proposals` and its [manual editing contract](../contracts/RISE_TEAM_API_V1.md#manual-editing-contract) as the sole team schema, subject to acceptance/T01 freeze. Target authority stays local; the backend receives bounded approved snapshot content and never applies files. These examples do not change frozen C07 chat or its completed Streaming/Stop behavior.
 
 The following is a **design proposal**, not an existing endpoint or verified schema.
 
@@ -375,6 +391,8 @@ Cancellation at GENERATING or PREVIEW_READY must not write to disk. Any workspac
 ---
 
 ## 6. Development phases and delivery cards
+
+**Historical section packages.** TE-P0–TE-P8 and their original dependency/priority labels are retained as planning history, not a second active roadmap or implementation GO. Proposed team scheduling uses [Master Plan §18](00_MASTER_PLAN.md#18-rise-team-delivery-revision--draft) and T13, T19, T20, T21, T22 and T28 (linked above), with separate owner authorization and the existing acceptance/security gates. Recorded MS-00/MS-01 completion is not reopened, and unrelated packages are not declared complete.
 
 Every phase must be independently reviewable. **Do not execute all cards in one large change.**
 

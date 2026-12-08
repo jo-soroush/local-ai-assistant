@@ -1,10 +1,10 @@
 # RISE Local AI Coding Assistant (prototype)
 
-This is an **independently developed, personally owned Local AI Coding Assistant**, distinct from the separate Personal AI Coding Agent project. It is not an official RISE project, product, sponsored initiative or organizationally approved effort. Existing RISE-branded names are retained pending a separate owner decision.
+This Local AI Coding Assistant began as an **independently developed, personally owned prototype**, distinct from the separate Personal AI Coding Agent project. The owner now requests planning for a RISE team of John, Sahar and Philip. That transition is documentation-only at this stage; organizational deployment, data permissions and ownership/IP decisions are not inferred. Existing names and codebase are retained.
 
 The owner has final roadmap authority and has adopted the [Master Plan](docs/development-plan/00_MASTER_PLAN.md) as the working development roadmap. **CI is mandatory for V1 completion**; adoption does not authorize starting another milestone. RISE organizational requirements apply only if future RISE adoption is proposed.
 
-The assistant runs **entirely on your own Mac**. It has three parts:
+The current prototype runs **entirely on your own Mac**. It has three parts:
 
 - a **VS Code extension** (the chat window you use),
 - a **backend** (a small FastAPI program you start in a terminal),
@@ -12,7 +12,13 @@ The assistant runs **entirely on your own Mac**. It has three parts:
 
 The application sends prompts and code only to the local backend and Ollama. There is no cloud inference or external fallback.
 
-> **Prototype only.** This is a learning prototype. It is **not production ready**. Any future proposal for RISE adoption or deployment would require separate organizational approval. It has no login and no encryption, and is meant for one developer on one machine. See [docs/LIMITATIONS.md](docs/LIMITATIONS.md). The owner has not selected a final model/server beyond the current local Ollama prototype; no RISE infrastructure is assumed.
+> **Prototype only.** This is a learning prototype. It is **not production ready**. Any future proposal for RISE adoption or deployment would require separate organizational approval. It has no login or TLS transport encryption, and is meant for one developer on one machine. See [docs/LIMITATIONS.md](docs/LIMITATIONS.md). The owner has not selected a final model/server beyond the current local Ollama prototype; no RISE infrastructure is assumed.
+
+## Team development planning — draft
+
+The [Master Plan team revision](docs/development-plan/00_MASTER_PLAN.md#18-rise-team-delivery-revision--draft) contains the capability-to-card map, proposed backlog, dependencies and rotating assignments for John, Sahar and Philip. The owner reports that the latest independent Claude audit found the team baseline ready for owner acceptance, with FA-01–FA-17 resolved. It remains a **reviewed proposal — NOT OWNER-ACCEPTED**. All 30 team card IDs remain **PLANNED / NOT AUTHORIZED**; accepting the baseline would still require separate card authorization. Existing application behavior and C07/MS-01 closure are unchanged; G01–G11 remain outstanding below.
+
+Proposed work extends this codebase with an Extension Host Agent Engine, conversation/session management, protected model-driven tools and edit proposals with native Diff and explicit Apply/Reject/Undo. The backend would add authentication, project/tool authorization and resource limits behind model-independent provider capability contracts. Diagnostics, GitLab CI, actual RISE/GX10 integration, multi-user verification and release gates are planned, not implemented or deployment-approved. The [team API contract](docs/contracts/RISE_TEAM_API_V1.md) and [engineering harness](harness/README.md) define the proposed interfaces and governance; the RISE model/runtime and access remain undecided.
 
 ## What it does
 - **Ask** a coding question in the **RISE Assistant** chat view and watch the local model’s reply stream into the view.
@@ -21,7 +27,7 @@ The application sends prompts and code only to the local backend and Ollama. The
 - **Attach a workspace file:** optionally pick one file from the open folder to send with the question.
 - **Model and Provider display:** the top of the chat shows which model the backend is configured to use.
 
-It cannot edit files or run commands. The model never chooses what to read; you do.
+It cannot edit files or run commands. There is no autonomous Agent Engine, model-driven tool calling, authentication, remote/multi-user mode or native Diff/Apply workflow. The model never chooses what to read; you do. The temporary visible chat log is not sent as multi-turn history or persisted.
 
 ```
 VS Code extension ──(HTTP, this Mac only)──▶ Backend (FastAPI) ──▶ LLM adapter ──▶ Ollama (this Mac only)
@@ -148,6 +154,8 @@ You should see `local.rise-local-ai-assistant@0.0.1`.
 - A line in the chat shows exactly what will be sent.
 - To ask a general question with no code, **untick** the checkbox.
 
+**Protection gap:** editor context does not yet enforce the stronger attachment-only directory/credential-file exclusions or disk-read safeguards. Inspect the buffer before including it; [extension security details](vscode-extension/README.md#editor-context) distinguish the current rules. T04 proposes protection parity before remote code sharing; it is not implemented.
+
 **Attaching a file.** Click **Attach workspace file…**, type part of a file name, pick the file, then ask. One file per message. Click **Remove** to detach it. Details and limits: [vscode-extension/README.md](vscode-extension/README.md).
 
 **What Model and Provider mean.** The top of the chat shows, for example, `Model: qwen2.5-coder:7b` and `Provider: Ollama`. These are the **backend's configured settings**, not a health check. They do **not** confirm that Ollama is running or that the model is installed. They are read when the chat view opens or is shown again, and after a failed question. `Backend offline` means the extension could not reach the backend at all.
@@ -258,6 +266,8 @@ Some tests open local sockets. In a restricted sandbox that forbids this they fa
 All eleven checks remain **UNVERIFIED** and mandatory before MS-11/V1 closure, any pilot or organizational deployment. MS-01 closure does not mark them completed.
 
 Use the [authoritative G01–G11 checklist](docs/tasks/C07_CLOSURE_AMENDMENT_PROPOSED.md#exhaustive-pending-manual-gui-subchecks-in-the-inspected-records) for each check’s exact scope, and the [execution instructions, expected behavior and evidence-recording location](docs/VERIFICATION.md#12-pending-g01g11-manual-gui-execution) to run and report them. Full setup remains in this README; no GUI tests were performed for closure.
+
+Early GUI results are baseline evidence only. Repeat affected checks after the planned T05, T18 and T22 UI changes; [T25](docs/tasks/team/RISE-T25.md) and [T27](docs/tasks/team/RISE-T27.md) require applicable final-build evidence before pilot/release acceptance. Planned work cannot supply a PASS.
 
 ## Milestone status
 

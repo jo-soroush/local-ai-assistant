@@ -46,6 +46,9 @@ Client Stop/disconnect cancels preparation or generation and closes the prepared
 ## Security and limitations
 Keep backend and Ollama on loopback. URL checks restrict Ollama to `http` loopback; proxy environment variables are ignored and redirects are not followed. The backend has no authentication or TLS, so other local processes can call it. The 256 KiB body cap and schema checks apply to both chat routes. No shell, file editing, model-driven tools, history, backend admission cap or queue is implemented. Do not log request content or provider bodies. See [known limitations](../docs/LIMITATIONS.md) for residual risks and verification limits.
 
+## Proposed team API — not implemented
+The [team API contract](../docs/contracts/RISE_TEAM_API_V1.md) proposes authenticated conversation, policy, capabilities, readiness, structured Agent turns and edit-proposal routes; the [Master Plan backlog](../docs/development-plan/00_MASTER_PLAN.md#185-complete-required-backlog-and-dependencies) assigns their cards. These are a reviewed proposal pending owner acceptance and separate card authorization, not additions to the current API above. The proposed Agent Engine would run in the Extension Host; the backend would enforce policy/resource limits and retain bounded short-lived run observations. Secure internal-server/remote multi-user operation requires separate transport/access gates and actual RISE verification; do not expose this unauthenticated loopback prototype.
+
 ## Tests
 From the repository root, after setup:
 ```bash

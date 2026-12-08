@@ -17,6 +17,16 @@
 
 **C07/MS-01: CLOSED — Owner-approved, 2026-11-27.** The owner reports final independent Claude PASS and confirms every mandatory MS-01 criterion is satisfied under approved C07-REV-GUI-01, including the automated regression correction. This supersedes earlier BLOCKED/pending assessments; their original evidence remains historical. G01–G11 remain UNVERIFIED and mandatory before MS-11/V1 closure, any pilot or organizational deployment. MS-00 remains closed. The project remains personally owned, the Master Plan owner-adopted, and CI mandatory for V1. MS-02 and later development remain unauthorized. See [closure record](../VERIFICATION.md#11-c07ms-01-closure-2026-11-27).
 
+## RISE team integration applicability — draft
+
+**Historical/current applicability.** Original 2026-11-16 source assessments, examples and diagrams below are historical, not fresh verification. Streaming/Stop and the bounded [C07 contract](../tasks/C07_TASK_CONTRACT.md) were completed under [owner-approved MS-01 closure, 2026-11-27](../VERIFICATION.md#11-c07ms-01-closure-2026-11-27); G01–G11 remain **UNVERIFIED** mandatory MS-11/V1 checks. The owner-adopted personal roadmap remains distinct from proposed §18: **DRAFT / NOT OWNER-ACCEPTED**, team governance inactive, all 30 cards **PLANNED / NOT AUTHORIZED**. Team interfaces remain proposed pending owner acceptance, T01 freeze and separate card GO; no organizational adoption, infrastructure access or deployment permission is inferred. Historical sequencing does not waive applicable security controls or acceptance criteria.
+
+**PLANNED / NOT AUTHORIZED.** The owner requests team development by John, Sahar and Philip. [Master Plan §18](00_MASTER_PLAN.md#18-rise-team-delivery-revision--draft) is the single proposed successor delivery/sequence; [team API v1](../contracts/RISE_TEAM_API_V1.md) owns shared interface details. Current proposed cards: [T04](../tasks/team/RISE-T04.md) · [T13](../tasks/team/RISE-T13.md) · [T28](../tasks/team/RISE-T28.md).
+
+Keep existing context/read guards. Add server-policy intersection, literal bounded search, project/account clearing and visible source/sharing semantics. CAP-18 is required for the proposed team release rather than optional B-1; no RAG or second read implementation.
+
+The final test policy permits existing mocks/FakeProvider, real local-model development tests and actual RISE verification; no mock/local PASS establishes RISE compatibility. Assignments rotate per card, with separate human reviewer, independent Claude review and owner acceptance. None of those future reviews/acceptances is claimed here. The personal-project origin, source-only observations and older future work packages below remain historical input; their conflicting future order/scope is explicitly reconciled by §18, not a second active sequence. MS-00/MS-01 and G01–G11 remain as recorded.
+
 ## 1. Purpose and scope
 
 Workspace & Context is the controlled bridge between a developer's code and the local AI model. It decides **what workspace information may be discovered, read, selected, minimized, packaged, sent, and shown to the user**.
@@ -76,6 +86,8 @@ The supplied audit describes a working local prototype with **client-side, user-
 | Testing | Tests exist for workspace/context and API behavior | Audit only counted tests statically; passing status unverified | Supplied Claude Code audit |
 
 ### Current implementation details to preserve
+
+**Attachment versus editor context:** the disk-backed attachment path in `workspace.ts` applies additional `.git`/`.aws` and `.npmrc`/`.netrc`/`.pypirc` exclusions, a 64 KiB disk cap, strict UTF-8 and descriptor/identity checks. `context.ts` reads the editor buffer with resolved-workspace, sensitive-name/private-key checks and a 16,000-character limit on selected text or whole-file context; it does not share those additional exclusions or disk-read safeguards. [T04](../tasks/team/RISE-T04.md) proposes protection parity before remote code sharing. This scopes the controls listed below; it claims no newly reproduced defect, exploit or executed test.
 
 - Extension-side **workspace realpath containment** and exclusion of blocked paths (including `.git`, `.aws` and protected credential names).
 - UTF-8 and size validation, with refusal of unsupported/binary content.
@@ -181,6 +193,8 @@ Do not treat any uncertainty here as an existing defect without reproducing it.
 **Risks:** Accidentally sharing more code than the user selected; stale or overlapping context.
 
 ### WC-4. Code search & navigation
+
+**Team tool naming:** historical `search_files` is user-driven filename discovery. The proposed canonical read-only Agent tools are `list_files`, `read_file` and `search_content`; [their contract](../contracts/RISE_TEAM_API_V1.md#protected-tool-contract) governs T13/T28. Content search does not silently select or attach unrelated files.
 
 **Purpose:** Let the developer locate potentially relevant code before sharing it.
 
@@ -393,6 +407,8 @@ ContextEnvelope:
 ---
 
 ## 5. Phased implementation plan
+
+**Historical section packages.** WC-P0–WC-P6 and their original dependency/priority labels are retained as planning history, not a second active roadmap or implementation GO. Proposed team scheduling uses [Master Plan §18](00_MASTER_PLAN.md#18-rise-team-delivery-revision--draft) and T04, T13 and T28 (linked above), with separate owner authorization and the existing acceptance/security gates. Recorded MS-00/MS-01 completion is not reopened, and unrelated packages are not declared complete.
 
 The phases below are **Section 02 milestones**, not a replacement for the cross-project roadmap. Each should be small enough to review independently. Section 01 UI and Section 04 protocol work may be needed in parallel.
 
@@ -739,6 +755,8 @@ Until answered, retain the local-only and user-driven defaults.
 ---
 
 ## 13. Recommended immediate next action
+
+**Historical order only:** WC-P0–WC-P6 and this old immediate-action sequence are subordinate to proposed §18/T04/T13/T28. The old statement that content search is deferred is superseded for the team proposal: bounded literal `search_content` is required through T28; ranking/suggestions remain deferred. Streaming/Stop are already closed under C07, not a new prerequisite to implement again.
 
 **Remaining proposed WC-P0 work:** use the completed MS-00 evidence rather than repeat baseline collection; address the context-policy/regression-guard scope in its approved milestone before broadening discovery. Content search/ranking remains deferred as in the Master Plan.
 

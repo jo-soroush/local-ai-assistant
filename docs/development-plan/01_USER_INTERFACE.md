@@ -14,6 +14,16 @@
 
 **C07/MS-01: CLOSED — Owner-approved, 2026-11-27.** The owner reports final independent Claude PASS and confirms every mandatory MS-01 criterion is satisfied under approved C07-REV-GUI-01, including the automated regression correction. This supersedes earlier BLOCKED/pending assessments; their original evidence remains historical. G01–G11 remain UNVERIFIED and mandatory before MS-11/V1 closure, any pilot or organizational deployment. MS-00 remains closed. The project remains personally owned, the Master Plan owner-adopted, and CI mandatory for V1. MS-02 and later development remain unauthorized. See [closure record](../VERIFICATION.md#11-c07ms-01-closure-2026-11-27).
 
+## RISE team integration applicability — draft
+
+**Historical/current applicability.** Original 2026-11-16 source assessments, examples and diagrams below are historical, not fresh verification. Streaming/Stop and the bounded [C07 contract](../tasks/C07_TASK_CONTRACT.md) were completed under [owner-approved MS-01 closure, 2026-11-27](../VERIFICATION.md#11-c07ms-01-closure-2026-11-27); G01–G11 remain **UNVERIFIED** mandatory MS-11/V1 checks. The owner-adopted personal roadmap remains distinct from proposed §18: **DRAFT / NOT OWNER-ACCEPTED**, team governance inactive, all 30 cards **PLANNED / NOT AUTHORIZED**. Team interfaces remain proposed pending owner acceptance, T01 freeze and separate card GO; no organizational adoption, infrastructure access or deployment permission is inferred. Historical sequencing does not waive applicable security controls or acceptance criteria.
+
+**PLANNED / NOT AUTHORIZED.** The owner requests team development by John, Sahar and Philip. [Master Plan §18](00_MASTER_PLAN.md#18-rise-team-delivery-revision--draft) is the single proposed successor delivery/sequence; [team API v1](../contracts/RISE_TEAM_API_V1.md) owns shared interface details. Current proposed cards: [T05](../tasks/team/RISE-T05.md) · [T09](../tasks/team/RISE-T09.md) · [T18](../tasks/team/RISE-T18.md) · [T20](../tasks/team/RISE-T20.md) · [T22](../tasks/team/RISE-T22.md).
+
+Sessions/New Chat, credential/project status, visible read-only agent steps/results, native diff and explicit manual Apply/Reject/Undo. Webview remains text-only and unprivileged; agent UI does not wait for completed editing.
+
+The final test policy permits existing mocks/FakeProvider, real local-model development tests and actual RISE verification; no mock/local PASS establishes RISE compatibility. Assignments rotate per card, with separate human reviewer, independent Claude review and owner acceptance. None of those future reviews/acceptances is claimed here. The personal-project origin, source-only observations and older future work packages below remain historical input; their conflicting future order/scope is explicitly reconciled by §18, not a second active sequence. MS-00/MS-01 and G01–G11 remain as recorded.
+
 ## 1. Purpose and scope
 
 Build a clear, safe, responsive user interface for the RISE Local AI Coding Assistant **inside Visual Studio Code**. Users should be able to chat with a locally hosted model, understand exactly what workspace context is shared, follow long-running operations, review suggested code changes, and approve or reject every write.
@@ -49,6 +59,8 @@ Developer computer                                  owner-authorized local/on-pr
 ---
 
 ## 2. Historical planning baseline — evidence and limits
+
+**Source-table applicability:** the following non-streaming, no-Stop and overlapping-send observations describe the 2026-11-16 source snapshot, not the current prototype. C07 subsequently implemented bounded streaming, Stop and per-view request lifecycle protection; [verification §11](../VERIFICATION.md#11-c07ms-01-closure-2026-11-27) records closure and its limits, not completion of every UI package or GUI check.
 
 The latest read-only Claude Code architecture audit reports the following. **This is source inspection, not proof from a live test run.** Recheck against the working branch before implementation.
 
@@ -219,6 +231,8 @@ The latest read-only Claude Code architecture audit reports the following. **Thi
 ---
 
 ## 5. Phased implementation plan
+
+**Historical section packages.** UI-P0–UI-P6 and their original dependency/priority labels are retained as planning history, not a second active roadmap or implementation GO. Proposed team scheduling uses [Master Plan §18](00_MASTER_PLAN.md#18-rise-team-delivery-revision--draft) and T05, T09, T18, T20 and T22 (linked above), with separate owner authorization and the existing acceptance/security gates. Recorded MS-00/MS-01 completion is not reopened, and unrelated packages are not declared complete.
 
 These are **UI-specific work packages**, coordinated with the wider project roadmap. Phases are sequential where dependencies matter; infrastructure/security work may proceed in parallel once the owner approves the applicable policy.
 
@@ -410,6 +424,8 @@ flowchart TD
 6. Changed file or invalid proposal → refuse safely.
 
 ### D. Future Agent step (conditional)
+
+**Historical example:** `search_files` below names the existing user-driven filename helper. Proposed Agent calls use canonical `list_files`, `read_file` and `search_content` under the [protected tool contract](../contracts/RISE_TEAM_API_V1.md#protected-tool-contract); the old helper is not automatically exposed to the model. The Extension Host owns the proposed loop and validation.
 
 1. Backend proposes `search_files` or `read_file` with arguments.
 2. Extension checks local tool policy and displays the operation.

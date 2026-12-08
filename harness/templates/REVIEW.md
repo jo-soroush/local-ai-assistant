@@ -1,5 +1,11 @@
 # Independent Review and owner decision
 
+Team-specific fields below apply only after explicit owner acceptance of Master Plan §18; original solo roles remain unchanged until then. Card authorization and owner acceptance remain separate.
+
+- Human implementer / separate human reviewer / independent Claude review references:
+- Jira-MR and exact reviewed head/base, contract revision, dependency SHAs and CI evidence:
+- Mock/local/actual-RISE evidence coverage; no local/mock inference of RISE compatibility:
+- Subsequent changed inputs, required affected re-review and final owner decision for this snapshot:
 - Task ID / frozen contract reference or hash:
 - Final reviewed snapshot reference or hash (not just HEAD):
 - Reviewer identity/reference and actual read-only boundary/limits:

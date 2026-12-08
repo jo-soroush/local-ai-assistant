@@ -15,6 +15,16 @@
 
 **C07/MS-01: CLOSED — Owner-approved, 2026-11-27.** The owner reports final independent Claude PASS and confirms every mandatory MS-01 criterion is satisfied under approved C07-REV-GUI-01, including the automated regression correction. This supersedes earlier BLOCKED/pending assessments; their original evidence remains historical. G01–G11 remain UNVERIFIED and mandatory before MS-11/V1 closure, any pilot or organizational deployment. MS-00 remains closed. The project remains personally owned, the Master Plan owner-adopted, and CI mandatory for V1. MS-02 and later development remain unauthorized. See [closure record](../VERIFICATION.md#11-c07ms-01-closure-2026-11-27).
 
+## RISE team integration applicability — draft
+
+**Historical/current applicability.** Original 2026-11-16 source assessments, examples and diagrams below are historical, not fresh verification. Streaming/Stop and the bounded [C07 contract](../tasks/C07_TASK_CONTRACT.md) were completed under [owner-approved MS-01 closure, 2026-11-27](../VERIFICATION.md#11-c07ms-01-closure-2026-11-27); G01–G11 remain **UNVERIFIED** mandatory MS-11/V1 checks. The owner-adopted personal roadmap remains distinct from proposed §18: **DRAFT / NOT OWNER-ACCEPTED**, team governance inactive, all 30 cards **PLANNED / NOT AUTHORIZED**. Team interfaces remain proposed pending owner acceptance, T01 freeze and separate card GO; no organizational adoption, infrastructure access or deployment permission is inferred. Historical sequencing does not waive applicable security controls or acceptance criteria.
+
+**PLANNED / NOT AUTHORIZED.** The owner requests team development by John, Sahar and Philip. [Master Plan §18](00_MASTER_PLAN.md#18-rise-team-delivery-revision--draft) is the single proposed successor delivery/sequence; [team API v1](../contracts/RISE_TEAM_API_V1.md) owns shared interface details. Current proposed cards: [T02](../tasks/team/RISE-T02.md) · [T03](../tasks/team/RISE-T03.md) · [T10](../tasks/team/RISE-T10.md) · [T23](../tasks/team/RISE-T23.md) · [T24](../tasks/team/RISE-T24.md) · [T25](../tasks/team/RISE-T25.md) · [T26](../tasks/team/RISE-T26.md) · [T27](../tasks/team/RISE-T27.md).
+
+GitLab MR/CI with dependency audit and traceable test tiers, bounded private diagnostics, readiness/admission, actual GX10 capacity/isolation and rollback. G01–G11 and applicable security gates precede pilot/deployment; no new metrics/queue platform.
+
+The final test policy permits existing mocks/FakeProvider, real local-model development tests and actual RISE verification; no mock/local PASS establishes RISE compatibility. Assignments rotate per card, with separate human reviewer, independent Claude review and owner acceptance. None of those future reviews/acceptances is claimed here. The personal-project origin, source-only observations and older future work packages below remain historical input; their conflicting future order/scope is explicitly reconciled by §18, not a second active sequence. MS-00/MS-01 and G01–G11 remain as recorded.
+
 ## 1. Purpose and outcomes
 
 Build the minimum operational foundation needed to develop, validate, distribute, run, diagnose, and eventually support the personally owned Local AI Coding Assistant on owner-authorized local/on-premises infrastructure without sending confidential source code to external AI services.
@@ -66,6 +76,8 @@ flowchart LR
 
 ## 3. Historical planning inventory and verification gaps
 
+**Historical inventory, not current verification:** the November 16 static test counts and missing Streaming/Stop/in-flight observations below must not be used as today’s baseline or fresh PASS evidence. C07 subsequently completed streaming, Stop and per-view request lifecycle protection; use [VERIFICATION](../VERIFICATION.md) for recorded MS-00/MS-01 results and outstanding G01–G11/inference limits. No historical count or observation is rewritten or newly executed here.
+
 | Area | Evidence from static review | Status | Verification needed |
 |---|---|---|---|
 | Automated tests | Python and TypeScript test sources exist (reviewer estimated ~65 Python and ~113 TypeScript test functions) | Present; pass status unknown | Execute suites, list failures, record environment and commands |
@@ -103,6 +115,8 @@ flowchart LR
 
 ### 9.2 — CI/CD Pipeline
 
+**Proposed team collaboration:** T02 and the [Harness policy](../../harness/policy/ENGINEERING_POLICY.md#7-proposed-team-governance-and-final-testing-decision) specify GitLab MRs/CI, dependency audit and snapshot-bound human/Claude review evidence. Team governance remains inactive until explicit §18 acceptance, with separate card and express branch commit/push authorization. Markdown cards/contracts own technical scope; Jira tracks work. CI remains mandatory for V1; this note creates no workflow, runner approval or merge/deployment permission.
+
 **Purpose:** Detect breakage before integration and create reproducible artifacts.
 
 **Target capabilities**
@@ -136,6 +150,8 @@ flowchart LR
 **Acceptance:** An authorized maintainer can deploy and roll back using documented steps; unauthorized clients are rejected; the loopback configuration remains safe by default.
 
 ### 9.4 — Logging & Observability
+
+**Proposed team privacy gate:** principal/project logging is conditional on D-13 plus access/retention approval, not automatically safe because an identifier is opaque. Follow the [diagnostic contract](../contracts/RISE_TEAM_API_V1.md#errors-diagnostics-and-acceptance): approved metadata only, no content/credentials/raw paths/transcripts, and no persistent application-managed logs absent approval. The historical field table below does not widen that permission.
 
 **Purpose:** Explain what went wrong without collecting sensitive source code.
 
@@ -175,6 +191,8 @@ flowchart LR
 
 ### 9.6 — Concurrency & Queue Management
 
+**Team limits versus queue policy:** the proposed contract bounds Agent runs separately from admission (initial single-worker registry: at most three registered runs, one active run per principal and one model generation globally). Run/context/expiry limits remain subject to T01 freeze, profile clamps and actual capacity verification in T23; see [numeric limits](../contracts/RISE_TEAM_API_V1.md#proposed-numeric-limits). These are not a finalized general inference queue. D-15 and measured need still govern any separately authorized queue; no durable queue or multi-worker guarantee is inferred.
+
 **Purpose:** Avoid uncontrolled overload of limited local GPU capacity.
 
 **Design progression**
@@ -207,6 +225,8 @@ flowchart LR
 **Acceptance:** A reproducible benchmark sheet records model tag, parameters, hardware, test inputs, run count, and percentile results. No performance claim without measured evidence.
 
 ### 9.8 — Failure Handling & Recovery
+
+**Cancellation evidence boundary:** request cancellation, transport close, released admission capacity and independently observed inference/GPU termination are different claims. C07 cleanup/isolated observations do not establish physical GPU kernel-end timing or shared-instance termination; those remain subject to the limits in [VERIFICATION](../VERIFICATION.md) and [LIMITATIONS](../LIMITATIONS.md). Do not label a disconnect alone as GPU-stop verification.
 
 **Purpose:** Fail predictably, without partial or misleading output or leaked resources.
 
@@ -259,6 +279,8 @@ flowchart LR
 ---
 
 ## 5. Phased implementation roadmap
+
+**Historical section packages.** OR-P0–OR-P9 and their original dependency/priority labels are retained as planning history, not a second active roadmap or implementation GO. Proposed team scheduling uses [Master Plan §18](00_MASTER_PLAN.md#18-rise-team-delivery-revision--draft) and T02, T03, T10, T23, T24, T25, T26 and T27 (linked above), with separate owner authorization and the existing acceptance/security gates. Recorded MS-00/MS-01 completion is not reopened, and unrelated packages are not declared complete.
 
 The IDs below describe **work packages**, not independent services. Some should be developed jointly with Section 04 or 08 to avoid duplicate code.
 
@@ -506,6 +528,8 @@ All results should record commit, environment, setup, observed behavior, and whe
 ---
 
 ## 13. Suggested near-term work order
+
+**Historical near-term order:** retain the original OR-P0–OR-P9 sequence below as planning history. MS-00 and bounded C07/MS-01 are already closed; do not repeat or reopen them. Proposed team ordering is §18 with T02/T03/T10/T23/T24/T25/T26/T27, not this old streaming-first instruction. G01–G11 remain mandatory release checks, and any affected GUI checks must be repeated after relevant planned UI changes under T25/T27.
 
 Operations work should **support**, not displace, the near-term feature roadmap established in the architecture review:
 

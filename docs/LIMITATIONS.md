@@ -2,6 +2,10 @@
 
 This is the owner’s independent personal prototype, **not production ready**, not an official or sponsored RISE project, and distinct from the separate Personal AI Coding Agent project. Any future RISE adoption would require separate organizational approval. The owner-adopted [Master Plan](development-plan/00_MASTER_PLAN.md) requires CI for V1 completion; this requirement does not establish implemented CI or authorize new milestone work.
 
+## Team planning boundary
+
+The owner requests a three-developer RISE evolution of this baseline. [Master Plan §18](development-plan/00_MASTER_PLAN.md#18-rise-team-delivery-revision--draft) and the [draft interface](contracts/RISE_TEAM_API_V1.md) remain proposals; no future feature is implemented here. Independent Claude review is complete and returned **PASS**, as reported by the owner. Master Plan §18 and the proposed team-development baseline remain **DRAFT / NOT OWNER-ACCEPTED**; team governance is inactive, and all new cards remain **PLANNED / NOT AUTHORIZED**. Authentication/token lifecycle, server project/tool policy, secure remote mode, sessions/history, agent/tools/content search, manual editing, readiness/admission, GitLab CI and GX10 multi-user operation remain missing/partial as mapped there. Final model/runtime/topology/capacity are unknown external dependencies. Mock/local-model evidence is not RISE verification. Existing limits, MS-01 closure and G01–G11 obligations below remain unchanged.
+
 ## Not implemented
 - Model-driven tool calling, an agent loop, code edits, a terminal tool, a test runner.
 - RAG, embeddings, fine-tuning, queueing, concurrent users.

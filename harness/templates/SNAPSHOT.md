@@ -1,7 +1,12 @@
 # Implementation Snapshot — after implementation
 
+Team-specific fields below apply only after explicit owner acceptance of Master Plan §18; original solo roles remain unchanged until then. Card authorization and owner acceptance remain separate.
+
 Separate from the frozen Task Contract; may be a separate section in the same concise handoff.
 
+- Accountable implementer / Jira-MR / exact MR head and base; consumed contract/dependency revisions:
+- CI artifacts and actual mock/local/RISE test-tier results; profile identity and external verification gaps:
+- Concurrent integration changes and checks/reviews affected by later commits:
 - Task ID / frozen contract reference or hash:
 - Actual HEAD / dirty state / capture time (only if known):
 - Actual changed files/diff:

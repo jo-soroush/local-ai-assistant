@@ -15,6 +15,16 @@
 
 **C07/MS-01: CLOSED — Owner-approved, 2026-11-27.** The owner reports final independent Claude PASS and confirms every mandatory MS-01 criterion is satisfied under approved C07-REV-GUI-01, including the automated regression correction. This supersedes earlier BLOCKED/pending assessments; their original evidence remains historical. G01–G11 remain UNVERIFIED and mandatory before MS-11/V1 closure, any pilot or organizational deployment. MS-00 remains closed. The project remains personally owned, the Master Plan owner-adopted, and CI mandatory for V1. MS-02 and later development remain unauthorized. See [closure record](../VERIFICATION.md#11-c07ms-01-closure-2026-11-27).
 
+## RISE team integration applicability — draft
+
+**Historical/current applicability.** Original 2026-11-16 source assessments, examples and diagrams below are historical, not fresh verification. Streaming/Stop and the bounded [C07 contract](../tasks/C07_TASK_CONTRACT.md) were completed under [owner-approved MS-01 closure, 2026-11-27](../VERIFICATION.md#11-c07ms-01-closure-2026-11-27); G01–G11 remain **UNVERIFIED** mandatory MS-11/V1 checks. The owner-adopted personal roadmap remains distinct from proposed §18: **DRAFT / NOT OWNER-ACCEPTED**, team governance inactive, all 30 cards **PLANNED / NOT AUTHORIZED**. Team interfaces remain proposed pending owner acceptance, T01 freeze and separate card GO; no organizational adoption, infrastructure access or deployment permission is inferred. Historical sequencing does not waive applicable security controls or acceptance criteria.
+
+**PLANNED / NOT AUTHORIZED.** The owner requests team development by John, Sahar and Philip. [Master Plan §18](00_MASTER_PLAN.md#18-rise-team-delivery-revision--draft) is the single proposed successor delivery/sequence; [team API v1](../contracts/RISE_TEAM_API_V1.md) owns shared interface details. Current proposed cards: [T05](../tasks/team/RISE-T05.md) · [T12](../tasks/team/RISE-T12.md).
+
+Host-owned memory-only sessions; New Chat/identity/project change cancels old work. Server validates history and provider-aware budgets; no client system roles, silent context carry-over, transcript logs or persistence.
+
+The final test policy permits existing mocks/FakeProvider, real local-model development tests and actual RISE verification; no mock/local PASS establishes RISE compatibility. Assignments rotate per card, with separate human reviewer, independent Claude review and owner acceptance. None of those future reviews/acceptances is claimed here. The personal-project origin, source-only observations and older future work packages below remain historical input; their conflicting future order/scope is explicitly reconciled by §18, not a second active sequence. MS-00/MS-01 and G01–G11 remain as recorded.
+
 ## 1. Purpose and Scope
 
 This document specifies how the RISE Local AI Coding Assistant should manage conversations, prior messages, context budgets, optional storage, and privacy. The design must help a developer ask follow-up questions about code without copying every earlier message into each new request manually.
@@ -101,6 +111,8 @@ flowchart LR
 
 ## 3. Target Architecture and Ownership
 
+**Proposed team ownership clarification:** ordinary chat remains stateless on the backend; the Extension Host owns conversation orchestration and in-memory sessions/history. The separate [bounded Agent-run observation history](../contracts/RISE_TEAM_API_V1.md#bounded-run-observation-history) permits only short-lived, identity/project/session/run-isolated backend call/result state, purged on terminal/invalidation/expiry. It is not a conversation database, durable transcript or second Agent loop; the historical stateless diagram/rationale below does not prohibit this narrowly bounded exception.
+
 ### 3.1 Recommended first-release design
 
 ```mermaid
@@ -144,6 +156,8 @@ flowchart LR
 **Trade-off:** The entire selected history (or trimmed version) must be sent on each turn, increasing token cost and latency. This must be measured and bounded. In-memory sessions disappear on reload unless optional persistence is later approved.
 
 ### 3.3 Recommended request representation (illustrative, not final API)
+
+**Superseded historical sample — non-normative.** The `conversation_id` and client `request_id` JSON below must not be implemented as the team API. Proposed `POST /v1/conversation/stream` uses `contract_version`, `project_id`, `session_id` and `profile_id`, plus the bounded message/history/context fields in the [team session/history contract](../contracts/RISE_TEAM_API_V1.md#session-and-history). Response `request_id` values are server-generated; session IDs correlate, not authorize. The frozen C07 chat payload remains unchanged.
 
 ```json
 {
@@ -416,6 +430,8 @@ The session format should be extensible later, but do **not** implement tool mem
 ---
 
 ## 6. Development Phases and Milestones
+
+**Historical section packages.** CM-P0–CM-P7 and their original dependency/priority labels are retained as planning history, not a second active roadmap or implementation GO. Proposed team scheduling uses [Master Plan §18](00_MASTER_PLAN.md#18-rise-team-delivery-revision--draft) and T05/T12 (linked above), with separate owner authorization and the existing acceptance/security gates. Recorded MS-00/MS-01 completion is not reopened, and unrelated packages are not declared complete.
 
 **Sequencing note:** The Claude audit recommended Streaming + Cancellation before conversation history. This Section 03 plan assumes that transport foundation is completed or that an equivalent request-correlation and cancellation design is established. The phase names below are specific to Section 03, not the overall nine-section release order.
 
@@ -747,6 +763,8 @@ The initial Conversation & Memory capability is complete only when **all** of th
 ---
 
 ## 15. Immediate Next Action
+
+**Historical recommendation:** this old CM-P0-first instruction does not authorize or reschedule work. Streaming/Stop are implemented and MS-01 is closed; proposed team conversation work follows §18 and T05/T12, with T01 contract freeze and separate GO. The original November 16 no-streaming observations in §2 remain historical only.
 
 **Recommendation:** **ADOPT CM-P0** as the first Section 03 work item **after** confirming the current streaming/cancellation API plan from Section 04. It is a bounded design-and-test task, not permission to build persistence, agents, a vector database or autonomous memory.
 

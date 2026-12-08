@@ -12,6 +12,18 @@
 
 **C07/MS-01: CLOSED — Owner-approved, 2026-11-27.** The owner reports final independent Claude PASS and confirms every mandatory MS-01 criterion is satisfied under approved C07-REV-GUI-01, including the automated regression correction. This supersedes earlier BLOCKED/pending assessments; their original evidence remains historical. G01–G11 remain UNVERIFIED and mandatory before MS-11/V1 closure, any pilot or organizational deployment. MS-00 remains closed. The project remains personally owned, the Master Plan owner-adopted, and CI mandatory for V1. MS-02 and later development remain unauthorized. See [closure record](../VERIFICATION.md#11-c07ms-01-closure-2026-11-27).
 
+## RISE team integration applicability — draft
+
+**Historical/current applicability.** Original 2026-11-16 source assessments, examples and diagrams below are historical, not fresh verification. Streaming/Stop and the bounded [C07 contract](../tasks/C07_TASK_CONTRACT.md) were completed under [owner-approved MS-01 closure, 2026-11-27](../VERIFICATION.md#11-c07ms-01-closure-2026-11-27); G01–G11 remain **UNVERIFIED** mandatory MS-11/V1 checks. The owner-adopted personal roadmap remains distinct from proposed §18: **DRAFT / NOT OWNER-ACCEPTED**, team governance inactive, all 30 cards **PLANNED / NOT AUTHORIZED**. Team interfaces remain proposed pending owner acceptance, T01 freeze and separate card GO; no organizational adoption, infrastructure access or deployment permission is inferred. Historical sequencing does not waive applicable security controls or acceptance criteria.
+
+**PLANNED / NOT AUTHORIZED.** The owner requests team development by John, Sahar and Philip. [Master Plan §18](00_MASTER_PLAN.md#18-rise-team-delivery-revision--draft) is the single proposed successor delivery/sequence; [team API v1](../contracts/RISE_TEAM_API_V1.md) owns shared interface details. Current proposed cards: [T07](../tasks/team/RISE-T07.md) · [T08](../tasks/team/RISE-T08.md) · [T09](../tasks/team/RISE-T09.md) · [T21](../tasks/team/RISE-T21.md) · [T23](../tasks/team/RISE-T23.md) · [T27](../tasks/team/RISE-T27.md).
+
+Individual generation/expiry/rotation/revocation, SecretStorage, server project/tool policy, TLS and isolation. Actual RISE infrastructure/data/approval roles must be named, not assumed. Preserve Employment/IP safeguard, file guards and native approval.
+
+D-22 (bounded C-09 authentication/policy exception) and D-24 (external developer-AI data boundary) remain open under Master Plan §18.8; neither is granted by this document.
+
+The final test policy permits existing mocks/FakeProvider, real local-model development tests and actual RISE verification; no mock/local PASS establishes RISE compatibility. Assignments rotate per card, with separate human reviewer, independent Claude review and owner acceptance. None of those future reviews/acceptances is claimed here. The personal-project origin, source-only observations and older future work packages below remain historical input; their conflicting future order/scope is explicitly reconciled by §18, not a second active sequence. MS-00/MS-01 and G01–G11 remain as recorded.
+
 ## 1. Purpose and desired outcomes
 
 Security and Governance is a **cross-cutting responsibility** covering the extension, API, agent/tool layer, inference services, files, operators, and organizational decisions. It is **not** a ninth deployment service and must not be postponed until after feature development.
@@ -93,6 +105,8 @@ The audit reports that the backend does not open workspace paths sent by the ext
 
 ### 8.1 Identity & Authentication
 
+**Proposed team refinement:** expiry/revocation and policy denial must be enforced during active generation/work, not only on the next request. T01/T07 must settle the bounded enforcement interval before authentication acceptance; see [identity/project binding](../contracts/RISE_TEAM_API_V1.md#identity-and-project-binding). No interval or executed verification is invented here. The proposed [local-dev-readonly-v1 profile](../contracts/RISE_TEAM_API_V1.md#restricted-loopback-development-profile) has fixed synthetic identity/project and a restricted read-only policy: loopback-only, non-production, no edit/admin/remote authority and no fallback after failed remote authentication.
+
 **Goal:** reliably establish the caller's identity before accepting requests on a shared internal server.
 
 **Baseline requirements:**
@@ -109,6 +123,8 @@ The audit reports that the backend does not open workspace paths sent by the ext
 **Acceptance:** unauthenticated/invalid callers are rejected; authorized calls work; the test suite proves non-loopback deployment cannot start in insecure mode.
 
 ### 8.2 Authorization & Access Control
+
+**Proposal versus Apply:** project `edit.propose` authorizes bounded proposal generation only. Native Apply additionally needs explicit local consent/G-WRITE and a fresh authenticated project-policy check at the bound account/project/permission/revision; stale, unavailable or revoked policy refuses the write. The restricted development profile cannot grant proposal or Apply permission. These are proposed [team editing boundaries](../contracts/RISE_TEAM_API_V1.md#manual-editing-contract), not an implemented workflow or newly granted access.
 
 **Goal:** authentication answers *who*, while authorization determines *what they can do*.
 
@@ -193,6 +209,8 @@ The audit reports that the backend does not open workspace paths sent by the ext
 
 ### 8.8 Audit & Accountability
 
+**Team logging applicability:** the historical recommended field list below is not blanket data clearance. Principal/project identifiers are conditional on D-13 and approved access/retention policy under the [diagnostic contract](../contracts/RISE_TEAM_API_V1.md#errors-diagnostics-and-acceptance). Raw paths, content, credentials and transcripts are not approved diagnostic fields; persistent application-managed logging remains off absent approval. Existing metadata-only restrictions remain intact.
+
 **Goal:** identify actions and approvals without leaking confidential content.
 
 Recommended event fields: UTC timestamp, request ID, authenticated principal (when available), action type, decision, target identifier or minimized path metadata, policy version, duration/status, and hash of approved edit proposal (if applicable).
@@ -265,6 +283,8 @@ flowchart TD
 **Important:** The backend must not edit the developer's local files. Tool execution and file modifications happen in the trusted extension host subject to policy; the webview itself never receives unrestricted filesystem capabilities. For a remote development environment, the extension host may run remotely—validate the actual topology rather than assume it is physically on the user's laptop.
 
 ## 6. Development stages SG-P0 through SG-P9
+
+**Historical section packages.** SG-P0–SG-P9 and their original dependency/priority labels are retained as planning history, not a second active roadmap or implementation GO. Proposed team scheduling uses [Master Plan §18](00_MASTER_PLAN.md#18-rise-team-delivery-revision--draft) and T07, T08, T09, T21, T23 and T27 (linked above), with separate owner authorization and the existing acceptance/security gates. Recorded MS-00/MS-01 completion is not reopened, and unrelated packages are not declared complete.
 
 These are **security work packages**, not ten mandatory sequential releases. Each stage has a deployment/feature gate. P0 denotes priority, not a guaranteed implementation date.
 

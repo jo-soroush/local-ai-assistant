@@ -15,6 +15,16 @@
 
 **C07/MS-01: CLOSED — Owner-approved, 2026-11-27.** The owner reports final independent Claude PASS and confirms every mandatory MS-01 criterion is satisfied under approved C07-REV-GUI-01, including the automated regression correction. This supersedes earlier BLOCKED/pending assessments; their original evidence remains historical. G01–G11 remain UNVERIFIED and mandatory before MS-11/V1 closure, any pilot or organizational deployment. MS-00 remains closed. The project remains personally owned, the Master Plan owner-adopted, and CI mandatory for V1. MS-02 and later development remain unauthorized. See [closure record](../VERIFICATION.md#11-c07ms-01-closure-2026-11-27).
 
+## RISE team integration applicability — draft
+
+**Historical/current applicability.** Original 2026-11-16 source assessments, examples and diagrams below are historical, not fresh verification. Streaming/Stop and the bounded [C07 contract](../tasks/C07_TASK_CONTRACT.md) were completed under [owner-approved MS-01 closure, 2026-11-27](../VERIFICATION.md#11-c07ms-01-closure-2026-11-27); G01–G11 remain **UNVERIFIED** mandatory MS-11/V1 checks. The owner-adopted personal roadmap remains distinct from proposed §18: **DRAFT / NOT OWNER-ACCEPTED**, team governance inactive, all 30 cards **PLANNED / NOT AUTHORIZED**. Team interfaces remain proposed pending owner acceptance, T01 freeze and separate card GO; no organizational adoption, infrastructure access or deployment permission is inferred. Historical sequencing does not waive applicable security controls or acceptance criteria.
+
+**PLANNED / NOT AUTHORIZED.** The owner requests team development by John, Sahar and Philip. [Master Plan §18](00_MASTER_PLAN.md#18-rise-team-delivery-revision--draft) is the single proposed successor delivery/sequence; [team API v1](../contracts/RISE_TEAM_API_V1.md) owns shared interface details. Current proposed cards: [T06](../tasks/team/RISE-T06.md) · [T11a](../tasks/team/RISE-T11a.md) · [T11b](../tasks/team/RISE-T11b.md) · [T14](../tasks/team/RISE-T14.md) · [T15](../tasks/team/RISE-T15.md) · [T23](../tasks/team/RISE-T23.md).
+
+Final runtime/model unknown. Configurable supported adapter selection and neutral capabilities/counting/readiness/structured turns; protocol-specific code remains in adapters. Local Ollama is development baseline, not assumed RISE target.
+
+The final test policy permits existing mocks/FakeProvider, real local-model development tests and actual RISE verification; no mock/local PASS establishes RISE compatibility. Assignments rotate per card, with separate human reviewer, independent Claude review and owner acceptance. None of those future reviews/acceptances is claimed here. The personal-project origin, source-only observations and older future work packages below remain historical input; their conflicting future order/scope is explicitly reconciled by §18, not a second active sequence. MS-00/MS-01 and G01–G11 remain as recorded.
+
 ## 1. Executive summary
 
 The owner is independently developing a personal VS Code coding assistant with a separate Python/FastAPI backend and a local language model. **Model & Inference** owns the reliable, efficient, governed execution of approved models. The primary goal is to supply useful code-related responses without sending source code to external AI providers.
@@ -79,6 +89,8 @@ These boundaries describe *responsibility*, not separate microservices. Most inf
 ---
 
 ## 3. Historical planning baseline and verification needs
+
+**Historical pre-streaming source findings:** the `generate()`-only/`stream:false`/timeout-only entries below describe the November 16 review, not current C07. The implemented adapter foundation now includes `generate`, `stream` and `model_info`; Streaming/Stop completion and remaining inference/GUI limits are in [verification §11](../VERIFICATION.md#11-c07ms-01-closure-2026-11-27). The recorded P02 token-preflight latency sample below retains its original scope and limitations; no measurement is rerun here.
 
 The November 2026 static review of the prototype described the following. **Verify file names, signatures, and behavior before implementation**, because the review was read-only and did not run tests.
 
@@ -172,6 +184,8 @@ The **provider contract** is a logical Python interface; it does not imply a gat
 
 ### 7.3 Model Provider Abstraction
 
+**Proposed team interface owner:** [T06](../tasks/team/RISE-T06.md) defines the minimal provider-neutral capability, readiness, counting/token-budget and structured-turn contracts under the [provider boundary](../contracts/RISE_TEAM_API_V1.md#provider-boundary-and-capability-profile), preserving existing generate/stream compatibility. The conceptual signature below is historical, not a second frozen interface. Local Ollama is the development baseline only; actual RISE model/runtime/protocol are unknown, with isolated adapters for protocol differences.
+
 **Purpose:** prevent API, prompts, and UI from depending on Ollama-specific response formats.
 
 **Proposed conceptual contract (not implementation code):**
@@ -248,6 +262,8 @@ LLMProvider
 **Acceptance criteria:** unsupported model configurations fail with clear errors and cannot silently switch to external endpoints.
 
 ### 7.7 Structured Output & Tool Calling
+
+**Evidence/decision boundary:** separately authorized model-independent implementation and deterministic mocks/FakeProvider need not wait for RISE access; actual local-model integration is a distinct tier. Mandatory RISE tool-calling acceptance needs actual target evidence through T11a/T11b/T14/T15/T23. A mock/local PASS cannot satisfy it. The [NO-GO gate](../contracts/RISE_TEAM_API_V1.md#mandatory-rise-tool-calling-decision-gate) requires an explicit owner target/remediation/reviewed-scope decision if the required target is incompatible; no silent Agent removal or runtime adoption.
 
 **Purpose:** assess whether the model can produce dependable machine-readable outputs before Agent Orchestration relies on them.
 
@@ -358,6 +374,8 @@ The diagram shows **intended behavior**; in particular, cancellation stopping Ol
 ---
 
 ## 6. Incremental development roadmap
+
+**Historical section packages.** MI-P0–MI-P9 and their original dependency/priority labels are retained as planning history, not a second active roadmap or implementation GO. Proposed team scheduling uses [Master Plan §18](00_MASTER_PLAN.md#18-rise-team-delivery-revision--draft) and T06, T11a, T11b, T14, T15 and T23 (linked above), with separate owner authorization and the existing acceptance/security gates. Recorded MS-00/MS-01 completion is not reopened, and unrelated packages are not declared complete.
 
 The numbering below identifies **work packages**, not an instruction to build everything immediately. Coordinate shared work with Sections 04, 05, 08 and 09 to avoid duplicate implementations.
 

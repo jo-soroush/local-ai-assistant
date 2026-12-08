@@ -1,6 +1,6 @@
 # Architecture
 
-This architecture belongs to the owner’s independent personal Local AI Coding Assistant, not an official or sponsored RISE project and not the separate Personal AI Coding Agent project. The owner-adopted [Master Plan](development-plan/00_MASTER_PLAN.md) governs the roadmap; CI is mandatory for V1 completion. RISE infrastructure and organizational requirements are conditional on a proposed future adoption. Existing component identifiers and UI branding are unchanged.
+This architecture describes the existing personally developed Local AI Coding Assistant baseline, distinct from the separate Personal AI Coding Agent project. The owner requests its evolution for John, Sahar and Philip as a RISE team; the target responsibilities below are DRAFT, not implemented or organizational deployment approval. The owner-adopted [Master Plan](development-plan/00_MASTER_PLAN.md) governs the roadmap; CI is mandatory for V1 completion. RISE infrastructure and organizational requirements are conditional on a proposed future adoption. Existing component identifiers and UI branding are unchanged.
 
 ## Components
 | Component | Location | Responsibility |
@@ -32,3 +32,28 @@ Controls: workspace-relative paths only, real-path containment (symlink and `..`
 - Everything runs on one machine; only loopback addresses are accepted for the backend and Ollama URLs.
 - The backend port is not authenticated. Any local process can call it.
 - File and editor text is untrusted input to the model; the model has no tools, so the worst effect of injected text is a misleading answer.
+
+
+## Proposed RISE team responsibilities
+
+**DRAFT / NOT AUTHORIZED.** [Master Plan §18](development-plan/00_MASTER_PLAN.md#18-rise-team-delivery-revision--draft) is the authoritative proposed roadmap. The [team API v1 contract](contracts/RISE_TEAM_API_V1.md) defines shared interface proposals, not available routes. The implemented components/request flow above remain unchanged; C01–C07 and their evidence are not rewritten.
+
+| Logical component | Proposed responsibility / boundary |
+|---|---|
+| Webview | Render host-owned session/run/step/result/error state with CSP/text-only output. No credentials, filesystem authority or native Apply permission. |
+| Extension host | Own in-memory sessions/New Chat, account/project binding, selected/attached content and bounded agent controller. One local run; stale callbacks and changed identity/workspace invalidate work. |
+| Protected tools | Reuse existing file guards for listing/read/literal content search with per-call/run limits. Execute locally only after effective server policy and required local consent. Backend never opens client paths. |
+| Manual editing | Validate one explicit existing-file candidate, native full diff, native Apply/Reject bound to identity/target/base/version/candidate; guarded WorkspaceEdit, verified outcome and Undo. No automatic agent edits. |
+| FastAPI | Authenticate principal, enforce project/operation policy, validate versioned payloads, manage bounded run/turn/call ownership and bounded ordered run observation history, admission/readiness and safe diagnostics. It is not a second agent loop or durable transcript store. Retain accepted tool-call/result pairs across turns within 96 KiB/300 s, then purge on termination/expiry; see the draft contract. |
+| Provider adapter | Preserve generate/stream; add justified configuration/capability/readiness/counting/structured-turn seams. Normalize protocol-specific tool formats; no tool authority or filesystem access. |
+| Inference server | Configured approved supported runtime/model, local for development or actual RISE target for compatibility. Final RISE runtime is unknown; no Ollama/Qwen assumption. |
+
+Extension → FastAPI → Provider Adapter → Inference Server remains the separation. Same protocol plus validated capabilities should permit configuration changes; a different protocol needs an isolated adapter, not unrelated controller/UI changes. No universal framework, queue or extra deployable service is proposed.
+
+C07 chat schema/SSE/bounds stay frozen. New conversation, agent and edit routes are separate draft contracts. Turns may terminate without completing the agent run; tool_calls waits for permission/execution/result before the next bounded turn. Stop immediately cancels host work; authenticated cancel/disconnect/expiry drives server cleanup. Cancellation requested/transport closed/observed inference termination remain distinct claims.
+
+Remote mode requires T09/G-REMOTE, TLS/allowlists/credentials and fail-closed startup. Policy checks occur on every operation/continuation and during long-lived work with a defined revocation bound. Server policy never overrides local deny rules or native write approval. Multi-user/global-limit claims require actual worker topology and RISE evidence. Existing shared adapter caches must remain request-content-free and keyed/invalidated by profile where necessary.
+
+Testing follows the final three tiers: deterministic mocks/FakeProvider, real local model and actual RISE server. A mock/local PASS cannot establish RISE tool/stream/context/cancel/security/capacity support. G01–G11 and final release gates remain in verification; no server or test is contacted/run by this documentation change.
+
+Prospective Master Plan §18.2 explicitly revises A-03/A-04/CMPLX-09: conversation orchestration/transcripts remain host-owned, while the backend may retain bounded short-lived per-run observations only. New conversation and Agent streams share [one versioned envelope](contracts/RISE_TEAM_API_V1.md#shared-team-stream-envelope-v1) with operation-specific subsets; C07 remains frozen separately. The [route/type ownership map](contracts/RISE_TEAM_API_V1.md#route-and-contract-ownership) assigns primary implementation responsibility. The read-only loopback profile never grants edit proposals; a separately approved authenticated policy is needed for those, and native Apply remains separately gated.

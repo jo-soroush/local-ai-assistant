@@ -12,6 +12,8 @@ This guide teaches you how our small AI coding assistant works. You do not need 
 
 For setup and run steps, see the [README](README.md). This guide does not repeat them.
 
+**Current baseline.** Streaming and Stop are built. C07/MS-01 was closed with owner approval on 2026-11-27 under C07-REV-GUI-01; see the [closure record](docs/VERIFICATION.md#11-c07ms-01-closure-2026-11-27). That does not mean every manual check passed: G01–G11 remain **UNVERIFIED** and mandatory before MS-11/V1 closure or pilot/deployment. The [manual-check instructions](docs/VERIFICATION.md#12-pending-g01g11-manual-gui-execution) explain what still needs evidence. This guide describes the current prototype, not an already implemented Agent or remote team system.
+
 ---
 
 ## Lesson 1: What are we building, and why?
@@ -128,7 +130,7 @@ export interface ChatResult {
 Webview (the page)                    Extension (extension.ts)
  shows text, has buttons               reads files, calls the backend
         --- { type: "ask", ... } --->
-        <--- { type: "reply", ... } ---
+        <--- { type: "streamToken", ... } ---
 ```
 
 VS Code asks a **WebviewViewProvider** to supply the page. That is just an object with one method, `resolveWebviewView`. VS Code calls it when the chat view must appear. Our provider is `ChatViewProvider` in `extension.ts`. It is linked to the view in `package.json` by the same name: `riseAssistant.chatView`.
@@ -139,15 +141,23 @@ VS Code asks a **WebviewViewProvider** to supply the page. That is just an objec
 vscode.postMessage({ type: 'ask', text, useContext: useContext.checked });
 ```
 
-When the answer is ready, the extension does this (`extension.ts`):
+As each answer piece arrives, the extension does this (`extension.ts`):
 
 ```ts
-post({ type: "reply", text: result.reply });
+post({ type: "streamToken", id: ticket.id, text: event.text });
 ```
+
+The page adds that text to the growing reply with `textContent`, so model text is not treated as HTML. Messages named `streamBegin`, `streamState` and `streamEnd` control the reply and buttons. While a request is active, Send is disabled and **Stop** is visible. Clicking Stop sends another message:
+
+```js
+vscode.postMessage({ type: 'stop' });
+```
+
+The extension cancels its request and keeps the text already shown, marked **Stopped**. Lesson 10 explains the end-to-end cancellation limits.
 
 **REMEMBER.** The chat window is a web page. It sends messages to the extension, and the extension does the real work.
 
-**PRACTICE.** In `webview.ts`, find the other two message types the page sends. (Hint: one is for attaching a file.)
+**PRACTICE.** In `webview.ts`, find the three other message types the page sends. (Hint: two manage attachments; one stops the request.)
 
 ---
 
@@ -163,13 +173,14 @@ post({ type: "reply", text: result.reply });
 
 **HOW.** We use **FastAPI**, a Python library for building backends. You write a function and tell FastAPI, "run this when someone sends a request to this address". A small program called **uvicorn** runs the app.
 
-Our backend has three addresses:
+Our backend has four addresses:
 
-- `/health`: "Are you alive?" It answers `{"status": "ok"}`.
-- `/v1/model-info`: "Which model are you set up to use?" It answers with the provider and model name from the backend's settings, for example `{"provider": "Ollama", "model": "qwen2.5-coder:7b"}`. It is a `GET`, so it only gives information. It does not ask the model anything.
-- `/v1/chat`: "Here is a question, please answer it."
+- `GET /health`: "Are you alive?" It answers `{"status": "ok"}`.
+- `GET /v1/model-info`: "Which model are you set up to use?" It answers with the provider and model name from the backend's settings, for example `{"provider": "Ollama", "model": "qwen2.5-coder:7b"}`. It is a `GET`, so it only gives information. It does not ask the model anything.
+- `POST /v1/chat`: "Here is a question, please return one complete answer." This older route still works.
+- `POST /v1/chat/stream`: "Here is a question, please send the answer in pieces." This is the route the chat view uses today.
 
-**EXAMPLE.** From `backend/app/main.py`:
+**EXAMPLE.** The older whole-response route, from `backend/app/main.py`:
 
 ```python
 @app.post("/v1/chat", response_model=ChatResponse)
@@ -179,6 +190,8 @@ async def chat(body: ChatRequest, request: Request, provider: LLMProvider = Depe
 ```
 
 Read it like a story: take the request (`body`), build the prompt (`build_messages`), ask the model (`provider.generate`), return the reply.
+
+The streaming route uses the same input checks and prompt builder. It calls `prepare_stream` in `streaming.py`, which reads `provider.stream()` and sends events while the answer arrives. It does not collect the whole answer into one `reply` first.
 
 The backend also checks the input. In `backend/app/schemas.py` a message must not be empty and can be at most 4,000 characters:
 
@@ -196,7 +209,7 @@ MAX_MESSAGE_CHARS = 4000
 
 These five words sound scary. They are simple.
 
-**API.** A way for one program to ask another program to do something. Our backend's API has three addresses: `/health`, `/v1/model-info` and `/v1/chat`.
+**API.** A way for one program to ask another program to do something. Our backend's API has four addresses: `GET /health`, `GET /v1/model-info`, `POST /v1/chat` and `POST /v1/chat/stream`.
 
 **HTTP.** The set of rules programs use to talk over a network. One side sends a **request**. The other sends a **response**. A request has a method (`GET` means "give me", `POST` means "here is some data") and an address. A response has a **status code**. `200` means OK. Codes starting with `4` mean your request was wrong (`422` is "invalid data"). Codes starting with `5` mean the server had a problem (`503` is "service unavailable").
 
@@ -208,19 +221,53 @@ These five words sound scary. They are simple.
 
 **WHY.** Our extension and backend are two separate programs. HTTP with JSON is how they talk. Using localhost keeps the conversation inside your computer.
 
-**HOW.** The extension sends a request like this:
+**HOW.** The chat view sends a request like this:
 
 ```text
-POST http://127.0.0.1:8765/v1/chat
+POST http://127.0.0.1:8765/v1/chat/stream
+Content-Type: application/json
+
 { "message": "What does this print?" }
 ```
 
-and the backend replies:
+The response stays open and sends **SSE** (Server-Sent Events): small named messages inside one HTTP response. This is an example, not a recorded run; real request IDs are generated by the backend, and text can arrive in different-sized pieces:
 
 ```text
 200 OK
-{ "request_id": "…", "reply": "It prints 3." }
+Content-Type: text/event-stream
+X-Request-ID: example-request
+
+event: start
+data: {"version":1,"type":"start","request_id":"example-request"}
+
+event: token
+data: {"version":1,"type":"token","request_id":"example-request","text":"It prints 3."}
+
+event: done
+data: {"version":1,"type":"done","request_id":"example-request","finish_reason":"stop"}
+
 ```
+
+Every version-1 event has `version`, `type` and the same server `request_id`. A blank line ends each event. There are four event types:
+
+| Event | Meaning |
+|---|---|
+| `start` | The reply stream has started. |
+| `token` | Add the `text` to the answer. One piece can contain more than one model token. |
+| `done` | The stream finished. `finish_reason` is `stop` for a normal end, or `length` when the answer reached its limit. |
+| `error` | The stream failed; its `error` object has a safe `code` and `message`. Partial text is not a completed answer. |
+
+For example, a timeout after the stream starts ends with this **instead of** `done`:
+
+```text
+event: error
+data: {"version":1,"type":"error","request_id":"example-request","error":{"code":"llm_timeout","message":"Model stream timed out."}}
+
+```
+
+Before streaming starts, errors use an HTTP status and JSON error body. After it starts, an error arrives inside the stream; the earlier HTTP `200` alone does not mean success. While connected, the stream has one final `done` or `error`; disconnecting can prevent delivery. A user Stop has no separate SSE event: it cancels the connection. `finish_reason: "stop"` means a normal model ending, not a click on the Stop button.
+
+The older `/v1/chat` route still returns one JSON object with `request_id` and `reply`. It is not the chat view's normal path.
 
 **EXAMPLE.** From `vscode-extension/src/client.ts`. The extension refuses any address that is not localhost:
 
@@ -250,11 +297,13 @@ const LOOPBACK_HOSTS = new Set(["127.0.0.1", "localhost", "[::1]"]);
 
 Using a trained model to produce an answer is called **inference**. Teaching the model is called **training**. Our project does only inference. We never train anything.
 
-**EXAMPLE.** In `backend/app/llm/ollama.py`, the request has `"stream": False`. This means we wait for the whole answer instead of seeing it grow word by word:
+**EXAMPLE.** In `backend/app/llm/ollama.py`, the streaming method turns streaming on for its Ollama request:
 
 ```python
-"stream": False,
+payload["stream"] = True
 ```
+
+The model writes pieces, the adapter reads them, and the backend sends them to the extension as SSE events. The older `generate()` path and internal token checks still use `"stream": False`; that flag does not describe the current chat view.
 
 **REMEMBER.** An LLM predicts text. It only knows what it learned plus what we send in the request.
 
@@ -292,11 +341,11 @@ DEFAULT_OLLAMA_MODEL = "qwen2.5-coder:7b"
 **The LLM adapter.** Inside the backend there is a small piece of code called the **adapter**. It is **not** a separate server. It is just a Python class in `backend/app/llm/ollama.py`. Its job is to translate. The rest of the backend says, "Please answer these messages." The adapter turns that into the exact format Ollama understands.
 
 ```text
-Backend route  ->  LLMProvider (a promise: "I can generate and tell my model name")  ->  OllamaProvider  ->  Ollama
+Backend route  ->  LLMProvider (a promise: "I can generate, stream and report my settings")  ->  OllamaProvider  ->  Ollama
                                                                    (the adapter)
 ```
 
-Why bother? If one day we use a different model server, we write one new adapter class. The extension and the chat route stay the same. Today only the Ollama adapter exists. Adapters for other servers are **Not built yet**, and the final server the organisation will use is not known.
+Why bother? If one day we use a different model server, we write one new adapter class. The extension and the chat route stay the same. Today only the Ollama adapter exists. Adapters for other servers are **Not built yet**, and the actual future RISE model/server is not selected.
 
 **EXAMPLE.** The promise, from `backend/app/llm/base.py`:
 
@@ -304,17 +353,20 @@ Why bother? If one day we use a different model server, we write one new adapter
 class LLMProvider(Protocol):
     async def generate(self, messages: list[ChatMessage]) -> str: ...
 
+    def stream(self, messages: list[ChatMessage]) -> AsyncIterator[StreamPart]: ...
+
     def model_info(self) -> ModelInfo: ...
 ```
 
-The promise has two methods:
+The promise has three methods:
 
-- `generate()`: messages in, text out. This is the one that asks the model a question. It is `async` because the model can take a while to answer.
+- `generate()`: messages in, one complete text answer out. It is `async` because the model can take a while to answer.
+- `stream()`: messages in, small `StreamPart` objects out over time. `AsyncIterator` means we can wait for each next piece. Parts can carry text or a finish reason; the backend turns them into SSE events.
 - `model_info()`: no input, and it returns a small note with two words: the **provider** (for example `Ollama`) and the **model** name (for example `qwen2.5-coder:7b`). It only reads the backend's settings. It must **not** talk to the model server, so it is fast and cannot fail because Ollama is off.
 
-The `/v1/chat` address uses `generate()`. The `/v1/model-info` address uses `model_info()`. Any new adapter must provide both methods.
+The `/v1/chat` address uses `generate()`, `/v1/chat/stream` uses `stream()`, and `/v1/model-info` uses `model_info()`. Any new adapter must provide all three methods.
 
-And `backend/app/llm/factory.py` is the one place that picks the adapter:
+And `backend/app/llm/factory.py` is the one place that picks the adapter (this call is shortened):
 
 ```python
 return OllamaProvider(settings.ollama_url, settings.ollama_model, ...)
@@ -405,17 +457,20 @@ Think of a small desk. If you pile too many papers on it, some fall off. Some to
 Here is the whole journey. You open `dev-workspace/sample.py`, keep "Include editor context" checked, and ask: *"What does this print?"*
 
 ```text
- 1. You press send in the chat window (webview).
- 2. The page sends a message to the extension.            (webview.ts)
- 3. The extension reads your open file.                   (context.ts)
- 4. The extension sends an HTTP request to the backend.   (client.ts)
+ 1. You press Send in the chat window.                    (webview.ts)
+ 2. The page sends an "ask" message to the Extension Host. (extension.ts)
+ 3. The host checks and reads your editor context.        (context.ts)
+ 4. postChatStream sends POST /v1/chat/stream.             (stream.ts)
  5. The backend checks the request.                       (schemas.py)
  6. The backend builds the prompt.                        (prompt.py)
- 7. The adapter checks the prompt fits, then asks Ollama. (ollama.py)
- 8. Ollama runs the Qwen model and returns text.
- 9. The backend returns { request_id, reply }.            (main.py)
-10. The extension shows the reply in the chat.            (extension.ts)
+ 7. provider.stream() checks the budget and calls Ollama. (ollama.py)
+ 8. Ollama runs the configured model and sends pieces.
+ 9. The backend sends start, token, then done or error.    (streaming.py)
+10. stream.ts checks events; the host sends streamToken,
+    and the webview adds text as it arrives.              (extension.ts, webview.ts)
 ```
+
+Steps 8–10 deliver the answer as it grows: `start` happens once, `token` can happen many times, then one terminal event ends a connected stream. If you also attached a file, the host re-reads and checks it before sending step 4.
 
 **What goes over HTTP in step 4:**
 
@@ -454,13 +509,19 @@ Here is the whole journey. You open `dev-workspace/sample.py`, keep "Include edi
 
 | Problem | What you see |
 |---|---|
-| Backend not running | "Cannot reach backend … Is it running?" |
-| Ollama not running | an error from the backend (HTTP 503) |
-| Model not installed | an error from the backend (HTTP 502) |
-| Model too slow | a timeout error (HTTP 504) |
+| Backend not running | "Connection to the local backend failed or was interrupted." |
+| Ollama not running | HTTP 503 before the stream starts (`llm_unavailable`) |
+| Model not installed | HTTP 502 before the stream starts (`llm_model_not_found`) |
+| Model too slow or stalled | HTTP 504 before streaming, or a terminal `error` with `llm_timeout` after start; the client also has its own inactivity timeout |
 | Prompt too big | "context too large" error (HTTP 422) |
 
-**REMEMBER.** Extension → backend → adapter → Ollama → Qwen, and the answer takes the same road back.
+**Stop and reply states (Works today).** The UI shows **Connecting**, then **Streaming**. A normal `done` ends as **Completed**; this means the stream finished, not that the answer is correct. If `finish_reason` is `length`, it still shows Completed but adds `[Response cut off at token limit]`. There is no automatic continuation.
+
+Clicking **Stop** uses an `AbortController`: a handle that cancels the HTTP request. Send becomes available again and partial text stays marked `[Stopped]`. The backend notices disconnects, cancels preparation/generation and closes the upstream transport. View disposal/replacement also cancels old work, and late events cannot update the new request. An error, bad/oversized event or unexpected disconnect keeps partial text marked `[Failed]`.
+
+**Cancellation limits.** Closing HTTP is not proof of exactly when the GPU stopped. The recorded isolated model checks have limits; exact GPU kernel-end timing, shared-server termination and the outstanding G01–G11 GUI cases remain unverified. See [C07 evidence](docs/tasks/C07_EVIDENCE.md) and the [closure record](docs/VERIFICATION.md#11-c07ms-01-closure-2026-11-27). A cold model or token preflight can delay the first piece. The client timeout defaults to 130 seconds of inactivity, reset only by accepted events; a progressing stream has no fixed total deadline. Events are capped at 65,536 encoded bytes and invalid streams fail rather than being clipped. These limits are not new test results.
+
+**REMEMBER.** Extension → backend → adapter → Ollama → model, and the answer returns in pieces. Stop cancels the request; it does not add memory, tools or editing.
 
 **PRACTICE.** Stop Ollama, then ask a question. Which message do you see? Find the Python class that creates it in `backend/app/llm/base.py`.
 
@@ -486,7 +547,7 @@ Your files --(extension reads, checks, chooses)--> text --> backend --> model
 
 - Only files inside the open workspace folder.
 - Too big? It is refused, not cut. The limit is 16,000 characters.
-- Files that look secret (`.env`, `*.pem`, `id_rsa`, a `.ssh` folder) are refused.
+- Files that look secret (`.env`, `*.pem`, private SSH keys such as `id_rsa`) are refused. Under `.ssh`, the name rule allows files ending in `.pub`.
 - Binary or empty files are refused.
 - Links (symlinks) that point outside the workspace are refused.
 
@@ -496,7 +557,7 @@ Your files --(extension reads, checks, chooses)--> text --> backend --> model
 const SENSITIVE_NAMES = /^(\.env(\..*)?|id_(rsa|dsa|ecdsa|ed25519)(_.*)?|.*\.(pem|key|ppk|p12|pfx))$/i;
 ```
 
-**Limits.** This check looks at **file names** and private-key text. It is not a real secret scanner. A password inside a normal file could still be sent to the (local) model. Only one editor piece and one attached file can be sent per message. File search matches names only, not contents.
+**Limits.** This check looks at **file names** and private-key text. It is not a real secret scanner. A password inside a normal file could still be sent to the (local) model. Only one editor piece and one attached file can be sent per message. File search matches names only, not contents. The attachment reader has extra credential-file/directory checks, a 64 KiB disk cap and file-identity checks; editor context does not share all those guards. See the [extension security details](vscode-extension/README.md#editor-context).
 
 **REMEMBER.** The extension decides what the model may see. The backend only receives text.
 
@@ -596,7 +657,9 @@ You can check this in the code. The adapter's request in `ollama.py` has `model`
 
 - Chat view with its own Activity Bar icon, and the **RISE Assistant: Ask** command.
 - The chat shows the configured model and provider, or "Backend offline".
-- A FastAPI backend with `/health` and `/v1/chat`, input checks and clear errors.
+- A FastAPI backend with `GET /health`, `GET /v1/model-info`, `POST /v1/chat` and `POST /v1/chat/stream`, input checks and error handling.
+- Version-1 SSE streaming: replies grow as `token` events arrive, with `start` and a final `done` or `error`.
+- Stop and cancellation, one active request per view, and protection against late events from old requests.
 - An adapter for Ollama, with a size check that refuses too-big prompts.
 - Sending your selection or open file as context.
 - Attaching one workspace file that you pick, with safety checks.
@@ -606,21 +669,22 @@ You can check this in the code. The adapter's request in `ollama.py` has `model`
 ### Limits (works, but small)
 
 - One user, one Mac. Other systems were not tested.
-- No password or encryption on the backend.
-- Answers appear only when complete. No streaming, no cancel button.
+- No authentication or TLS transport encryption on the backend; remote/shared deployment is not supported.
+- First text can be delayed by model loading and context checks. Stop closes transport, but exact GPU-stop timing and shared-server cancellation remain unverified.
 - No chat memory.
 - Quality with a 7B model was only tried in a few demos.
 - Some checks are still not done, such as watching real network traffic. See [docs/VERIFICATION.md](docs/VERIFICATION.md).
 
 ### Not built yet (ideas for the future)
 
-- Adapters for other model servers. The server the organisation will finally use is not known.
-- Streaming answers and a cancel button.
+- Adapters for other model servers. The actual future RISE model/server is not selected.
 - Chat history.
 - Models that choose tools themselves, and an agent loop.
 - Editing files, running commands or tests, each with strict permissions.
 - Searching file contents, or searching a large codebase for the right code before asking.
-- Passwords and encryption, for use by more than one person.
+- Authentication, encrypted transport (HTTPS) and remote multi-user deployment.
+
+The [Master Plan §18](docs/development-plan/00_MASTER_PLAN.md#18-rise-team-delivery-revision--draft) describes proposed team work, not features already built. It remains **NOT OWNER-ACCEPTED**, and all 30 team cards remain **PLANNED / NOT AUTHORIZED**. Automatic editing, shell/test execution and other conditional features are not automatically approved.
 
 ### Questions the team still has to answer
 
@@ -654,7 +718,7 @@ You can check this in the code. The adapter's request in `ollama.py` has `model`
 5. The port where our backend listens, on localhost.
 6. The adapter refuses it and tells you to send less. It does not cut anything quietly.
 7. You choose every file read, the model is given no tools, and nothing repeats in a loop.
-8. For example: streaming, chat memory, model-chosen tools, file editing, other model servers.
+8. For example: chat memory, model-chosen tools, an Agent loop, file editing, remote deployment or other model-server adapters. Streaming and Stop work today.
 
 ---
 
@@ -670,6 +734,9 @@ You can check this in the code. The adapter's request in `ollama.py` has `model`
 | API | The addresses and rules for asking a program to do something |
 | HTTP | The request-and-response rules programs use to talk |
 | JSON | A text format for data |
+| SSE | Named events sent over one open HTTP response |
+| Streaming | Showing pieces of an answer before the whole answer is ready |
+| Cancellation | Asking active work to stop; transport closure is not proof of GPU-stop timing |
 | localhost | `127.0.0.1`, meaning "this computer only" |
 | Port | A number that picks one program on a computer |
 | LLM | A model that predicts text |

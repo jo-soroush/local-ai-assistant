@@ -15,6 +15,16 @@
 
 **C07/MS-01: CLOSED — Owner-approved, 2026-11-27.** The owner reports final independent Claude PASS and confirms every mandatory MS-01 criterion is satisfied under approved C07-REV-GUI-01, including the automated regression correction. This supersedes earlier BLOCKED/pending assessments; their original evidence remains historical. G01–G11 remain UNVERIFIED and mandatory before MS-11/V1 closure, any pilot or organizational deployment. MS-00 remains closed. The project remains personally owned, the Master Plan owner-adopted, and CI mandatory for V1. MS-02 and later development remain unauthorized. See [closure record](../VERIFICATION.md#11-c07ms-01-closure-2026-11-27).
 
+## RISE team integration applicability — draft
+
+**Historical/current applicability.** Original 2026-11-16 source assessments, examples and diagrams below are historical, not fresh verification. Streaming/Stop and the bounded [C07 contract](../tasks/C07_TASK_CONTRACT.md) were completed under [owner-approved MS-01 closure, 2026-11-27](../VERIFICATION.md#11-c07ms-01-closure-2026-11-27); G01–G11 remain **UNVERIFIED** mandatory MS-11/V1 checks. The owner-adopted personal roadmap remains distinct from proposed §18: **DRAFT / NOT OWNER-ACCEPTED**, team governance inactive, all 30 cards **PLANNED / NOT AUTHORIZED**. Team interfaces remain proposed pending owner acceptance, T01 freeze and separate card GO; no organizational adoption, infrastructure access or deployment permission is inferred. Historical sequencing does not waive applicable security controls or acceptance criteria.
+
+**PLANNED / NOT AUTHORIZED.** The owner requests team development by John, Sahar and Philip. [Master Plan §18](00_MASTER_PLAN.md#18-rise-team-delivery-revision--draft) is the single proposed successor delivery/sequence; [team API v1](../contracts/RISE_TEAM_API_V1.md) owns shared interface details. Current proposed cards: [T03](../tasks/team/RISE-T03.md) · [T06](../tasks/team/RISE-T06.md) · [T07](../tasks/team/RISE-T07.md) · [T08](../tasks/team/RISE-T08.md) · [T09](../tasks/team/RISE-T09.md) · [T10](../tasks/team/RISE-T10.md) · [T12](../tasks/team/RISE-T12.md) · [T15](../tasks/team/RISE-T15.md).
+
+Keep legacy/C07 contracts unchanged; add distinct versioned conversation/agent/edit interfaces, authentication, operation policy, expiry/revocation, limits and safe correlation. All HTTP clients share validated endpoint/auth policy.
+
+The final test policy permits existing mocks/FakeProvider, real local-model development tests and actual RISE verification; no mock/local PASS establishes RISE compatibility. Assignments rotate per card, with separate human reviewer, independent Claude review and owner acceptance. None of those future reviews/acceptances is claimed here. The personal-project origin, source-only observations and older future work packages below remain historical input; their conflicting future order/scope is explicitly reconciled by §18, not a second active sequence. MS-00/MS-01 and G01–G11 remain as recorded.
+
 ## 1. Purpose and outcomes
 
 Provide a small, well-defined communication layer between the VS Code extension, the Python/FastAPI backend, and an owner-authorized local inference service. The layer must make long-running model requests understandable, cancellable, reliable, and—if the owner later authorizes gated network deployment—secure for internal users.
@@ -43,6 +53,8 @@ Provide a small, well-defined communication layer between the VS Code extension,
 ## 2. Historical planning baseline: architecture as originally reviewed
 
 ### 2.1 Observed implementation
+
+**Historical transport snapshot (2026-11-16).** The table and as-is flow below predate C07. Current chat also supports `/v1/chat/stream`, bounded SSE and Stop/disconnect cleanup under the [frozen C07 contract](../tasks/C07_TASK_CONTRACT.md); closure does not imply GPU-end timing or G01–G11 verification.
 
 | Area | Current observation | Evidence to recheck |
 |---|---|---|
@@ -151,6 +163,8 @@ Content-Type: application/json
 This example shows the *shape*, not a verified exact schema. Keep current field constraints and names when implementing; do not widen the accepted context or tool payloads silently.
 
 ### 4.1.4 Event contract candidate
+
+**Historical, non-normative illustration:** neither this candidate table nor its framing example defines the completed C07 wire format. C07 uses its frozen `version:1` envelope (`start`, `token`, `done`, `error`); proposed new conversation/Agent routes use one distinct [shared team envelope](../contracts/RISE_TEAM_API_V1.md#shared-team-stream-envelope-v1), including its applicable event subsets. That proposal awaits acceptance/T01 freeze. Do not mix the examples into either parser or change C07 compatibility.
 
 | Event | Fields | Meaning |
 |---|---|---|
@@ -300,6 +314,8 @@ Make connection problems diagnosable and prevent unsafe failovers or accidental 
 
 ## 8. Subsystem 4.5 — Concurrency & Queue Management
 
+**Proposed team scope:** the stage/queue ideas below are historical options, not a finalized general inference queue. The [team numeric limits](../contracts/RISE_TEAM_API_V1.md#proposed-numeric-limits) separately bound Agent runs and single-worker admission; T10 owns readiness/admission, with actual capacity evidence in T23. Limits remain proposals subject to T01 freeze and profile clamps; a queue needs its separate D-15 need/policy decision and authorization. C07 already supplies one active request per view, not a backend fair queue.
+
 ### 8.1 Goal
 
 Avoid GPU overload and misleading timeouts while preserving fair access when multiple users share an owner-authorized server.
@@ -437,6 +453,8 @@ Collect enough performance and failure data to debug the pilot **without** colle
 ---
 
 ## 12. Delivery roadmap: AC-P0 through AC-P7
+
+**Historical section packages.** AC-P0–AC-P7 and their original dependency/priority labels are retained as planning history, not a second active roadmap or implementation GO. Proposed team scheduling uses [Master Plan §18](00_MASTER_PLAN.md#18-rise-team-delivery-revision--draft) and T03, T06, T07, T08, T09, T10, T12 and T15 (linked above), with separate owner authorization and the existing acceptance/security gates. Recorded MS-00/MS-01 completion is not reopened, and unrelated packages are not declared complete.
 
 > **P0 / P1 in subsection tables represent priority; AC-P0…AC-P7 below are delivery milestones.** Milestones are sequenced for dependency management, not necessarily calendar weeks.
 

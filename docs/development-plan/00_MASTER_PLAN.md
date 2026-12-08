@@ -3,12 +3,14 @@
 **Document ID:** RISE-MASTER-00
 **Version:** 1.0 (planning baseline)
 **Date:** 2026-11-16
-**Status:** Owner-adopted working development roadmap for an independent personal project. Not an implementation record or organizational approval.
+**Status:** Existing owner-adopted baseline retained. Independent Claude review is complete and returned **PASS**, as reported by the owner. Master Plan §18 and the proposed team-development baseline remain **DRAFT / NOT OWNER-ACCEPTED**; team governance is inactive, and all new cards remain **PLANNED / NOT AUTHORIZED**. Documentation work only; no future card is authorized.
 **Consolidates:** `01_USER_INTERFACE.md` … `09_OPERATIONS_RELIABILITY.md` (this directory)
 **Original planning pass (2026-11-16), prepared by:** Claude Code, read-only analysis. No source file was modified, no dependency installed, no test or application run, no network request made. The only file written is this one.
-**Personal ownership and adopted roadmap — owner decision.** This is an independently developed, personally owned Local AI Coding Assistant, not an official RISE project, product, sponsored initiative or organizationally approved development effort. It is distinct from the separate Personal AI Coding Agent project. The owner has final roadmap authority and adopts this Master Plan as the working development roadmap, subject to the existing card contracts, tests, independent review and safety gates. Adoption is planning authority, not blanket implementation authorization. **CI/MS-CI is mandatory for V1 completion**, although its runner decision and implementation authorization remain separate and it is not started here. No RISE infrastructure or policy has been adopted for personal development. RISE-specific organizational requirements below apply only if future RISE adoption/deployment is proposed, in addition to the project’s unchanged technical gates. Existing RISE-branded titles, paths, package/UI names and identifiers are retained pending a separate owner naming decision.
+**Origin and adopted baseline — historical owner decision.** This is an independently developed, personally owned Local AI Coding Assistant, not an official RISE project, product, sponsored initiative or organizationally approved development effort. It is distinct from the separate Personal AI Coding Agent project. The owner has final roadmap authority and adopts this Master Plan as the working development roadmap, subject to the existing card contracts, tests, independent review and safety gates. Adoption is planning authority, not blanket implementation authorization. **CI/MS-CI is mandatory for V1 completion**, although its runner decision and implementation authorization remain separate and it is not started here. No RISE infrastructure or policy has been adopted for personal development. RISE-specific organizational requirements below apply only if future RISE adoption/deployment is proposed, in addition to the project’s unchanged technical gates. Existing RISE-branded titles, paths, package/UI names and identifiers are retained pending a separate owner naming decision.
 
 **C07/MS-01: CLOSED — Owner-approved, 2026-11-27.** The owner reports final independent Claude PASS and confirms every mandatory MS-01 criterion is satisfied under approved C07-REV-GUI-01, including the automated regression correction. This supersedes earlier BLOCKED/pending assessments; their original evidence remains historical. G01–G11 remain UNVERIFIED and mandatory before MS-11/V1 closure, any pilot or organizational deployment. MS-00 remains closed. The project remains personally owned, the Master Plan owner-adopted, and CI mandatory for V1. MS-02 and later development remain unauthorized. See [closure record](../VERIFICATION.md#11-c07ms-01-closure-2026-11-27).
+**Current planning authority — RISE team transition.** The owner’s “RISE Team Development Plan Integration” request authorizes documentation-only preparation for John, Sahar and Philip. This evolves the same repository; it is not the separate Personal AI Coding Agent project. [Section 18](#18-rise-team-delivery-revision--draft) is the integrated proposed first RISE release/backlog, not a second Master Plan. The original owner-adopted roadmap, historical personal-project statements, source-only observations and milestone IDs are retained below. Where older future scope/order conflicts, §18 explicitly identifies the proposed successor; it does not retroactively alter approved evidence or authorize implementation. Actual organizational/data/infrastructure approval and ownership/IP decisions are not inferred. No code, tests, CI workflow or runtime configuration changes accompany this planning draft.
+
 ### How to read the evidence labels
 
 | Label | Meaning |
@@ -96,11 +98,13 @@
 | C-08 | Workflow: **Codex implements and tests; Claude Code independently reviews code, security, and architecture read-only; the owner gives final approval and makes milestone decisions for each card; stop after each card.** Each MS-xx milestone requires separate, explicit project-owner authorization before implementation. Approval of a C01–C06 card does not authorize an MS-xx milestone, and vice versa. | `AGENTS.md`; `CLAUDE.md` |
 | C-09 | The prototype constraints in the cards doc (loopback only, no authentication platform, no streaming/queues) stay in force until the owner approves the Enterprise track. | Cards doc §1, §5 |
 
+**C-08 governance applicability:** The original C-08 row remains verbatim historical/current baseline authority. The team governance revision in §18 is proposed and becomes effective only after explicit owner acceptance of §18, followed by separate card authorizations; it does not retroactively change completed-card governance.
+
 **C-01 historical wording and current applicability:** The C-01 row and its 2026-11-16 provenance are retained verbatim. The owner’s subsequent personal-ownership clarification establishes owner-authorized local/on-premises inference for personal development; RISE-controlled infrastructure is a conditional future adoption requirement. The no-cloud-AI constraint is unchanged. This applicability note does not rewrite the original historical requirement.
 
 **Recorded bounded C-09 authorization:** The [C07 contract](../tasks/C07_TASK_CONTRACT.md) records the owner’s exception only for V1 streaming/cancellation. The original C-09 requirement above is preserved; other constraints and the Enterprise gates remain unchanged.
 
-Current tracking at inspected HEAD `15a4509`: `CLAUDE.md`, `AGENTS.md`, `RISE_LOCAL_AI_ASSISTANT_6_CARDS.md` and `harness/` are tracked. Ignore patterns do not override tracked status. The separate `RISE_V1_DEVELOPMENT_CARDS_DRAFT.md` remains untracked and is protected by private recovery copies; no tracking change is made here.
+Current tracking at inspected HEAD `7a6c0aa6c280f279dfeb192b247992f3c1761e02`: `CLAUDE.md`, `AGENTS.md`, `RISE_LOCAL_AI_ASSISTANT_6_CARDS.md` and `harness/` are tracked, as they were at the earlier `15a4509` inspection. Ignore patterns do not override tracked status. The owner-authorized FA-13 configuration correction removes the obsolete governance ignore patterns and retains ignores for generated/private/local files; no files are staged. The separate `RISE_V1_DEVELOPMENT_CARDS_DRAFT.md` remains untracked and is protected by private recovery copies; no tracking change is made here.
 
 ### 3.2 Architecture rules adopted by this plan [P]
 
@@ -363,6 +367,8 @@ flowchart LR
 
 ## 7. Cross-Section Dependencies
 
+**Team applicability:** This section preserves the previous allocation and detailed technical requirements. The proposed first RISE release, split-card dependencies and changed allocations are in [§18](#18-rise-team-delivery-revision--draft). Original V1/V2/Enterprise labels are not erased; they are not competing current team delivery sequences. Unchanged security/acceptance obligations still apply.
+
 ### 7.1 Milestone dependency graph
 
 ```mermaid
@@ -554,6 +560,8 @@ See Section 15. In short: inference engine and models, topology, identity, TLS, 
 
 ## 9. V1 Scope — Useful AI Coding Assistant
 
+**Team applicability:** This section preserves the previous allocation and detailed technical requirements. The proposed first RISE release, split-card dependencies and changed allocations are in [§18](#18-rise-team-delivery-revision--draft). Original V1/V2/Enterprise labels are not erased; they are not competing current team delivery sequences. Unchanged security/acceptance obligations still apply.
+
 **Definition.** A local, single-user assistant that a developer can rely on for chat, follow-up questions and reviewed single-file edits. Personally owned; not an official or sponsored RISE project. Any future RISE adoption needs separate organizational approval.
 
 ### 9.1 In scope
@@ -648,6 +656,8 @@ This index supplements, rather than replaces, §6.2 and each milestone's accepta
 
 ## 10. V2 Scope — Controlled Coding Agent
 
+**Team applicability:** This section preserves the previous allocation and detailed technical requirements. The proposed first RISE release, split-card dependencies and changed allocations are in [§18](#18-rise-team-delivery-revision--draft). Original V1/V2/Enterprise labels are not erased; they are not competing current team delivery sequences. Unchanged security/acceptance obligations still apply.
+
 **Entry condition.** MS-12 returns **GO** or **LIMITED GO** on the owner-approved model, against thresholds the owner fixed **before** the run (D-11). A NO-GO result ends V2. The product then stays a chat-and-reviewed-edit assistant.
 
 | Capability | CAP | Milestone |
@@ -669,6 +679,8 @@ This index supplements, rather than replaces, §6.2 and each milestone's accepta
 ---
 
 ## 11. Enterprise Deployment Requirements
+
+**Team applicability:** This section preserves the previous allocation and detailed technical requirements. The proposed first RISE release, split-card dependencies and changed allocations are in [§18](#18-rise-team-delivery-revision--draft). Original V1/V2/Enterprise labels are not erased; they are not competing current team delivery sequences. Unchanged security/acceptance obligations still apply.
 
 These are future gated deployment requirements, not adopted organizational infrastructure or permission for network exposure. The personal project owner decides whether to pursue this track. RISE-specific identity, PKI, data-policy and organizational acceptance requirements apply only if RISE adoption is proposed; they do not govern ordinary personal development. All technical gates below still apply to any deployment in scope.
 
@@ -703,7 +715,11 @@ These are future gated deployment requirements, not adopted organizational infra
 
 ## 12. Prioritized Development Milestones
 
+**Team applicability:** This section preserves the previous allocation and detailed technical requirements. The proposed first RISE release, split-card dependencies and changed allocations are in [§18](#18-rise-team-delivery-revision--draft). Original V1/V2/Enterprise labels are not erased; they are not competing current team delivery sequences. Unchanged security/acceptance obligations still apply.
+
 **Common rules.** Each milestone is one card, numbered C07 and up in order of approval. It is approved by the owner, implemented and tested by Codex, independently reviewed for code, security, and architecture read-only by Claude Code, and then stopped (C-08). No estimates are given because none are evidence-based.
+
+**Prospective team rule — inactive until explicit owner acceptance of §18.** The original C-08/implementation rule above is retained for baseline governance. Only after that acceptance may future milestones split into bounded RISE-Txx cards with one accountable human implementer, distinct human reviewer and additional independent Claude review, rotating domains and parallel independent cards. Every card still requires separate owner GO; contract acceptance alone does not authorize implementation.
 
 **DoD-Common** (applies to every milestone, in addition to its own Definition of Done):
 1. The scope summary, files changed, commands run and **actual** results (pass/fail/skip counts) are reported.
@@ -1024,6 +1040,8 @@ Severity assumes the system as planned. "Basis": V = verified in source, I = inf
 
 **Historical requirements** C-01…C-09 remain in Section 3.1 with their original provenance and current applicability notes. D-01…D-23 are owner decisions for the personal project; adopted portions and open particulars are distinguished below. RISE-specific decisions apply only to proposed adoption. "Blocks" identifies the affected stage, not blanket permission to start work.
 
+**Prospective team applicability:** the original entries/defaults below remain historical planning context; proposed team delivery and its decision gates are in [§18.8](#188-decisions-external-blockers-and-release-gates), pending owner acceptance. D-11's former V2-only allocation is proposed to become required first-team-release read-only Agent evaluation/approval policy (T14/T15/T17/T23), with the mandatory target NO-GO gate retained. D-18's GitHub reference remains the inspected remote fact; the proposed GitLab hosting/migration/runner decision belongs to T02, not an already completed migration. D-20 runtime model-list/switching UI remains deferred (CAP-43); configurable provider/model selection in T06 is distinct. D-21 leaves the actual RISE runtime undecided; a vLLM/alternative-runtime switch remains conditional and separately authorized, not an Ollama-only final target. None of these prospective interpretations records owner acceptance or changes historical decisions.
+
 **Stage-specific decision dependencies:** D-01/D-11 are required before MS-12 model evaluation; D-06/D-07 govern affected MS-03 context behavior; D-12 must be decided for the MS-03 secret-policy disposition. D-08 governs MS-09 target-policy work; D-07/D-09 govern MS-10 apply semantics. D-10 is required for the MS-06 final GO/fallback decision and dependent MS-07 scope, not a reason to repeat completed baseline measurements. D-18 placement governs MS-CI. D-13 governs diagnostics policy/retention beyond approved safe defaults; no persistent logging is enabled by a default. Deployment/claim decisions retain their stated gates; no owner decision is inferred from a technical dependency.
 
 | ID | Decision | Status | Default until decided | Blocks | Raised by |
@@ -1100,6 +1118,220 @@ Severity assumes the system as planned. "Basis": V = verified in source, I = inf
 | 09 | `docs/development-plan/09_OPERATIONS_RELIABILITY.md` | §6 (CAP-55…62), §8 (CONF-01, CONF-10), MS-00, MS-02, MS-CI, MS-E2…MS-E5 |
 
 **Other references:** `docs/ARCHITECTURE.md`, `docs/LIMITATIONS.md`, `docs/VERIFICATION.md`, `RISE_LOCAL_AI_ASSISTANT_6_CARDS.md`, `AGENTS.md` and `CLAUDE.md` (tracked at inspected HEAD; the separate V1 draft is untracked).
+
+---
+
+## 18. RISE team delivery revision — DRAFT
+
+**Status: PLANNED / NOT AUTHORIZED.** The owner authorizes preparation of this documentation, not acceptance of these changes or implementation of any card. Independent Claude review is complete and returned **PASS**, as reported by the owner. Master Plan §18 and the proposed team-development baseline remain **DRAFT / NOT OWNER-ACCEPTED**; team governance is inactive, and all new cards remain **PLANNED / NOT AUTHORIZED**. Baseline HEAD: `7a6c0aa6c280f279dfeb192b247992f3c1761e02`. The approved final testing decision uses mocks/FakeProvider, our real local model and the actual RISE server; this is the actual owner testing decision in the team integration request; historical results retain their original scope.
+
+### 18.1 Preserved baseline and first-release scope
+
+C01–C07 implementation/evidence and MS-00/MS-01 closure remain intact; see [verification §11](../VERIFICATION.md#11-c07ms-01-closure-2026-11-27). Source confirms `/health`, `/v1/model-info`, `/v1/chat`, `/v1/chat/stream`, bounded SSE/Stop, context/attachment guards, protected read/name search and an Ollama adapter. The provider factory is still hard-coded; structured tools, auth/policy, host history, edits, readiness/admission and CI remain missing. Historical records report Python 156 passed and later TypeScript 139/typecheck success; none are freshly rerun or RISE verification. G01–G11 remain UNVERIFIED under the [approved amendment](../tasks/C07_CLOSURE_AMENDMENT_PROPOSED.md) and [execution instructions](../VERIFICATION.md#12-pending-g01g11-manual-gui-execution).
+
+The proposed first RISE release requires: existing chat/stream/Stop; individual authentication/token lifecycle; server-enforced project/tool permissions; secure remote transport and user/project/session isolation; New Chat, bounded history and context; read-only bounded agent with structured tools, protected listing/read/content search and Activity UI; manual single-file proposal/diff/Apply/Reject/Undo; safe diagnostics/readiness/admission; GitLab CI; actual RISE compatibility, GX10/multi-user performance, operational/security/integration verification. These requirements move the applicable former V2/Enterprise slices into required team delivery, not a new unapproved product implementation.
+
+Conditional, excluded from this first release: automatic agent editing, agent-triggered tests, shell/commands, new/multi-file edits, web search/egress, transcript persistence, RAG/vector databases, and a switch to vLLM/another runtime. A new runtime is considered only when selected/justified and separately authorized; retaining an adapter seam does not approve any runtime. Fine-tuning, queues, background agents and additional infrastructure remain out of scope absent demonstrated need and separate approval.
+
+### 18.2 Architecture and shared contracts
+
+Preserve Extension → FastAPI → Provider Adapter → Inference Server. [Architecture](../ARCHITECTURE.md#proposed-rise-team-responsibilities) describes proposed responsibilities; [RISE team API v1](../contracts/RISE_TEAM_API_V1.md) is the sole draft cross-component contract. Both are unimplemented proposals. Extension host owns the bounded agent controller and local tools; backend owns authenticated project policy, per-operation permission and bounded run/resource accounting, not a second orchestration loop. No backend developer-filesystem access. Manual native write approval remains local and cannot be granted by model text, server policy or a webview message.
+
+**Prospective revisions to A-03, A-04 and CMPLX-09 (effective only after owner acceptance):** A-03's stateless-backend rule continues for conversation orchestration/transcripts, which stay in host memory. Its narrowly scoped exception permits backend-owned, bounded, short-lived per-run tool observation/correlation state: at most four ordered call/result records, 96 KiB/run, 300 s lifetime, purge on terminal/invalidation/expiry, no database or durable recovery. The host remains the only Agent Engine. CMPLX-09's original rejection of wire session/step IDs is retained historically; new team routes require the contract's session/run/turn/call/sequence bindings for isolation and replay prevention, without adding arbitrary task IDs or changing legacy C07. A-04 means one common versioned envelope for new conversation and Agent streams with discriminated applicable event subsets, one neutral provider interface (protocol differences confined to adapters), one budget policy and one file-safety policy. Frozen C07 remains an explicitly separate compatibility protocol, never implicitly widened.
+
+Keep C07 chat payloads/events/bounds frozen; new conversation/Agent routes use the [shared team stream envelope](../contracts/RISE_TEAM_API_V1.md#shared-team-stream-envelope-v1). Provider selection/model/endpoint/transport are configurable for supported adapters; identical protocol plus validated semantic capabilities should need configuration only. Different protocols stay inside isolated adapters. Retain generate/stream compatibility; add only justified capability/readiness/counting/structured-turn types. Supported/unsupported/unknown capability claims identify model/runtime/profile and mock/local/RISE evidence. Unknown required capability disables the operation; no Qwen/Ollama assumption, silent fallback or universal framework. Route/type implementation ownership is recorded once in the [contract ownership map](../contracts/RISE_TEAM_API_V1.md#route-and-contract-ownership).
+
+### 18.3 Testing and evidence
+
+| Tier | Purpose | Acceptance boundary |
+|---|---|---|
+| Deterministic mocks/FakeProvider | Schemas, permissions, parser, lifecycle, injected faults, budgeting, file/write safeguards and regression | Preserve existing tests/evidence. PASS establishes only executed cases, not real-model or RISE behavior. |
+| Real local model | Development integration, streaming/cutoff, tool/edit evaluation, context, cancellation and recovery on our installed approved model | Record actual model/runtime/digest/build/configuration; local GO is scoped to development, never RISE GO. No silent download. |
+| Actual RISE model/server | Compatibility, capabilities, auth/TLS/security, context, tool/edit behavior, GX10 timing/cancellation, isolation/concurrency and release | Required real evidence at T11b/T23/T24/T26/T27. No mock/local substitute. Missing access blocks the affected gate; independent work may proceed. |
+
+Every card records exact commands/cwd, environment, counts/failures/skips, tested source/package/profile identity, observation method, tier and limits. Model-independent work need not wait for RISE. Applicable original tests, §9.5 L-01–L-09, §13 quality/security requirements and independent review remain mandatory; splitting a card does not waive them. RISE-specific data/endpoint permissions are separate from test authorization. A model lacking a capability is unsupported for that profile, not proof every server lacks it. T14 scoring/local evaluation can proceed independently; its actual RISE runs conditionally require T11b and may supply the real profile GO used by T15/T17/T19. T23/T24 still require complete RISE evidence. No mock substitutes for this gate. No application tests, model contacts or services are authorized by this documentation task.
+
+**Extension manifest authority:** [vscode-extension/package.json](../../vscode-extension/package.json) and its adjacent lockfile are authoritative for extension dependencies/scripts and future T02 CI; run extension commands from `vscode-extension/`. The root `package.json` is retained as a separate npm scaffold/tooling manifest: its test script is a placeholder, with no root application entry or TypeScript build configuration. The owner-authorized FA-13 correction removes only its unused `@types/vscode ^1.144.0` declaration and matching lock entry. The extension stays at `~1.140.0` typings and engine `^1.141.0`, with no version upgrade or new package installation. Existing unused root-installed typings are not extension dependencies. D-23/CI review still governs supported-runtime/GUI evidence; compilation and automated tests alone do not prove every supported VS Code environment.
+
+### 18.4 Capability-to-card traceability
+
+This current static/planned map supplements the historical 62-capability inventory. CAP-63 adds server project policy; existing capabilities are extended, not duplicated. Source-confirmed means read in source, not a new runtime PASS. All referenced team cards remain planned.
+
+| Requirement | Baseline | Existing CAP / implementation | Proposed delivery cards |
+|---|---|---|---|
+| Chat, bounded streaming, Stop/cutoff/stale suppression | Existing | CAP-01–06/10/40; C01–C07 | Preserve; T03/T10/T11b/T24 verify new integration |
+| Selected/whole-file context and attachment safeguards | Existing; team semantics partial | CAP-15–17/19/21/22; C04/C05 | T04/T12/T24 |
+| Filename discovery and protected file reads | Existing; model router missing | CAP-15/17/35 | T13 |
+| Individual authentication, generation, expiry, rotation/revocation | Missing | CAP-48/50 | T07/T09/T23 |
+| Project membership/access levels/tool permissions | Missing | CAP-63 (new); CAP-35/48 | T08/T13/T15/T23 |
+| TLS, remote endpoint/startup/credential protection | Missing | CAP-49/50 | T09/T11b |
+| User/project/session isolation and safe audit | Missing | CAP-48/52/54 | T05/T08/T12/T23/T24 |
+| New Chat and in-memory session lifecycle | Missing | CAP-23/26/10 | T05 |
+| Multi-turn history, context limits/budgeting | Missing beyond single-turn preflight | CAP-24/25/39/41/22 | T06/T12 |
+| Provider/model/server selection, neutral capabilities | Partial adapter seam only | CAP-39–42/46 | T06/T11a/T11b/T14/T23 |
+| Structured tool-call/result protocol | Missing | CAP-35/39/02 | T15 |
+| Bounded content search | Missing; promoted from optional B-1 | CAP-18 | T28 |
+| Bounded agent, cancellation/recovery and outcomes | Missing beyond per-request lifecycle | CAP-36/37/61 | T16/T17 |
+| Visible agent steps/permissions/results/errors | Missing beyond chat status | CAP-14/10/11 | T18/T24 |
+| Edit generation/patch validation, no writes | Missing | CAP-29/30/45 | T14/T19 |
+| Complete native VS Code diff | Missing | CAP-31 | T20 |
+| Explicit Apply/Reject, state checks/Undo | Missing | CAP-32–34/47/54 | T21/T22 |
+| Structured private diagnostics, timing/correlation | Partial request IDs/error log | CAP-57/51/06 | T03; later feature cards/T24 |
+| Readiness and bounded concurrency/admission | Missing beyond liveness/timeouts | CAP-07/08/13 | T10/T23 |
+| Model/runtime inventory, licences, approval roles and exceptions | Missing | CAP-53 | T01/T11a/T26/T27 |
+| Alternative runtime switch (including vLLM experiments) | Conditional, not an initial-release permission | CAP-44 | Separate owner D-01/D-21 decision; T11b only if an approved target actually requires its protocol |
+| GitLab CI, dependency audit and reviewed MRs | Missing | CAP-56 | T02; every card’s harness evidence |
+| GX10 compatibility, performance/multi-user operation | Unverified/missing | CAP-42/46/48/52/58 | T11a/T11b/T23/T26 |
+| Security/integration/operational release verification | Historical baseline only | CAP-47/54–61/12 | T24/T25/T26/T27 |
+| G01–G11 transferred manual GUI obligations | All UNVERIFIED | CAP-12/61; C07-REV-GUI-01 | T25; T27 checks continued applicability |
+
+Explicit classifications for capabilities outside the required team backlog, using the existing inventory/acceptance definitions in §§6.1–6.2:
+
+| Capability | Team classification / boundary | Traceability / decision gate |
+|---|---|---|
+| CAP-09 — Bounded fair queue | Conditional evaluation; excluded from initial implementation. Fail-fast admission is not a queue. | D-15 / MS-E3; T10/T23 measure admission/capacity only. Queue work needs demonstrated need and separate owner authorization. |
+| CAP-20 — Context ranking and suggestions | Deferred (watch); no automatic context inclusion. | Depends on CAP-18; no delivery card unless demonstrated need and separately approved scope. |
+| CAP-27 — Opt-in conversation persistence | Deferred (evaluate), off by default; excluded from first team release. | D-14 and G-PERSIST before separately authorized storage work; T05/T12 remain in-memory. |
+| CAP-28 — Semantic or long-term memory | Excluded / not planned (avoid). | No card; no implicit RAG/vector database or memory store. |
+| CAP-38 — Task planning | Deferred (watch); beyond the bounded next-step Agent loop. | CAP-37 prerequisite; no card absent demonstrated need and separate authorization. |
+| CAP-43 — Runtime model switching and model list | Deferred (watch); excluded from initial UI. | CAP-42 / D-20; T06 configuration/profile selection does not implement a runtime model picker. |
+| CAP-62 — Monitoring infrastructure (metrics stack, alerts, GPU) | Deferred (watch), until scale justifies it. | CAP-57 prerequisite; T03 private diagnostics and T23 capacity evidence do not authorize a monitoring stack or hosted telemetry. |
+
+**CAP-63 acceptance definition (proposed):** server derives principal from valid credentials and enforces project membership plus operation/tool capability on every route/run/turn/result; unknown identity/project/action is denied. Policies are versioned, bounded and cannot widen local protected-file or native-write restrictions. Negative evidence covers forged identity, unauthorized project/tool/target, stale/revoked policy and cross-user/project/session/run/result replay, with zero unauthorized operations and zero sensitive response/log disclosure. T08 implements the policy matrix, T13/T15 consume it, T23 verifies actual-target isolation, and T27 requires independently reviewed evidence; the capability is not implemented by this plan.
+
+### 18.5 Complete required backlog and dependencies
+
+IDs below abbreviate RISE-Txx. They are unique stable planning references, not final C-number approval order. Each linked card supplies scope, permitted paths, acceptance/tests/security/DoD, dependencies and external decisions. T11 is a retained split parent, not a third unit: T11a discovery and T11b adapter integration replace its broad implementation work. There are 29 active planned work units plus the retained parent; no unrelated IDs are renumbered. All implementer/reviewer assignments are provisional. S/M/L are relative review/coordination complexity, not time estimates.
+
+| Card | Purpose | Existing milestone mapping | Requires cards | Primary / human reviewer | Size |
+|---|---|---|---|---|---|
+| [T01](../tasks/team/RISE-T01.md) | Team contracts and decision readiness | Cross-cutting | none | Sahar / Philip | M |
+| [T02](../tasks/team/RISE-T02.md) | GitLab CI and reviewed merge-request gates | MS-CI | T01 | Sahar / John | L |
+| [T03](../tasks/team/RISE-T03.md) | Privacy-preserving diagnostic foundation | MS-02 diagnostic slice | T01 | John / Sahar | L |
+| [T04](../tasks/team/RISE-T04.md) | Context policy and protected-read regression | MS-03 | T01 | Philip / Sahar | M |
+| [T05](../tasks/team/RISE-T05.md) | Host-owned sessions and New Chat | MS-04 | T01 | Philip / John | M |
+| [T06](../tasks/team/RISE-T06.md) | Provider selection and capability foundation | CAP-39/41/42; MS-E1 portability slice | T01 | John / Philip | M |
+| [T07](../tasks/team/RISE-T07.md) | Individual credentials and backend token lifecycle | MS-E1 identity slice | T01, T03 | Philip / John | L |
+| [T08](../tasks/team/RISE-T08.md) | Server-enforced project and tool policy | CAP-63 new project policy; MS-E1/MS-E4 | T01, T03, T07, T10 | Sahar / Philip | L |
+| [T09](../tasks/team/RISE-T09.md) | Secure client and gated remote transport | MS-E1 G-REMOTE | T03, T04, T06, T07, T08 | John / Sahar | L |
+| [T10](../tasks/team/RISE-T10.md) | Readiness and bounded admission | MS-02 readiness/admission slice | T03, T06 | Sahar / John | M |
+| [T11](../tasks/team/RISE-T11.md) | Retained split parent: RISE discovery and adapter integration (aggregate only) | MS-E1 provider slice; CAP-39/42/46 | T11a, T11b | Philip / Sahar | L |
+| [T11a](../tasks/team/RISE-T11a.md) | RISE target discovery | MS-E0/MS-E1 target-discovery slice; CAP-39/42/46/53 facts | T01 | John / Philip | M |
+| [T11b](../tasks/team/RISE-T11b.md) | RISE adapter integration | MS-E1 provider slice; CAP-39/42/46 | T06, T09, T10, T11a | Philip / Sahar | L |
+| [T12](../tasks/team/RISE-T12.md) | Multi-turn history and context budgeting | MS-05 | T04, T05, T06, T08 | John / Philip | L |
+| [T13](../tasks/team/RISE-T13.md) | Protected agent tool registry and file listing/reading | MS-13 model-independent slice; CAP-15/17/35 | T04, T08 | Sahar / John | M |
+| [T14](../tasks/team/RISE-T14.md) | Real-model edit and tool capability evaluation | MS-06; MS-12 local-development slice | T06 | John / Sahar | L |
+| [T15](../tasks/team/RISE-T15.md) | Neutral structured tool turns and agent transport | MS-13 model-dependent slice | T03, T06, T08, T12, T13, T14 | Philip / John | L |
+| [T16](../tasks/team/RISE-T16.md) | Bounded agent lifecycle kernel | MS-14 model-independent slice | T01, T05, T13 | John / Philip | M |
+| [T17](../tasks/team/RISE-T17.md) | Read-only agent integration and recovery | MS-14 integration slice | T10, T12, T15, T16, T28 | Sahar / Philip | L |
+| [T18](../tasks/team/RISE-T18.md) | Agent Activity UI and permission visibility | MS-15 read-only slice | T05, T16 | Philip / Sahar | M |
+| [T19](../tasks/team/RISE-T19.md) | Single-file proposal generation and patch validation | MS-07 | T03, T04, T05, T08, T14 | Sahar / John | L |
+| [T20](../tasks/team/RISE-T20.md) | Native diff preview without writes | MS-08 | T19 | John / Philip | M |
+| [T21](../tasks/team/RISE-T21.md) | Write-path security and permission gate | MS-09 G-WRITE | T08, T20 | Philip / Sahar | L |
+| [T22](../tasks/team/RISE-T22.md) | Explicit Apply Reject and verified Undo | MS-10 | T21 | Sahar / Philip | L |
+| [T23](../tasks/team/RISE-T23.md) | RISE tool compatibility multi-user isolation and capacity | MS-12 RISE slice; MS-E3/MS-E4 | T08, T10, T11b, T12, T17, T18 | John / Sahar | L |
+| [T24](../tasks/team/RISE-T24.md) | Integrated security and feature regression | MS-11/MS-16 integration verification | T02, T12, T18, T22, T23, T28 | Philip / John | L |
+| [T25](../tasks/team/RISE-T25.md) | Outstanding C07 G01–G11 manual verification | MS-11 transferred GUI gate | T01 | Sahar / John | L |
+| [T26](../tasks/team/RISE-T26.md) | GX10 operations deployment and rollback evidence | MS-E2/MS-E5 | T09, T11b, T23 | Philip / Sahar | L |
+| [T27](../tasks/team/RISE-T27.md) | First RISE release and pilot acceptance | MS-11/MS-16/MS-E6 release gate | T02, T24, T25, T26 | Sahar / Philip | L |
+| [T28](../tasks/team/RISE-T28.md) | Bounded content search through protected reads | CAP-18 promoted from optional backlog | T04, T08, T13 | John / Philip | M |
+
+**Conditional edge:** actual RISE evaluation inside T14 additionally requires T11b complete and access authorization; its scoring/local work does not. This conditional edge is also acyclic. A local profile lacking a capability does not veto an evaluated RISE profile.
+
+### 18.6 Reconciliation of every existing future card
+
+The untracked `RISE_V1_DEVELOPMENT_CARDS_DRAFT.md` retains its original card definitions and historical acceptance criteria, including stale C07 summaries and provisional C numbering. It is not byte-identical to the recovered pre-edit draft: the owner-authorized corrections add one opening current-status clarification and relabel the old `Current state` summary as historical; its remaining bytes are unchanged. See the [2026-12-07 recovery and comparison record](../../harness/docs/MIGRATION_MATRIX.md#historical-v1-draft-recovery-and-integrity-correction--2026-12-07) for provenance and before/after hashes. It is historical planning input, not current closure evidence. These new cards are explicit proposed successors, not silent replacement of that draft. No tracking change is authorized. C01–C07 and MS-00/MS-01 are KEEP — completed history unchanged.
+
+| Original draft / milestone | Decision | Successor and retained obligations |
+|---|---|---|
+| C07 / MS-01 | KEEP (completed) | Frozen contract/amendment and verification §11 govern; no new implementation card or reopened closure. |
+| C08 / MS-02 | SPLIT | T03 diagnostic foundation + T10 readiness/admission; feature-specific logging remains in later cards and T24. |
+| C09 / MS-03 | REVISE | T04; team identity/project sharing and source semantics added; original read guards retained. |
+| C10 / MS-04 | REVISE | T05; identity/project/endpoint resets added, no persistence. View-only disposal cancels work but retains host transcript for re-resolution; New Chat/logout/context identity change or extension deactivation clears it, explicitly revising the original MS-04 disposal assumption. |
+| C11 / MS-05 | REVISE | T12; neutral provider budgets and separate test tiers, original trim/privacy rules retained. |
+| C12 / MS-06 | SPLIT | T14 scoring/local evaluation (actual RISE evaluation also permitted after T11b), T11a target facts, T11b adapter profile and T23/T24 RISE tool/edit acceptance. No fake/local outcome becomes RISE evidence. |
+| C13 / MS-07 | REVISE | T19; neutral proposal protocol, local and RISE evidence separate, no writes. |
+| C14 / MS-08 | KEEP | T20 preserves native full diff/no-write acceptance. |
+| C15 / MS-09 | REVISE | T21 adds project/identity binding; refusing stub and written G-WRITE opening retained. |
+| C16 / MS-10 | KEEP | T22 guarded single-file explicit Apply/Reject/Undo; no agent-controlled/automatic edits. |
+| C17 / MS-11 | SPLIT | T24 integrated tests + T25 G01–G11 + T27 final release. CI remains mandatory; team scope requires remote/agent/isolation evidence, not the former local-only release label. |
+| C18 / MS-CI | REORDER | T02 starts early after contracts/runner approval; GitLab jobs + audits/MR evidence; no executable workflow added now. |
+| MS-12 | SPLIT | T14 evaluation/scoring needs T06, not T12; profile-specific real-model GO is local, or actual RISE after T11b; T23 complete target GO/limitations. Thresholds set before scoring. |
+| MS-13 | SPLIT | T13 protected registry + T15 tool transport; T28 content search joins at T17 integration, not as a T15 prerequisite. Remove blanket MS-11 dependency prospectively; explicit policy/budget/evaluation prerequisites replace it. |
+| MS-14 | SPLIT | T16 independent kernel + T17 model integration; read-only controller does not wait for editing. |
+| MS-15 | SPLIT | T18 read-only UI independent of MS-10. Any future agent edit must route through T21/T22 and separate authorized scope; not an initial automatic-edit feature. |
+| MS-16 | REVISE | T24 adversarial/integration and T27 release acceptance; no duplicate agent release bureaucracy. |
+| MS-E0 | REVISE | T01 planning/decision register and early T11a target discovery; no organizational/IP approval invented. |
+| MS-E1 | SPLIT | T06/T07/T08/T09/T11a/T11b portability/auth/policy/transport/discovery/compatibility; preserve G-REMOTE. |
+| MS-E2 | REVISE | T26 deploy/rollback, approved test environment only. |
+| MS-E3 | REVISE | T23 actual capacity/isolation; fail-fast cap first, queue only after separate demonstrated need. |
+| MS-E4 | REVISE | T08 policy + T23 isolation/audit; no payload logging. |
+| MS-E5 | REVISE | T26 operations/runbook; no speculative metrics stack. |
+| MS-E6 | REVISE | T27 explicit owner and applicable RISE acceptance for exact release snapshot. |
+
+No existing capability is replaced by a rebuild. Splits permit independently evidenced card closure; the mapped milestone remains incomplete until every applicable slice and original unchanged acceptance requirement is satisfied. Completion of a local-only slice never closes a RISE verification milestone.
+
+### 18.7 Scheduling and rotating responsibilities
+
+The proposed team workflow takes effect only after explicit owner acceptance of §18. Every card is PLANNED / NOT AUTHORIZED. “Ready” below means dependency-ready after owner authorization, not permission to start now. After §18 acceptance, one writer per card and a separate human reviewer; independent Claude review remains additional. Any developer can change any component within their card’s frozen scope. No permanent domain or shared-file ownership.
+
+| Dependency wave (not a time estimate) | John | Sahar | Philip |
+|---|---|---|---|
+| Contract preparation/acceptance | Contributes decisions/review | T01 primary | T01 reviewer |
+| First independent ready set after T01 | T03 diagnostics | T02 CI (runner approval needed) | T05 sessions |
+| Early external discovery opportunity | T11a if access/early contract permitted; otherwise T03 | Independent approved work/review | Independent approved work/review |
+| Next independent foundations | T06 portability | T25 baseline GUI only if separately authorized; otherwise review | T04 context policy |
+| After context/config/diagnostics | T14 local evaluation after T06; review | T10 readiness/admission/Host enforcement | T07 token lifecycle |
+| After T06; policy also waits for T07/T10 | T14 local evaluation if not already done; T12 not required | T08 project policy | Peer review/RISE access coordination; no fabricated ready implementation |
+| After policy | T12 history/budget or T09 secure client/transport (sequence shared files) | T13 protected registry | Review/prepare actual RISE task; T11a discovery may already be done; T11b still waits for T09/T10/T06 |
+| Protected registry/history/evaluated protocol ready | T28 content search | T19 proposals (real profile GO needed) | T15 tool transport can proceed alongside T28 |
+| Secure transport and discovery ready | Approved ready work/review | Approved ready work/review | T11b adapter integration; actual access needed |
+| Protected registry ready | T16 lifecycle kernel | Review/next-card preparation | Review/next-card preparation |
+| Kernel/protocol/search/proposals ready | T20 native diff | T17 joins T15 and T28 | T18 Activity UI |
+| Native diff/read-agent/UI ready | T23 actual RISE isolation/capacity | Review; T22 waits for T21 | T21 write-security gate |
+| Write gate/RISE measurements ready | Review/verification coordination | T22 guarded Apply (written G-WRITE needed) | T26 operations/rollback (T23 needed) |
+| Feature branches and external evidence ready | Peer review | T25 final GUI verification after T05/T18/T22; repeat affected variants | T24 integrated verification |
+| Final evidence ready | Owner decision only after independent dispositions | T27 release primary | T27 reviewer |
+
+Each primary has the separate reviewer listed in §18.5 plus independent Claude review. If John implements, both independent dispositions must be recorded before his owner acceptance; owner approval is not technical verification. T27 primary is provisionally Sahar, reviewer Philip, owner John; no permanent domain is assigned. Waves show one feasible rotation, not duration or guaranteed three-way concurrency. A missing external prerequisite delays only its card/dependents; swap an approved ready card or review work, never bypass a dependency. Early T25 checks provide identified baseline evidence only. Final T25 verification waits for relevant T05/T18/T22 UI changes and repeats affected G01–G11 variants on the final qualifying build; T27 requires applicable evidence for every variant before any pilot/release. Previously unverified scenarios remain UNVERIFIED until actually executed; planned work supplies no PASS. No manual GUI session is authorized here.
+
+Workload is rebalanced at each ready-set review using complexity, shared-file contention, external waits and reviewer capacity, not card count. T07/T09/T11b/T12/T15/T17/T19/T21–T27 are L-sized: freeze a narrow path list and reviewable acceptance slice; split further only by owner-approved revision, retaining parent acceptance. Do not assign John every integration activity: Philip leads sessions/provider transport/integrated tests/operations, Sahar leads CI/policy/read-agent/proposals/Apply, John handles different context/search/lifecycle/preview/verification work. All participate across domains, including testing/review; next release rotates primary domains again.
+
+For shared `main.py`, `schemas.py`, `extension.ts`, `webview.ts` and provider interfaces, the two affected cards name a temporary integrator (rotating; not a permanent owner), base SHA, merge order and consumed contract revision. Branch separation does not remove semantic conflicts. Repository Markdown cards and their accepted contract revisions are authoritative for technical scope and acceptance. Jira tracks assignment/status and dependency references/links, not competing scope; GitLab stores MR/diff/CI/review evidence; repository policy remains governance. No Jira issue or green pipeline alone authorizes a milestone. A changed MR head or dependency requires affected tests and re-review, preserving old findings/snapshots.
+
+After §18 acceptance, a separate card GO may explicitly authorize its assigned developer's implementation, tests, in-scope review corrections and commit/push **only to its named development branch** under policy §7. No default push, scope/risk acceptance, protected-branch merge or card acceptance is delegated. T05 may introduce only the bounded typed message-routing extraction specified in its card; T08 first creates `policy.ts`, T06 shared backend/wire types, T12 the common stream parser, and T15 its Agent subset. Coordinate these shared files by revision/merge order. T12/T19 now wait for T08 authorization infrastructure; T08 consumes T10 Host enforcement. Pure planning/evaluation is not permission to expose an unprotected route.
+
+### 18.8 Decisions, external blockers and release gates
+
+| Decision | Required by | Unresolved detail / default |
+|---|---|---|
+| D-01/D-16/D-21 | T11a/T11b/T23 | Actual RISE model/runtime/protocol/context/capacity unknown; local Ollama is only a development baseline. No runtime switch approved. |
+| D-02/D-04/D-05/D-22 | T11a access; T09/T11b/T26 implementation | Extension/backend/inference topology, CA/TLS termination, host/port/egress and permitted code/data; current loopback constraints stay until gated remote implementation. |
+| D-22 bounded authentication/policy exception — OPEN | Before T07/T08/T09 infrastructure implementation | Written owner decision must identify the C-09 no-authentication-platform exception, named cards, approved identity/policy mechanism, paths and loopback test scope. §18/T01 acceptance alone is insufficient and grants no unrestricted Enterprise capabilities. Remote use additionally needs topology/data/TLS approvals and written G-REMOTE. C07's historical exception remains streaming/cancellation only. |
+| D-03 / team identity | T07/T09 | Existing organizational issuer vs approved opaque token registry; operator issuance, lifetimes/revocation latency, active-run expiry and multi-worker consistency. |
+| CAP-63 policy | T08/T13 | Project membership authority, role-to-operation map and read consent. Unknown membership/action denied; policy never grants native Apply. |
+| D-06/D-07/D-12 | T04/T12/T19/T22 | Context default/source, dirty buffers, secret-policy disposition; remote sharing must be visible/intentional. |
+| D-08/D-09/D-10/D-11 | T14/T19/T21/T22/T23 | Allowed targets, save semantics, edit/tool thresholds and permission granularity. Buffer-only manual apply proposed; thresholds fixed before evaluation. |
+| D-13 | T03/T23/T26 | Diagnostic access/retention and permitted opaque principal/project fields. No content/paths/transcripts/tokens; persistent logs off absent approval. |
+| D-15 | T10/T23 | Global/per-user capacity and worker topology; fail-fast single-worker first, no queue or distributed-limit guarantee. |
+| D-17/D-23 | T04/T18/T24/T25 | Supported platforms/remote extension-host behavior and accessibility target; existing macOS evidence does not establish GX10/Linux/Windows support. |
+| D-18 | T02 | GitLab hosting/history-preserving migration, approved runners, dependency-audit access, protected credentials/artifacts and MR integration rules. |
+| D-19 / contribution and ownership/data authority | T01 register; affected contributions/T26/T27 | Before affected contributions, record confirmed applicable contribution/licence/ownership arrangements or an explicit unresolved gate; no invented agreement/licence/legal or RISE approval. Independent documentation planning and unrelated preparation are not blocked. Owner approves roadmap/cards; name RISE security/infrastructure/data approvers when actually supplied. Prior personal origin retained; no legal/IP/publication assertion. |
+| D-24 external developer-AI data boundary — PENDING | T01 register; before any affected disclosure/review | Applicable data owner and RISE policy must approve permitted classifications and destinations for Codex, Claude and other external developer AI, including content/metadata, retention and access restrictions. Until approved, no confidential RISE content may be sent to these services. Public/owner-controlled synthetic planning does not establish confidential-data clearance. No organizational authorization is inferred. |
+
+T01 closes on acceptance of its defined planning/contract/decision-register deliverables; unresolved model/access/rights terms gate only the downstream work requiring them. T11a can discover target facts early with separately approved access and an early contract, without product security/adapter completion. T11b retains product provider/security/transport prerequisites.
+
+T01 defines a reproducible approved installed local-model reference profile (model/digest/runtime/adapter/settings/context/fixtures/commands); T02 consumes it without downloads or silent substitution. It is local development evidence only. T14 uses T06 neutral types/approved transport; a missing evaluation seam requires a bounded reviewed revision, not a competing protocol. The read-only development profile grants no edit proposals: T19's local model integration needs separately owner-authorized authenticated `edit.propose` policy, with native Apply still separately gated. Missing decisions block affected work, not unrelated cards.
+
+After explicit acceptance of the reviewed team baseline, record the exact accepted snapshot in a separately owner-authorized baseline commit before dependent team implementation relies on it. Do not stage or commit during this correction pass; preserve the untracked V1 draft outside that proposed tracked baseline unless separately authorized.
+
+**Mandatory RISE Tool Calling NO-GO gate:** If the actual target cannot meet required agent tool reliability/protocol/safety thresholds, T23 and required first-release acceptance remain BLOCKED. Owner must explicitly select an approved capable target, authorize bounded remediation/re-evaluation, or propose a separately reviewed scope amendment. No silent Agent removal, conditional runtime adoption or mock/local substitution permits unchanged release acceptance.
+
+G-REMOTE requires actual permitted transport/auth evidence and written opening before remote use. G-WRITE requires T21 and explicit written owner opening before Apply implementation. G-AGENT requires evaluated model capability, bounded tools/lifecycle and independent security review. G-MULTIUSER requires actual isolation and capacity evidence on the deployed topology. T27 closes only with T02/T24/T25/T26, every required capability at its required test tier, applicable original quality/security gates, final independent review and owner acceptance. Any pilot or organizational deployment also waits for G01–G11; isolated synthetic engineering tests are not a pilot and need their own access authorization. No production service operations are implied.
+
+**RV-01–RV-19 correction-pass record (historical)**
+
+All documents/cards/contracts in this change set are draft proposals. The owner reports Claude’s pre-correction review as PASS WITH CONDITIONS; the standalone full review was not located and its text/path was requested. RV-01–RV-19 supplied in the owner instruction are the correction inventory. No independent re-review, future feature completion, policy exception, RISE compatibility or owner acceptance is claimed. Historical C07 documents and the untracked draft remain untouched.
 
 ---
 
