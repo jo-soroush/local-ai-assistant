@@ -6,8 +6,8 @@ out/
 __pycache__/
 *.pyc
 
-# Project governance documents are tracked inputs, including AGENTS.md,
-# CLAUDE.md and RISE_LOCAL_AI_ASSISTANT_6_CARDS.md.
+# Project governance documents, development plans,
+# contracts and engineering harness files are version-controlled inputs.
 
 # Local/generated files
 .DS_Store

@@ -1,59 +1,125 @@
-# Architecture
+# RISE Local AI Coding Assistant — Architecture
 
-This architecture describes the existing personally developed Local AI Coding Assistant baseline, distinct from the separate Personal AI Coding Agent project. The owner requests its evolution for John, Sahar and Philip as a RISE team; the target responsibilities below are DRAFT, not implemented or organizational deployment approval. The owner-adopted [Master Plan](development-plan/00_MASTER_PLAN.md) governs the roadmap; CI is mandatory for V1 completion. RISE infrastructure and organizational requirements are conditional on a proposed future adoption. Existing component identifiers and UI branding are unchanged.
+**Revision:** 1.0 — rebuilt, 2026-12-10  
+**Repository destination:** `docs/ARCHITECTURE.md`  
+**Status:** Prototype baseline with sampled source checks and historical evidence, plus a proposed target architecture. Independent team review remains pending. This document grants no implementation, remote-access, pilot or deployment authorization.
 
-## Components
-| Component | Location | Responsibility |
-|---|---|---|
-| Extension | `vscode-extension/src` | Chat view behind a dedicated Activity Bar icon (`WebviewViewProvider`, id `riseAssistant.chatView`); reads editor text and user-selected workspace files; posts to the backend over loopback. |
-| Backend | `backend/app` | Validates requests (size, shape, relative paths), builds the prompt, returns replies and structured errors. Never opens developer files. |
-| LLM adapter | `backend/app/llm` | `LLMProvider` interface; the Ollama implementation holds all Ollama wire formats, context-window checks and error mapping. |
-| Ollama | external, local | Serves the installed model on loopback. |
+## 1. Purpose and authority
 
-The extension and the chat route do not know about Ollama's request format. A different local server (for example an OpenAI-compatible one, or a RISE API) would be a new `LLMProvider` implementation plus a line in `llm/factory.py`. None exists yet. A RISE integration is only a conditional future possibility if organizational adoption is proposed; no such server or policy is assumed for this personal project.
+Extend the existing TypeScript VS Code extension and Python/FastAPI backend into the team's secure local/on-premises coding assistant. Keep the existing product and its accepted compatibility boundaries. This document describes the system structure and trust boundaries; it is not a second roadmap, wire contract, task register or verification record.
 
-## Request flow
-1. The user types a question. Optionally: editor context (`context`) and one attached file (`tool_results[0]`).
-2. Extension (`context.ts`, `workspace.ts`) checks and reads the text, then `stream.ts` (using the existing URL policy in `client.ts`) sends `POST /v1/chat/stream` to the configured loopback URL (redirects refused). The legacy `client.ts` `/v1/chat` function remains available and unchanged.
-3. Backend (`schemas.py`) validates; `prompt.py` places each piece in its own fenced block under a system note saying it is data, not instructions.
-4. The Ollama adapter measures the prompt against the context window and refuses instead of truncating, then calls Ollama (`trust_env=False`, so proxy variables are ignored).
-5. The streaming route returns bounded version-1 SSE `start`, `token`, `done` or `error` events. Server request IDs bind all events; `done.finish_reason` preserves model length cut-off. Before streaming, errors use HTTP envelopes; after start, errors are in-band. The legacy route still returns `{request_id, reply}` or `{error:{code,message}, request_id}`.
-6. One host-owned active request per view controls Connecting/Streaming and exactly one Completed/Failed/Stopped outcome. Stop aborts the HTTP client; disconnect cancels preparation/generation and closes the adapter transport. This does not prove inference/GPU termination. Hidden views use the existing outbox; replacement/disposal cancels old work and stale callbacks are ignored.
-
-## C07 bounds and review status
-**C07/MS-01: CLOSED — Owner-approved, 2026-11-27.** The owner reports final independent Claude PASS and confirms every mandatory MS-01 criterion is satisfied under approved C07-REV-GUI-01, including the automated regression correction. This supersedes earlier BLOCKED/pending assessments; their original evidence remains historical. G01–G11 remain UNVERIFIED and mandatory before MS-11/V1 closure, any pilot or organizational deployment. MS-00 remains closed. The project remains personally owned, the Master Plan owner-adopted, and CI mandatory for V1. MS-02 and later development remain unauthorized. See [closure record](VERIFICATION.md#11-c07ms-01-closure-2026-11-27). Frozen wire/bounds/owner decision: `tasks/C07_TASK_CONTRACT.md`; execution evidence and outstanding checks: `tasks/C07_EVIDENCE.md`. SSE events are at most 65,536 encoded bytes including framing; provider NDJSON records have a separate 65,536-byte cap. Streaming backend idle budget is 120 s per next valid record/item, while the extension uses the existing configurable timeout as inactivity budget (default 130 s). Partial bytes do not reset timers. Legacy whole-response timeouts and context/overflow preflight remain unchanged. No logging infrastructure, history or model tools were introduced.
-
-## Workspace tools (C05)
-`search_files` (names only) and `read_file` run **in the extension**, started by the user's "Attach workspace file…" click. The protocol is a typed request/result pair inside the extension; only a successful `read_file` result (`tool_results`, max 1) crosses to the backend.
-
-Controls: workspace-relative paths only, real-path containment (symlink and `..` escapes refused), refusal of secret/credential files and `.git`/`.aws`, binary, non-UTF-8, empty and oversized files (64 KiB on disk, 16,000 characters), no special files, descriptor-identity checks against file swaps, and an attachment bound to the workspace and file selected. No write, edit or shell capability exists anywhere in the code.
-
-## Trust boundaries
-- Everything runs on one machine; only loopback addresses are accepted for the backend and Ollama URLs.
-- The backend port is not authenticated. Any local process can call it.
-- File and editor text is untrusted input to the model; the model has no tools, so the worst effect of injected text is a misleading answer.
-
-
-## Proposed RISE team responsibilities
-
-**DRAFT / NOT AUTHORIZED.** [Master Plan §18](development-plan/00_MASTER_PLAN.md#18-rise-team-delivery-revision--draft) is the authoritative proposed roadmap. The [team API v1 contract](contracts/RISE_TEAM_API_V1.md) defines shared interface proposals, not available routes. The implemented components/request flow above remain unchanged; C01–C07 and their evidence are not rewritten.
-
-| Logical component | Proposed responsibility / boundary |
+| Authority | Role |
 |---|---|
-| Webview | Render host-owned session/run/step/result/error state with CSP/text-only output. No credentials, filesystem authority or native Apply permission. |
-| Extension host | Own in-memory sessions/New Chat, account/project binding, selected/attached content and bounded agent controller. One local run; stale callbacks and changed identity/workspace invalidate work. |
-| Protected tools | Reuse existing file guards for listing/read/literal content search with per-call/run limits. Execute locally only after effective server policy and required local consent. Backend never opens client paths. |
-| Manual editing | Validate one explicit existing-file candidate, native full diff, native Apply/Reject bound to identity/target/base/version/candidate; guarded WorkspaceEdit, verified outcome and Undo. No automatic agent edits. |
-| FastAPI | Authenticate principal, enforce project/operation policy, validate versioned payloads, manage bounded run/turn/call ownership and bounded ordered run observation history, admission/readiness and safe diagnostics. It is not a second agent loop or durable transcript store. Retain accepted tool-call/result pairs across turns within 96 KiB/300 s, then purge on termination/expiry; see the draft contract. |
-| Provider adapter | Preserve generate/stream; add justified configuration/capability/readiness/counting/structured-turn seams. Normalize protocol-specific tool formats; no tool authority or filesystem access. |
-| Inference server | Configured approved supported runtime/model, local for development or actual RISE target for compatibility. Final RISE runtime is unknown; no Ollama/Qwen assumption. |
+| [RISE_MASTER_PLAN_v4.md](development-plan/RISE_MASTER_PLAN_v4.md) | Product scope, target architecture, security invariants, decisions and release gates |
+| [RISE_DEVELOPMENT_CARDS_v3.md](development-plan/RISE_DEVELOPMENT_CARDS_v3.md) | Card scope, dependencies and acceptance |
+| [RISE_TEAM_API_V1_v3.md](contracts/RISE_TEAM_API_V1_v3.md) | Team API v1, revision v3; proposed shared contract pending T01 acceptance |
+| `development-plan/01_USER_INTERFACE.md` through `09_OPERATIONS_RELIABILITY.md` | Technical domain designs |
+| [VERIFICATION.md](VERIFICATION.md) and [C07 frozen contract](tasks/C07_TASK_CONTRACT.md) | Historical evidence and accepted legacy/stream compatibility |
+| [LIMITATIONS.md](LIMITATIONS.md) | Known limitations and residual risks |
 
-Extension → FastAPI → Provider Adapter → Inference Server remains the separation. Same protocol plus validated capabilities should permit configuration changes; a different protocol needs an isolated adapter, not unrelated controller/UI changes. No universal framework, queue or extra deployable service is proposed.
+The planning links above use the canonical repository paths. The reported team agreement covers the roadmap decomposition and targeted authentication/clock-skew direction, not blanket implementation approval. The exact revised documents remain pending independent review. Preserve existing effective controls until their replacements are accepted. Jira coordinates work; GitLab is the intended reviewed code/CI authority.
 
-C07 chat schema/SSE/bounds stay frozen. New conversation, agent and edit routes are separate draft contracts. Turns may terminate without completing the agent run; tool_calls waits for permission/execution/result before the next bounded turn. Stop immediately cancels host work; authenticated cancel/disconnect/expiry drives server cleanup. Cancellation requested/transport closed/observed inference termination remain distinct claims.
+## 2. Reported implemented architecture
 
-Remote mode requires T09/G-REMOTE, TLS/allowlists/credentials and fail-closed startup. Policy checks occur on every operation/continuation and during long-lived work with a defined revocation bound. Server policy never overrides local deny rules or native write approval. Multi-user/global-limit claims require actual worker topology and RISE evidence. Existing shared adapter caches must remain request-content-free and keyed/invalidated by profile where necessary.
+Sampled source inspection confirmed the [extension's chat and Stop paths](../vscode-extension/src/extension.ts), [streaming client](../vscode-extension/src/stream.ts), [backend routes](../backend/app/main.py) and [Ollama factory](../backend/app/llm/factory.py). The wider inventory draws on Master Plan §2 and the historical verification record. Product tests and services were not run for this check. Confirm runtime behavior and the exact implementation snapshot before relying on them for acceptance.
 
-Testing follows the final three tiers: deterministic mocks/FakeProvider, real local model and actual RISE server. A mock/local PASS cannot establish RISE tool/stream/context/cancel/security/capacity support. G01–G11 and final release gates remain in verification; no server or test is contacted/run by this documentation change.
+```mermaid
+flowchart LR
+    User[Developer] --> View[VS Code Webview]
+    View <--> Host[Extension host]
+    Host --> Workspace[Protected workspace context]
+    Host <-->|Loopback HTTP / SSE| API[FastAPI]
+    API <--> Adapter[LLMProvider / Ollama adapter]
+    Adapter <-->|Loopback| Model[Local Ollama]
+```
 
-Prospective Master Plan §18.2 explicitly revises A-03/A-04/CMPLX-09: conversation orchestration/transcripts remain host-owned, while the backend may retain bounded short-lived per-run observations only. New conversation and Agent streams share [one versioned envelope](contracts/RISE_TEAM_API_V1.md#shared-team-stream-envelope-v1) with operation-specific subsets; C07 remains frozen separately. The [route/type ownership map](contracts/RISE_TEAM_API_V1.md#route-and-contract-ownership) assigns primary implementation responsibility. The read-only loopback profile never grants edit proposals; a separately approved authenticated policy is needed for those, and native Apply remains separately gated.
+| Component | Reported implementation |
+|---|---|
+| VS Code extension (`vscode-extension/src`) | Chat Webview (`riseAssistant.chatView`), editor selection/whole-file context, user-selected attachment, name search and protected read; one active streaming request per view and Stop lifecycle. |
+| Extension context and client | `context.ts`, `workspace.ts`, `client.ts`, `stream.ts` collect bounded data and communicate with the backend under the existing loopback URL and redirect policy. Existing attachment controls are not proof that all editor-buffer paths have identical safeguards. |
+| FastAPI (`backend/app`) | Request validation, prompt building, structured replies/errors and limited request-ID diagnostics. Never opens client developer files. |
+| Provider (`backend/app/llm`) | Existing `LLMProvider`, Ollama adapter and factory; isolates runtime wire format, preflight/context checks and error mapping. Factory selection is not yet configurable. |
+| Runtime | Local Ollama; `qwen2.5-coder:7b` is the recorded development default, not an approved RISE target. |
+
+Reported existing routes: `/health`, `/v1/model-info`, `/v1/chat`, `/v1/chat/stream`. Model information identifies configuration, not readiness or loaded status. The legacy non-streaming route has no C07 disconnect-cancellation path. The current backend is unauthenticated; loopback configuration/listener observations are not proof of enforced safe binding. No remote exposure is authorized.
+
+**Current flow:** user input and optional permitted editor/attachment content → host validation → FastAPI schema/prompt handling → Ollama adapter → local inference → bounded response or C07 SSE → host-rendered reply. C07 events remain `start`, `token`, `done` and `error`; preserve exact frozen payloads, ordering, limits, timeout behavior, cutoff and error mappings rather than replacing them with the proposed Team API envelope. Host Stop invalidates the active attempt and closes transport; backend cancellation and observed actual inference termination are distinct outcomes. See the frozen contract and VERIFICATION §§5.3, 10–12 for evidence boundaries.
+
+**Not implemented in the reported baseline:** authenticated product access, server project policy, secure remote transport, configurable target selection, bounded readiness/admission, host-owned multi-turn sessions/New Chat, comprehensive structured diagnostics, model-driven Agent/tools/content search, manual edit proposals/diff/Apply/Undo and functioning GitLab CI. Existing user-driven file search/read is not an Agent. No current product shell, test runner or file-write capability is asserted.
+
+## 3. Target architecture — first release (planned)
+
+```mermaid
+flowchart LR
+    subgraph Client[VS Code extension host]
+        View[Safe Webview] <--> Host[Session / Agent controller]
+        Host <--> Tools[Protected local tools]
+        Tools --> Workspace[Developer workspace]
+        Host <--> Edit[Native diff and approval]
+        Edit -->|Guarded single-file WorkspaceEdit| Workspace
+        Host <--> HTTP[Typed HTTP/SSE client]
+        Secret[SecretStorage] --> HTTP
+    end
+    subgraph Server[FastAPI backend]
+        API[Validation / authentication] --> Policy[Project and operation policy]
+        Policy --> State[Admission / budgets / ephemeral run state]
+        State --> Provider[Provider-neutral interface]
+        Prompt[Versioned system prompt] --> Provider
+        API --> Diag[Safe diagnostics]
+        State --> Diag
+        CLI[Authorized local operator CLI] --> Registry[Protected token verifiers]
+        Registry --> API
+    end
+    HTTP <-->|Loopback or separately approved HTTPS| API
+    Provider <-->|Approved endpoint / transport| Runtime[Approved local or RISE model runtime]
+```
+
+These are logical responsibilities, not additional deployable services. The same extension/backend/provider separation is retained. The final model, runtime, hardware and deployment topology remain open. No automatic provider fallback, model download, runtime picker or cloud inference.
+
+| Boundary | Ownership and responsibility |
+|---|---|
+| Webview | Present safe text, session status, permitted context summary, Agent activity and observed outcomes. Never own credentials, trusted identity, file access or write approval. |
+| Extension host | Own in-memory transcript, New Chat, context collection, bounded Agent loop, local tool execution, proposal validation, native approval and buffer operations. |
+| FastAPI | Authenticate, authorize each applicable operation and continuation, validate schemas and correlation, enforce admission/budgets, build the trusted versioned prompt, maintain bounded ephemeral state and report safe diagnostics. No developer-file access or second Agent loop. |
+| Provider interface | Neutral generate/stream/readiness/token-count/structured-turn capabilities; adapters translate runtime formats without acquiring tool or write authority. |
+| Model runtime | Execute approved inference. Model output is a candidate answer, tool call or edit, never permission or evidence of execution. |
+| Local operator CLI | Authorized server-side token issuance, rotation and revocation; no admin HTTP route or default administrator key. Not a product Agent tool. |
+
+### 3.1 Conversation and read-only Agent
+
+The host owns memory-only sessions and completed-turn history. New Chat and applicable identity/project/endpoint changes invalidate active work and clear state; view re-resolution preserves host transcript while disposal cancels active work. The backend owns the system prompt and token-budget enforcement; the host cannot supply a trusted system role. Previous attachments are not automatically resent. Account for actual payload, prompt overhead and complete-turn trimming without silently clipping code.
+
+For Agent work, the host requests a model step, validates returned structured tool proposals against current server policy and local guards, executes permitted local reads/search and submits bounded structured observations for the next step. The proposed registry is `list_files`, `search_filenames`, `read_file`, `search_content`. No automatic attachment, arbitrary filesystem scope or backend tool execution. Both host and backend enforce applicable finite steps/calls/bytes/tokens/time/state limits, with D-11 values decided through T01/T14 evidence. The server may retain bounded ordered observations and correlation for a short run lifetime; purge content on terminal/invalidation/expiry. No durable transcript or database. Cancel/disconnect/expiry release applicable resources and stale callbacks cannot affect newer work. Required model capability and G-AGENT must be accepted before activation.
+
+### 3.2 Manual single-file editing
+
+The user selects an existing permitted file. The backend checks `edit.propose` permission and returns structured edits bound to an opaque target reference and snapshot; it never opens or chooses a path. Host checks exact unique originals, non-overlap, authorized range, encoding, line endings and limits; constructs the candidate in memory and shows a full native diff. Generation, validation, preview and rejection do not write.
+
+After T21 security evidence and recorded G-WRITE authorization, T22 may implement explicit native Apply/Undo. Bind native approval to the proposal ID, URI, document version, base and candidate hashes. Check current server permission and local containment/policy/snapshot again; refuse stale or unauthorized changes. Apply only a guarded single-file `WorkspaceEdit`, verify the result and verified Undo. D-07/D-08/D-09 define source, writable scope and save semantics; buffer-only apply/user save remains a proposal. A server permission decision is not native approval. No raw filesystem write, automatic Apply, new/multi-file editing or terminal/test execution in the first release. Report Proposed, Applied, Checked and actual test outcomes separately; a model assertion is not evidence.
+
+### 3.3 Identity, policy and transport
+
+| Mode (planned) | Boundary |
+|---|---|
+| Restricted Local | Explicit synthetic identity/project, `local-dev-readonly-v1`, loopback only, read-only permissions. Not an authentication-failure fallback. |
+| Authenticated Local | Actual product credentials and server-enforced project/operation policy; loopback only. |
+| Approved Remote | Authenticated, authorized and isolated operation via approved HTTPS and allowed host/port, trusted CA, no redirects/downgrade; G-REMOTE before non-loopback use. |
+
+Approve extension-to-backend and backend-to-inference hops separately. Use opaque bearer tokens, server-side SHA-256 verifiers, atomic protected registry updates and host SecretStorage. Only the authorized local operator receives a newly issued token once for secure delivery. D-03/T07a retains the exact expiry, revocation bound, in-flight handling and multi-worker consistency decisions. T01 defines finite replay/clock-skew settings. Deny by default; revalidate actual membership, operation, tool, identity/session/run/turn binding and policy on applicable requests. A cached policy is not permission. Identify the true extension host before making remote-workspace or platform claims.
+
+## 4. Compatibility and security boundaries
+
+- Maintain the accepted legacy/C07 contracts independently of the proposed new team conversation, Agent, policy, readiness, cancel and edit routes. Team API v1 revision v3 is the proposed wire authority; route shapes and numeric settings require T01 acceptance. Do not copy schemas or wire examples into this document.
+- Preserve SI-01–SI-10 and project isolation: no cloud inference, backend access to developer paths, unchecked model/tool output, unauthorized workspace modification, credential logging, unsafe remote mode or Webview-granted write authority. Treat file contents, model outputs and Webview messages as untrusted; enforce deterministic checks and fail closed.
+- Maintain a single protected local file policy, a shared validated budget policy and one provider-neutral interface. No silent truncation or hidden fallback. Deny protected paths and unsafe filesystem state; platform-specific race and secret-detection limitations remain in LIMITATIONS.
+- Diagnostics use approved structured metadata and safe correlation; no credentials or tokens, and no paths, source, prompts or transcripts by default. Content logging and persistence require separate D-13 approval. D-24 governs external developer AI access to confidential content; product inference remains local/on-premises.
+- Liveness, readiness, admission and model capability are distinct. Fail-fast admission until D-15 queue approval and actual GX10 capacity evidence. No claimed seven-user capacity or simultaneous generation guarantee.
+- Auto Mode (T29), Web Search (T30) and persistent conversations are outside first release. Their future work requires applicable decisions and gates. No new framework, database, broker or monitoring service is introduced by this document.
+
+## 5. Evidence and release boundary
+
+Historical MS-00 and C07 closures are retained in VERIFICATION §§5.10 and 11. The owner-reported final independent C07 PASS and owner closure on 2026-11-27 apply to that historical scope only. The recorded Python 156 and TypeScript 139 pass counts and successful typecheck are historical (backend not rerun in the final TypeScript-only correction). G01–G11 in VERIFICATION §12 and the approved C07 closure amendment remain UNVERIFIED, mandatory before first release/pilot; no closure or GUI PASS is inferred here.
+
+Keep deterministic mock/FakeProvider, real local model and actual approved RISE target evidence distinct. T06/T11a/b/T14a/b establish provider compatibility and evaluated capabilities; T23 verifies actual target, isolation and capacity; T24/T25/T26 supply integration, GUI and reproducible deployment/rollback evidence; T27 requires those and T02 CI plus applicable gates. A local or mock PASS is not actual RISE acceptance. An actual-target tool-calling NO-GO blocks the unchanged first release pending approved remediation/target/scope decision. G-PERSIST stays deferred.
+
+Before accepting this architecture record, compare its reported baseline to the actual tracked source, manifests, tests and accepted snapshot, verify the canonical planning and contract references in §1, and obtain independent human peer review. Update only the implemented-status statements supported by evidence; keep the target explicitly planned until the corresponding card acceptance. No test, code change, service operation, merge or deployment was performed for this rebuild.

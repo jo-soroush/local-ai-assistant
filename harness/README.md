@@ -1,45 +1,93 @@
-# RISE — Installed Dual-Agent Engineering Harness
+# RISE Local AI Coding Assistant — Engineering Harness
 
-[Back to Main README](../README.md)
+- **Revision:** 1.0 — proposed team Harness, 2026-12-11
+- **Intended location:** `harness/README.md` (not `harness/tools/README.md`)
+- **Status:** DRAFT FOR TEAM REVIEW — not effective until the replacement baseline is reviewed, verified and accepted under Engineering Policy §§1 and 8.
 
-This is the owner's selected development harness: Codex implements/tests; Claude independently reviews; the owner gives final approval and makes milestone decisions. It is not part of the application, a second roadmap, or a production/security certification.
+## Purpose and authority
 
-Read [Engineering Policy](policy/ENGINEERING_POLICY.md) explicitly, then the appropriate [Codex role](docs/CODEX_ROLE.md) or [Claude role](docs/CLAUDE_ROLE.md). Root AGENTS.md/CLAUDE.md are entry points. Package-relative references resolve from `harness/`; product paths such as `docs/VERIFICATION.md` resolve from the repository root.
+This Harness supports human-led development of the existing RISE Local AI Coding Assistant by John, Sahar and Philip. It defines the development workflow, security boundaries, verification, independent human peer review and evidence required for integration. It is not the product's runtime Agent Engine, a second roadmap, a permission system or a security sandbox. It introduces no additional service or mandatory AI dependency.
 
-**Historical baseline applicability.** The [six-card document](../RISE_LOCAL_AI_ASSISTANT_6_CARDS.md) governs C01–C06/M1–M4. The owner-adopted [Master Plan](../docs/development-plan/00_MASTER_PLAN.md) is the independent personal project’s working roadmap. CI is mandatory for V1 completion; each milestone still needs its own authorization. RISE is not the project owner or sponsor; its organizational approval matters only for proposed future adoption. See the [Main README milestone status](../README.md#milestone-status). The [C07 contract](../docs/tasks/C07_TASK_CONTRACT.md) records the owner’s bounded C-09 streaming/cancellation authorization. This README does not reinterpret or override the Engineering Policy or grant further authorization.
+Read the exact accepted Master Plan (RISE-MASTER-00 v4), Development Cards (RISE-DEVELOPMENT-CARDS-01 v3) and applicable Team API contract (RISE-TEAM-API-V1 v3; exact interface acceptance under T01). Resolve these by document identity and verified installed repository paths. The team-agreed direction does not establish acceptance of the exact revised documents. The nine technical domains support design; they cannot expand the approved card scope. Missing or conflicting governing inputs block affected work. Jira coordinates assignment, dependencies and status; GitLab holds source, MR, CI and review evidence. Neither grants authority by itself.
 
-## Practical use
+## 1. Read the Harness
 
-1. Freeze approved scope/criteria/baseline in [task contract template](templates/TASK.md) or the unchanged owner request. Never freeze a future implementation digest.
-2. Implement minimally and execute relevant authorized checks. Record actual results and the final [snapshot template](templates/SNAPSHOT.md), referencing the frozen contract separately.
-3. Claude reviews the actual snapshot using [review template](templates/REVIEW.md). Codex fixes confirmed findings only after owner approval; the owner decides final acceptance of the reviewed snapshot.
+All paths in the table are relative to `harness/`. Product paths are relative to the repository root unless explicitly stated otherwise.
 
-Three short sections in one handoff are sufficient for small tasks. Worktrees are optional. Required reviews, original criteria and security/owner gates always remain. See policy §3 for hash-verified recovery and clean-checkout provisioning of ignored/untracked agreements. Nothing here grants new network, file, cloud-agent or Git permissions.
+| File | Purpose |
+|---|---|
+| [Engineering Policy](policy/ENGINEERING_POLICY.md) | Governing development rules, security invariants, permissions, quality gates and activation. Read first. |
+| [Development Workflow](docs/DEVELOPMENT_WORKFLOW.md) | Prepare, implement, verify, review, integrate and close an authorized card. |
+| [Review Policy](docs/REVIEW_POLICY.md) | Independent human review, findings, rechecks and separate acceptance. |
+| [Threat Model](docs/THREAT_MODEL.md) | Product and development-process threats, residual risks and security evidence. |
+| [Evidence Format](docs/EVIDENCE_FORMAT.md) | Evidence requirements and optional machine-readable schema v2. |
+| [Codex Role](docs/CODEX_ROLE.md) / [Claude Role](docs/CLAUDE_ROLE.md) | Optional authorized AI implementation assistance / read-only review assistance. |
+| `docs/MIGRATION_MATRIX.md` | Historical migration, recovery and provenance record; preserve unchanged, not an active policy. |
+| [TASK](templates/TASK.md) / [SNAPSHOT](templates/SNAPSHOT.md) / [REVIEW](templates/REVIEW.md) | Reusable handoff templates, usable as sections in Jira/MR records. |
+| [Evidence Checker](tools/evidence_check.py) / [Harness Tests](tests/test_evidence.py) | Optional reported-record consistency diagnostic and its regression suite. |
+| `SHA256SUMS.txt` | Recorded file-byte integrity manifest; regenerate for the exact reviewed replacement set only. |
 
-## Optional checker — not approval
+Use the root `AGENTS.md` and `CLAUDE.md` as entry points once reconciled with the accepted policy. Read the actual relevant source, tests, component READMEs and `docs/ARCHITECTURE.md`, `docs/LIMITATIONS.md` and `docs/VERIFICATION.md`. Do not infer implemented behavior from target-design documents.
 
-The checker is a local consistency diagnostic, not a runner, attestation or acceptance authority. Its schema and synthetic example are in [Evidence Format](docs/EVIDENCE_FORMAT.md). With task authorization, from the repository root:
+## 2. Daily development
 
-```sh
-python3 -B -m unittest discover -s harness/tests -v
-python3 -B harness/tools/evidence_check.py CONTRACT.json SNAPSHOT.json EVIDENCE.json
+1. Select an executable card; verify start dependencies, applicable decisions and gates. Record the bounded authorization, baseline, allowed paths, tests, development branch, access and any commit/push permission in TASK. Assign one accountable human implementer and a different human peer reviewer. Aggregate parents are not implementation tasks.
+2. Implement only authorized scope; preserve unrelated changes and coordinate shared-file integration under Master Plan §9. AI assistance is optional and subject to D-24. D-22 requires written bounded authorization before affected authentication/project-policy work. Do not treat card selection or a green test as permission.
+3. Run applicable checks, inspect the actual diff and record actual results, candidate identity and remaining gaps in SNAPSHOT. Never weaken a test, omit a failed attempt or substitute a lower evidence tier for a required target check.
+4. A separate human reviewer examines the final candidate and records REVIEW, findings and disposition. Authorized AI review is supplemental only. Fix confirmed in-scope findings within authorization; new scope or access requires the applicable approval. Recheck and review affected changes when the MR head or consumed dependency changes.
+5. Integrate through the authorized GitLab MR process with non-author human approval and applicable mandatory CI. Before CI is operational, follow the approved transition procedure and record reproducible local checks; T02 establishes the blocking pipeline. Record card acceptance separately from merge and release. Update Jira and stop at the authorized boundary; do not start another card automatically.
+
+Keep one logical TASK, SNAPSHOT and REVIEW record per work unit; reuse Jira/MR sections and safe evidence links rather than maintaining a parallel ledger. The templates and optional JSON are not extra approval gates.
+
+## 3. Execute applicable checks
+
+Use the approved existing environment and the canonical commands below. Each row specifies its working directory. Do not install dependencies, bypass sandbox restrictions or disrupt services merely to obtain a passing result. Record actual commands, exit codes, available counts, evidence references, environment and candidate identity. Some product tests require loopback sockets; a restricted environment is not proof of a product failure or a PASS. Consult Engineering Policy §5 and Development Workflow §5 for applicability and approved platform equivalents.
+
+| Working directory | Command |
+|---|---|
+| `backend/` | `.venv/bin/python -m pytest -q` |
+| `vscode-extension/` | `npm run typecheck` |
+| `vscode-extension/` | `npm test` |
+| Repository root | `python3 -B -m unittest discover -s harness/tests -v` |
+
+Keep deterministic/mock (including FakeProvider), real local-model and actual approved RISE-target evidence distinct. A mock/local PASS cannot establish target compatibility, security, capacity or inference cancellation. G01–G11 remain mandatory and UNVERIFIED until qualifying manual results are recorded; T25 and T27 govern their final acceptance. Preserve the frozen C07 contract, approved C07-REV-GUI-01 and historical MS-00/MS-01 closure/evidence in `docs/VERIFICATION.md`. New testing must not retrospectively relabel historical results.
+
+## 4. Optional evidence checker
+
+Use only the matching replacement `tools/evidence_check.py`, `tests/test_evidence.py` and `docs/EVIDENCE_FORMAT.md` together. The schema v2 example and field definitions are in Evidence Format §8. Historical owner-era records require the preserved historical checker and format; do not silently translate them. No JSON record is required merely to duplicate existing Jira/MR evidence.
+
+From the repository root, with explicitly selected authorized non-secret JSON files (replace the illustrative input names):
+
+```bash
+python3 -B harness/tools/evidence_check.py TASK.json SNAPSHOT.json REVIEW.json
 ```
 
-CLI exits: **1 FAIL**, **2 BLOCKED**, **3 CONSISTENT_NOT_ATTESTED**. There is deliberately no zero/success exit. Inspect the structured result; never wire it to automatic approval or reinterpret 3 as a passed project gate. The JSON format is optional, not a second mandatory evidence ledger.
+Evidence evaluation returns JSON `status` and `reasons`. Exit 0 is reserved for normal help output and is never a successful evidence evaluation.
 
-Application tests are documented in the [Main README](../README.md#tests) and component READMEs; run them only for relevant authorized work. The extension suite compiles into ignored `out/`; some product tests need local sockets. No dependency install, sandbox bypass or service restart is implied. Harness tests do not substitute for product tests, GUI observations, independent review or owner approval.
+| Exit | Meaning |
+|---|---|
+| 0 | Normal help output (`--help`), no evidence verdict |
+| 1 | FAIL |
+| 2 | BLOCKED |
+| 3 | CONSISTENT_NOT_ATTESTED |
+| 64 | Invalid command-line usage, no evidence verdict |
 
-[SHA256SUMS.txt](SHA256SUMS.txt) records SHA256 hashes for the current harness files except itself and verifies their byte identity. Update the affected entries after file changes; every entry must pass verification. A passing hash check provides no security certification or approval. [Migration Matrix](docs/MIGRATION_MATRIX.md) records scoped repairs/recovery and requirement coverage; it is not a second policy. [Threat Model](docs/THREAT_MODEL.md) records residual risks. Actual agent loading, OS/network enforcement, confidential external processing authorization and final acceptance require their own evidence/owner decisions.
+The checker compares reported records and declared identities, digests and evidence tiers. It cannot execute product tests, verify actual artifacts or completeness, authenticate people, enforce scope or approve work. Do not treat exit 3 as a successful CI gate or human approval. The separate unittest suite uses ordinary test-runner exit codes. A passing Harness suite does not establish a product, GUI or release PASS.
 
+No additional `run_checks.py`, `check_scope.py`, `check_integrity.py` or tools README is required by this replacement proposal. Use existing test runners, Git diff inspection, the integrity manifest, human review and the approved T02 pipeline; do not claim those controls are automated or operational until verified.
 
-## Proposed three-developer workflow
+## 5. Integrity, confidentiality and activation
 
-**Reviewed proposal — NOT OWNER-ACCEPTED; effective only after explicit owner acceptance of Master Plan §18.** The owner-reported audit readiness does not activate team governance. Until acceptance the original implementation rule above remains in force; every card separately needs owner GO. [Master Plan §18](../docs/development-plan/00_MASTER_PLAN.md#18-rise-team-delivery-revision--draft) owns the complete backlog, capability traceability, dependencies and rotating assignments. John, Sahar and Philip have no permanent technical domains. One owner-authorized card has one accountable human implementer, working directly or with Codex assistance, and a separate human reviewer plus independent read-only Claude review. Disjoint ready cards can proceed in parallel after contracts are accepted and the cards authorized. Shared-file coordination/merge order is temporary and rotates.
+After the exact replacement file set is assembled and reviewed, regenerate the existing `SHA256SUMS.txt` under separate authorization. Include the intended Harness content, including the two new workflow/review documents and unchanged historical migration matrix; exclude the manifest itself, generated caches and ignored Finder metadata. Use an explicit safe inventory; do not read or hash credentials or protected secret files. On macOS, with a matching manifest, verify from `harness/`:
 
-Repository Markdown card/accepted technical contract → Jira assignment/status/dependency links → GitLab MR → implementation and authorized evidence → human peer review plus independent Claude review → applicable CI → owner decision for exact reviewed snapshot. No automatic merge/deploy/push. Changed commits/contracts/dependencies require affected recheck/re-review. For initial CI bootstrap record reviewed local checks and require the new pipeline itself to pass. Retain the three existing logical records. Markdown cards/contracts own scope and acceptance; Jira/MR links do not replace them. John-implemented cards require independent human and Claude dispositions before his owner acceptance; see policy §7.
+```bash
+shasum -a 256 -c SHA256SUMS.txt
+```
 
-Tests use mocks/FakeProvider, our real local model and actual RISE server, with explicit tiers. Unknown final model does not block unrelated authorized work. RISE-dependent checks stay UNVERIFIED/BLOCKED until actual target evidence; local/mock PASS is never RISE PASS. Every new card is PLANNED / NOT AUTHORIZED; this documentation pass does not run tests, create workflows or open a milestone.
+Review missing and extra files as well as digest mismatches. Byte identity is not evidence of correctness, permissions or runtime security. Retain the old manifest and exact historical policy/checker/test/format versions in the approved recovery record or recoverable Git snapshot. Preserve uncommitted changes separately and verify durable recovery as required by policy §3.2.
 
-After explicit §18 acceptance, a separate written card GO may grant its assigned developer implementation/testing/in-scope corrections. Commit/push requires an express grant for the named development branch only; see [policy §7](policy/ENGINEERING_POLICY.md#7-proposed-team-governance-and-final-testing-decision). Owner control remains over protected-branch merges, scope changes, accepted risks and card acceptance. Historical solo rules still apply until activation and the explicit grant.
+D-24 applies to all developer AI use, logs, attachments, evidence and recovery copies: no confidential RISE material to external AI without applicable data-owner/RISE approval. Keep inference local/on-prem; never grant remote access, weaken existing security protections, or enable edits through this README. G-REMOTE, G-AGENT, G-WRITE, G-MULTIUSER and G-PERSIST remain separate applicable gates. Auto Mode and Web Search remain later, separately gated work.
 
-[D-22 and D-24](../docs/development-plan/00_MASTER_PLAN.md#188-decisions-external-blockers-and-release-gates) remain pending. D-22 requires a separate bounded C-09 authorization before T07/T08/T09 authentication/project-policy infrastructure work; baseline acceptance is not an unrestricted Enterprise GO or permission for remote deployment. D-24 requires applicable data-owner/RISE approval before confidential RISE content is sent to Codex, Claude or other external developer AI services. Neither this harness nor local application inference provides that clearance.
+Before activation, reconcile the actual repository paths, root instructions, Master Plan/Cards/API and supporting documents; verify recovery, the complete Harness file set, regression tests and manifest; obtain independent human review and recorded team acceptance of the exact baseline. Preserve the currently effective controls until that decision. If the working tree is a mixed old/new set or the previous effective files are overwritten, stop dependent development and recover the exact effective baseline through authorized scoped restoration before relying on it. Do not interpret draft replacement files as active permissions. All cards remain PLANNED until separately authorized; no pilot, disclosure, deployment, merge or push is authorized by this README.
+
+**Authoring boundary:** This is the root Harness overview for the proposed replacement, not the earlier tools design README. The supplied replacement files and source documents were inspected for this draft. Actual repository installation, current root instructions, final manifest, independent review and activation remain to be verified. No product or Harness test result is asserted by this README.

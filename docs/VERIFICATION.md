@@ -1,5 +1,7 @@
 # Verification record
 
+> **Current team-development reference (2026-12-10):** See [Section 13](#13-team-development-baseline-reconciliation--2026-12-10) for the active card-based evidence mapping and remaining release obligations. The original record below is preserved as historical evidence, not a current authorization or new test result.
+
 **C07/MS-01: CLOSED — Owner-approved, 2026-11-27.** The owner reports final independent Claude PASS and confirms every mandatory MS-01 criterion is satisfied under approved C07-REV-GUI-01, including the automated regression correction. This supersedes earlier BLOCKED/pending assessments; their original evidence remains historical. G01–G11 remain UNVERIFIED and mandatory before MS-11/V1 closure, any pilot or organizational deployment. MS-00 remains closed. The project remains personally owned, the Master Plan owner-adopted, and CI mandatory for V1. MS-02 and later development remain unauthorized. See [§11](#11-c07ms-01-closure-2026-11-27).
 
 **Closure authority:** [§11](#11-c07ms-01-closure-2026-11-27) records the owner-reported final independent PASS and owner closure; §§6–10 retain earlier acceptance, BLOCKED assessments and correction evidence in their original historical scope.
@@ -488,3 +490,161 @@ For G01–G09, use the matching GUI-01…GUI-09 actions in the [original real Ex
 | G11 | Under separate owner authorization, measure first-visible-token time with/without precheck using isolated synthetic diagnostics and the same identified model/input/configuration. Record measurement boundaries and the comparison. Never bypass production context/window/overflow protections; unavailable safe comparison is BLOCKED pending an explicit owner decision. |
 
 **Record results here.** Add a dated G01–G11 execution addendum to `docs/VERIFICATION.md`, linking any authorized evidence artifacts from the addendum. For every variant record G/GUI ID, observer/date, source commit plus dirty/build/package identity, backend/model/version and relevant settings, synthetic input, action/fault fixture, expected versus actual result, requested numerical timings and PASS/FAIL/UNVERIFIED/BLOCKED. Include request/case correlation and evidence references without secrets or confidential payloads. Preserve prior records and failed attempts. Unexecuted variants remain UNVERIFIED; unavailable required evidence blocks the release gate. Independent review and owner acceptance are still required for MS-11/V1.
+
+## 13. Team development baseline reconciliation — 2026-12-10
+
+**Status: DOCUMENTATION RECONCILIATION ONLY — pending independent review.** This addendum records the transition from the historical personal-prototype milestones to the planned team-development baseline. It is not a new verification execution, implementation authorization, card acceptance, organizational approval or release decision. Sections 1–12, including earlier decisions, failed attempts, exact results, source references and closure criteria, remain unchanged. Historical path/line references identify the documents as they existed at the time; they are not instructions to restore superseded planning files.
+
+### 13.1 Current planning authorities and provenance
+
+The existing product is the starting point for the planned RISE team work; no greenfield rebuild or transfer of ownership is inferred. The reported team agreement covers the 37-card decomposition (35 first-release executable cards and two later cards) and the agreed authentication/clock-skew direction. Exact revised-document acceptance, installation paths, repository compatibility and replacement Harness review remain pending. All new cards are PLANNED. Prior milestone closure does not authorize them.
+
+| Planning input inspected for this addendum | Revision | SHA-256 of available input |
+|---|---|---|
+| `RISE_MASTER_PLAN_v4.md` | v4 | `d3aa098e79cd9ce23eb6178e9b6681e1218bca87cfea99096882247892d25745` |
+| `RISE_DEVELOPMENT_CARDS_v3.md` | v3 | `915142a53c959b27c84220f8adfb55e0c2bec739ac95236d35d94c391503dd6b` |
+| `RISE_TEAM_API_V1_v3.md` | Team API v1, revision v3 | `3c07db5e14fd8471485cae729f67c62691488796fb2ebccfa8b8946e8210a66e` |
+
+Master Plan §§2, 8, 10–15, Development Cards common Definition of Done and card-specific requirements, and the proposed Team API v1 revision v3 govern the new planning references subject to acceptance. The API revision does not change frozen legacy/C07 interfaces. Refer to these exact revisions by filename and hash until canonical repository paths have been reconciled. The rebuilt [architecture](ARCHITECTURE.md) and [limitations](LIMITATIONS.md) describe the reported baseline and target separately; technical designs are not evidence. Keep the existing effective security and engineering controls until accepted replacements exist.
+
+### 13.2 Preserved evidence and current status
+
+| Evidence / capability | Disposition at this update | Source / boundary |
+|---|---|---|
+| MS-00 baseline | CLOSED historically; no new execution | §5.10, original snapshot and owner-reported independent PASS |
+| C07/MS-01 | CLOSED historically under C07-REV-GUI-01 | §11, frozen contract and owner-reported final independent PASS; original BLOCKED decisions retained in §§6–10 |
+| Python regression | 156 passed historically, one existing warning | §11 R3; not rerun by the TypeScript-only correction in §10 |
+| TypeScript regression / typecheck | 139 passed, typecheck exit 0 historically | §10; replacement/disposal regression evidence at fake-host boundary, not real GUI |
+| Legacy non-streaming disconnect | Continued upstream generation observed in isolated baseline | §5.3 D01/D02; no claim of general inference-stop latency |
+| C07 upstream cancellation | Isolated B1 task-cancel/release evidence retained | §11 R4; approximately ≤102 ms/≤207 ms single-sample log bounds, exact GPU termination and shared-instance behavior UNVERIFIED |
+| Runtime confidentiality | SEC10 sampled error-path PASS; SEC11 comprehensive coverage UNVERIFIED | §§5.5–5.6; historical MS-00 non-blocking classification does not waive first-release security or diagnostics evidence |
+| Fresh checkout / clean stop / supplementary GUI gaps | Historical unverified items retained | §§3, 5.6; evaluate applicable new operational/platform/GUI criteria without declaring historical gaps resolved |
+| Controlled cold latency and full-path first-visible-token timings | Not established by historical warm/model-only timing | §§5.4, 12; measure at specified boundaries on qualifying build |
+| G01–G11 | All UNVERIFIED | §12 and approved C07 amendment; mandatory final T25/T27 evidence |
+| Team API, auth, policy, sessions, Agent, manual edits, readiness, CI and actual GX10 deployment | Planned or partial according to Master Plan §2; no new product acceptance | Source inspection and applicable card execution pending |
+
+Do not sum counts across snapshots or combine contributor tests with historical runs. The latest local repository HEAD, dirty state, installed extension identity, current test inventory and actual product state have not been independently re-established by this addendum. The earlier baseline's owner approval and review attribution remain as recorded, not newly reproduced.
+
+### 13.3 Additional reported inputs — not new execution evidence
+
+The following are recorded from Master Plan v4 §§2.1, 11.1–11.3. This addendum does not independently rerun or verify the underlying prototype, notebooks or contributor experiments.
+
+| Input | Reported observation | Acceptance limit / follow-up |
+|---|---|---|
+| Sahar's separate `prototypeRiSE`, commit `2f7e179` | Six of seven original scenarios passed with loopback fake-model backend; Selected Code failed twice, saved and unsaved. Isolated diagnostic reproduced missing editor context when `activeTextEditor` was undefined. | Separate prototype, not product authentication/security acceptance. Focus loss remains plausible, not verified cause. T04/T07a/T07b/T03a/T03b preserve shared-product context and require own evidence. |
+| Philip's Windows tests | Python 3.14 / Node 26 / PowerShell; 156/156 backend passed, 137/139 extension passed with Developer Mode; two reported POSIX-specific setups. Without Developer Mode, symlink EPERM and suite-load failure reported (96 tests ran, 8 failed). | Contributor-reported; D-17, T04/T24/T25 require supported-platform security equivalence, documented truly platform-only skips and qualifying GUI evidence. F5 issue and terminal alternative remain to verify; no complete Windows or Linux acceptance. |
+| Ollama context-overflow reports | Sahar reproduced newer overflow format; reported opt-in real-model test not run. Philip reported remaining 502 `llm_bad_response` with probe-only fix, `num_ctx=1024` and 6,985-character file context. | T06 full four-path correction and regression pending: stream, probe, count, non-streaming; unrelated HTTP 400 controls and actual supported model behavior required. No fabricated token count. |
+| Philip's four research notebooks | Master Plan records reviewed stored results, v4 primary research baseline, v1–v3 historical. v4 Test 1: gpt-oss:20b 9/10 short and 4/10 long; qwen3:14b 7/10 short and 4/10 long. One run per task/model, 40 runs total. | Synthetic research, not product or actual RISE acceptance. Small samples and differing suites/configurations do not select a final model. T14a/T14b approved scoring, repeat conditions, thresholds, finite limits and profile evidence pending; D-10/D-11 open. |
+
+### 13.4 Active evidence mapping — no change to criteria or dependencies
+
+This index identifies where outstanding evidence belongs under the new roadmap. It is not a replacement card list, new acceptance criterion or work authorization. Card-specific requirements, common Definition of Done, cross-cutting invariants and applicable evidence tiers remain authoritative.
+
+| Verification area | Planned evidence location | Current disposition |
+|---|---|---|
+| Pinned shared contracts and frozen legacy/C07 compatibility | T01, T06, T24 | Current source and fixture reconciliation pending; preserve historical contract |
+| CI, dependency audit and safe build/test artifacts | T02, T24, T27 | GitLab CI and approved runner evidence pending D-18/D-24 |
+| Structured diagnostics, confidentiality, fault localization and safe correlation | T03a/T03b, T24 | L-01–L-09 and QG-06 evidence pending; sampled historical log evidence not comprehensive |
+| Protected context, session/history and read-only tools | T04/T05/T12a/T12b/T13/T28, T24 | Existing behavior to preserve; new contract and security regression pending |
+| Authentication, project policy, secure transport and admission | T07a/T07b/T08a/T08b/T09/T10, T23/T24 | D-22 approval and applicable decisions/gates required; no authorized remote use inferred |
+| Provider compatibility, evaluation and measured limits | T06/T11a/T11b/T14a/T14b, T23/T24 | Actual RISE access, required profile evaluation and D-10/D-11 decisions pending |
+| Structured read-only Agent lifecycle and activity | T15a/T15b/T16/T17/T18, T23/T24 | G-AGENT and applicable evaluated limits/policy required before model-initiated activation |
+| Manual proposal, diff, guarded apply and undo | T19/T20/T21/T22, T24 | G-WRITE required before actual Apply implementation; refusing stub is not write permission |
+| Actual RISE isolation, concurrency, capacity and upstream cancellation | T23, T26 | G-MULTIUSER evidence and actual target tests pending; seven submissions provisional, fail-fast until approved queue; no GPU/worker capacity assumed |
+| Exact historical manual GUI obligations | T25, T27 | G01–G11 UNVERIFIED; final qualifying build and exact variants required |
+| Fresh setup, deployment and rollback | T26, T27 | Actual approved topology, compatible component/profile snapshot and independent reproduction pending |
+| Integrated regression, security and release evidence | T24, T27 | SI-01–SI-10, project isolation, QG-01–QG-08, L-01–L-09 and all applicable CAP criteria at required tier; no new PASS |
+
+Use the source definitions for exact thresholds and cases. Required evidence that cannot be executed safely is BLOCKED, not PASS; unexecuted cases remain UNVERIFIED. Record genuine failures, correction/retest chronology, skip reasons and remaining limitations. Retain the original attribution distinctions (verified, owner-reported, contributor-reported, observed, unverified, blocked).
+
+### 13.5 G01–G11 continuity and T25 acceptance
+
+The approved historical transfer (C07-REV-GUI-01, §§9–12 and `tasks/C07_CLOSURE_AMENDMENT_PROPOSED.md`) remains valid. Under the new plan, T25 is the executable card responsible for these exact outstanding manual checks; T27 is the final release/pilot acceptance card. Historical MS-11/V1 references retain their original meaning. Do not reinterpret the amendment, shorten the scenario definitions or waive any variant.
+
+- T25 may collect authorized early baseline evidence after T01. Final T25 acceptance additionally requires T05, T18 and T22 and the qualifying build after affected UI changes. Repeat affected checks at the release snapshot as required.
+- Obtain the actual approved amendment and original C07 checklist before execution. Section 12 gives the execution guide; the exact exhaustive subchecks in the amendment remain controlling, including G06 fault variants and G09 lifecycle variants. These referenced artifacts were not freshly inspected for this addendum; confirm they are present and match the accepted records before testing.
+- Every G01–G11 check remains UNVERIFIED. No fake-host or transport-only result replaces manual GUI evidence. Preserve actual provider cutoff for G08, all accessibility variants for G10 and the authorized isolated precheck comparison for G11; never bypass production safeguards.
+- Record per-variant evidence according to §12 with supported OS, VS Code version, extension build/package, backend/model/profile and exact source snapshot. Missing required evidence prevents T25/T27 acceptance and any pilot/release.
+
+### 13.6 Evidence tiers and release gate
+
+Use Master Plan §11 and the Development Cards' exact acceptance criteria. Separate deterministic mocks/FakeProvider, real local model and actual approved RISE target evidence. A mock PASS does not verify model capability; a local PASS does not verify RISE. Actual target evidence is mandatory at T11b/T23/T24/T26/T27. Use synthetic permitted fixtures and approved endpoints only. D-24 governs any external developer-AI disclosure; no confidential RISE content may be transferred without applicable permission.
+
+For each new execution, append a dated record or link to a reviewed, project-controlled evidence artifact. Record the card/criterion ID, exact source SHA and dirty/build/package identity, test command and working directory, environment, applicable policy/model/profile/prompt revisions, expected/observed result, raw pass/fail/skip/error counts, observation method, safe correlation identifiers, limitations and review/decision reference. Record timing boundaries and measured/estimated/unavailable values explicitly. Use approved evidence storage and retention rules; do not capture raw secrets or confidential payloads. Jira tracks work status; GitLab supplies reviewed change and CI evidence. Avoid duplicate approval records. Preserve existing record conventions until the replacement Harness is accepted.
+
+T27 requires accepted T02, T24, T25 and T26, all required capability and applicable quality/security/diagnostic/GUI evidence, and final independent review and acceptance by the team and applicable RISE authorities. G-REMOTE, G-AGENT, G-WRITE and G-MULTIUSER remain applicable gates; G-PERSIST is deferred. Actual target tool-quality/protocol/safety NO-GO blocks the unchanged first release. Only an approved capable target, bounded authorized remediation/re-evaluation or an explicit reviewed scope amendment can resolve that condition. No silent Agent removal, substitution of local/mock evidence, waiver of required checks or automatic production promotion. T29/T30 remain separately gated later work.
+
+### 13.7 Reconciliation and review boundary
+
+This update preserves the entire supplied historical verification record, including the original stale planning links as historical provenance. The current planning references above supersede those links only for active future work; no historical decision, test result, risk classification or requirement is changed. Confirm canonical planning paths, frozen C07 evidence/contract files, current effective Harness, exact repository state and source-derived baseline during the final integrated documentation review. Reconcile any missing evidence or conflicting active reference explicitly rather than reconstructing it from memory.
+
+No product tests, model requests, service changes, GUI checks, CI jobs, implementation work, Git operations or independent acceptance were performed by this documentation update. The original source documents are unchanged. The new addendum is ready for human review, not a release or engineering-baseline PASS.
+
+## 14. Repository Reconciliation and Historical Recovery
+
+Package 4 records the 38 tracked paths already absent from the working tree against commit `9081abe6630c942054dfc3335e0353c48bf338bc`. The inventory contains 30 former individual development cards, six other historical documents, and the two root npm files. No files were restored and this record grants no implementation, acceptance or activation authority.
+
+### 14.1 Read-only Git recovery
+
+From the repository root, substitute the original path from the inventory for `<original-path>`:
+
+```bash
+git show 9081abe6630c942054dfc3335e0353c48bf338bc:<original-path>
+```
+
+All 38 references resolved to blobs, and each file was read and checked against its Git blob ID. The command displays the committed bytes. It does not recover any uncommitted edits that were absent from the commit. The pre-edit copy of this verification record is hash-verified in private recovery set `RB04-HISTORICAL-RECOVERY-2026-12-11-znmhy36d`.
+
+### 14.2 Deleted tracked paths
+
+The confirmed card replacement is the consolidated [Development Cards v3 index](development-plan/RISE_DEVELOPMENT_CARDS_v3.md#3-card-index-and-dependency-matrix). Each original path below is the argument to the recovery command in §14.1. The blob ID identifies the same committed file.
+
+| Original path | Category | Supersession, replacement or historical boundary | Git recovery blob ID |
+|---|---|---|---|
+| `RISE_ASSISTANT_LEARNING_GUIDE.md` | Learning guide | Historical teaching material. No direct replacement or separate removal rationale was verified. | `89e028e159950d6b4b2d714a86383b0f3adb7afb` |
+| `RISE_LOCAL_AI_ASSISTANT_6_CARDS.md` | Prototype plan | Retained as the original C01–C06 scope and criteria. Master Plan v4 and Cards v3 are the proposed team planning references. They do not replace the historical criteria. | `abd5a78bf33e93a756983d8136ed0334124a43f9` |
+| `RISE_V1_DEVELOPMENT_CARDS_DRAFT.md` | Historical planning draft | Earlier V1 draft. Cards v3 contains the current proposed backlog. No direct replacement for the historical draft or its criteria was established. | `f40f0585e16d6f9758227d876d1e823548510677` |
+| `docs/contracts/RISE_TEAM_API_V1.md` | Previous team contract | Team API v3 supersedes this draft as the proposed shared interface. The frozen C07 contract remains separate. | `bac311cbd221b3eeeb1a3e5d59ac489a0147658e` |
+| `docs/development-plan/00_MASTER_PLAN.md` | Previous Master Plan | Master Plan v4 supersedes this file as the proposed team roadmap. Earlier decisions remain historical. | `e6c57fe4303eef656cbbfb47e25bb1a4138e911c` |
+| `docs/tasks/RISE_TEAM_PLAN_CHANGE_REPORT.md` | Historical change report | Records the earlier planning and audit corrections. No direct replacement or separate removal rationale was verified. | `8279f44310b56565627b80030a580c48af08b72f` |
+| `docs/tasks/team/RISE-T01.md` | Former individual card | Consolidated in Cards v3 as T01. | `01a1744dc91e640e0bc914aa86d9f19ac27d2961` |
+| `docs/tasks/team/RISE-T02.md` | Former individual card | Consolidated in Cards v3 as T02. | `8dc1f5879a418bb34ba326fb1c317aa70062637b` |
+| `docs/tasks/team/RISE-T03.md` | Former individual card | Consolidated in Cards v3. T03 is an aggregate parent for T03a/T03b. | `99d26d9a60c8309d2448d7b9fb7937ded15e637c` |
+| `docs/tasks/team/RISE-T04.md` | Former individual card | Consolidated in Cards v3 as T04. | `5c2a2d498411de938bba5a7bd7c7523982d64116` |
+| `docs/tasks/team/RISE-T05.md` | Former individual card | Consolidated in Cards v3 as T05. | `335ce8a85d7b717c5f88545e90c043b994699276` |
+| `docs/tasks/team/RISE-T06.md` | Former individual card | Consolidated in Cards v3 as T06. | `739594761cb6371979929ef2bbd629257896ab00` |
+| `docs/tasks/team/RISE-T07.md` | Former individual card | Consolidated in Cards v3. T07 is an aggregate parent for T07a/T07b. | `b55825dcaf6c229392678c22da3b8b435e543f8d` |
+| `docs/tasks/team/RISE-T08.md` | Former individual card | Consolidated in Cards v3. T08 is an aggregate parent for T08a/T08b. | `cd361a91a8ae18dcf5fc5e2e3adbcdf2f3feadb7` |
+| `docs/tasks/team/RISE-T09.md` | Former individual card | Consolidated in Cards v3 as T09. | `32f79c6988d426d0f60430814dabf9af29224bf4` |
+| `docs/tasks/team/RISE-T10.md` | Former individual card | Consolidated in Cards v3 as T10. | `11d208b3933efad1ca66fddf2f02d4a31f9a0b8e` |
+| `docs/tasks/team/RISE-T11.md` | Former individual card | Consolidated in Cards v3. T11 is an aggregate parent for T11a/T11b. | `f4770eff86a41e6b74eb111c9aec4ea9211e85c4` |
+| `docs/tasks/team/RISE-T11a.md` | Former individual card | Consolidated in Cards v3 as T11a. | `e90dbdb007fed95237f9fe8103fe0d9aedfeb86d` |
+| `docs/tasks/team/RISE-T11b.md` | Former individual card | Consolidated in Cards v3 as T11b. | `99bde2d482b1dab47a022b1e1660b10f809d65c0` |
+| `docs/tasks/team/RISE-T12.md` | Former individual card | Consolidated in Cards v3. T12 is an aggregate parent for T12a/T12b. | `e409ffeb49ca050e8afb856d42690145dbb4b14c` |
+| `docs/tasks/team/RISE-T13.md` | Former individual card | Consolidated in Cards v3 as T13. | `2fe7454a737141f2b72d9a0c33f2ca5dda0f3343` |
+| `docs/tasks/team/RISE-T14.md` | Former individual card | Consolidated in Cards v3. T14 is an aggregate parent for T14a/T14b. | `fea0ebdd47d6f5281b50b39f2349717175d6f885` |
+| `docs/tasks/team/RISE-T15.md` | Former individual card | Consolidated in Cards v3. T15 is an aggregate parent for T15a/T15b. | `feeb79caea934d14c7ef9b9666ad0fd25611769c` |
+| `docs/tasks/team/RISE-T16.md` | Former individual card | Consolidated in Cards v3 as T16. | `6a930481de0041b8cb63c976b0b6efcbdda3fb6f` |
+| `docs/tasks/team/RISE-T17.md` | Former individual card | Consolidated in Cards v3 as T17. | `0c6ca9d2bc57bea6aeee4139b990677acc4852e1` |
+| `docs/tasks/team/RISE-T18.md` | Former individual card | Consolidated in Cards v3 as T18. | `49a31d7a6b088a1897e684c8d17cfc61b8f0fb51` |
+| `docs/tasks/team/RISE-T19.md` | Former individual card | Consolidated in Cards v3 as T19. | `c14db3721ac6d7026155070fc80adc1273bce754` |
+| `docs/tasks/team/RISE-T20.md` | Former individual card | Consolidated in Cards v3 as T20. | `43ba682f6ccb9896c8bfdb4b35107268d9dee983` |
+| `docs/tasks/team/RISE-T21.md` | Former individual card | Consolidated in Cards v3 as T21. | `65f85ed96fc581ae05add8902a94cf2e6675bc25` |
+| `docs/tasks/team/RISE-T22.md` | Former individual card | Consolidated in Cards v3 as T22. | `f9cef865a23ad7ec8c7bfb0ef5045f74295b669d` |
+| `docs/tasks/team/RISE-T23.md` | Former individual card | Consolidated in Cards v3 as T23. | `a97780ef968363a10386be847f9e12eae1f059e2` |
+| `docs/tasks/team/RISE-T24.md` | Former individual card | Consolidated in Cards v3 as T24. | `3c90e799ef329ede12551ea87757f839486b6246` |
+| `docs/tasks/team/RISE-T25.md` | Former individual card | Consolidated in Cards v3 as T25. | `24ca36ca3734ccbd29934cbcbbd0b3195d194b77` |
+| `docs/tasks/team/RISE-T26.md` | Former individual card | Consolidated in Cards v3 as T26. | `537c07a8ecff866e292a99d51ef58809d31dcb10` |
+| `docs/tasks/team/RISE-T27.md` | Former individual card | Consolidated in Cards v3 as T27. | `be478ec79099fbb8eb93a75789f225ca2fde57bf` |
+| `docs/tasks/team/RISE-T28.md` | Former individual card | Consolidated in Cards v3 as T28. | `ed8f4f2c9f57aec027db43b3367d957ad01b7e4f` |
+| `package-lock.json` | Root npm lockfile | Lockfile for the removed root scaffold. Extension dependencies use [the extension lockfile](../vscode-extension/package-lock.json). | `22bcc242c0e573b94b408485a40c8c0231f4e160` |
+| `package.json` | Root npm manifest | The root scaffold defined a placeholder test script. Extension scripts use [the extension manifest](../vscode-extension/package.json). | `aef6578839c3031f505f9624e2ae32d44805cd6b` |
+
+### 14.3 Current governing candidates
+
+| Canonical repository path | Revision | Verified SHA-256 |
+|---|---|---|
+| [`docs/development-plan/RISE_MASTER_PLAN_v4.md`](development-plan/RISE_MASTER_PLAN_v4.md) | v4 | `4823f25a4d9d7caec1e69850ee4273441b605cd62c841c83791268c9a0edfe59` |
+| [`docs/development-plan/RISE_DEVELOPMENT_CARDS_v3.md`](development-plan/RISE_DEVELOPMENT_CARDS_v3.md) | v3 | `d25e52c8248c76bc48245c5382863e212cc88219ea1810cb343398311caa0085` |
+| [`docs/contracts/RISE_TEAM_API_V1_v3.md`](contracts/RISE_TEAM_API_V1_v3.md) | Team API v1, revision v3 | `826b532f977edab8e92985536fa824bce308d37687b90344a21ccb016f6f7392` |
+
+The earlier hashes in §13.1 remain historical drafting-input provenance. The hashes above identify the current candidates, which remain subject to exact-revision team acceptance. The Harness remains inactive, and existing authorization, historical acceptance criteria and verification obligations remain in force.

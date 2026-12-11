@@ -130,3 +130,56 @@ This pass additionally changes only the label `Current state` to `Historical sta
 Before editing, hash-verified copies of the recovered file, current draft, Master Plan, this migration record and checksum manifest were preserved in the durable, owner-controlled private recovery set `RISE-DRAFT-INTEGRITY-2026-12-07-9139588e` (directory permissions 0700, files 0600). The private locator is retained in owner-controlled recovery records. Its `manifest.json` SHA-256 is `af4b3fea34da17cc5e0ca3572ef173a8ddca23ed2eb631410051ce904c89f791`. The `recovered/` copy holds the owner-supplied file; `before/` holds the pre-correction repository files. Verify manifest/copy hashes and check later owner edits before any authorized restore. Previous recovery sets are retained; temporary directories are not the sole recovery source.
 
 The [draft](../../RISE_V1_DEVELOPMENT_CARDS_DRAFT.md) remains untracked and unstaged. C07/MS-01 closure and original criteria are unchanged; G01–G11 remain UNVERIFIED mandatory MS-11/V1 checks. [Master Plan §18](../../docs/development-plan/00_MASTER_PLAN.md#18-rise-team-delivery-revision--draft) remains NOT OWNER-ACCEPTED, team governance inactive and all 30 team cards PLANNED / NOT AUTHORIZED. No application, test, contract, card implementation or Git-history/index change is authorized or performed.
+
+## Proposed team Harness transition — 2026-12-11
+
+The previous Harness supported the owner-led prototype: Codex implemented and tested, Claude independently reviewed, and the owner decided acceptance. The proposed team Harness assigns one accountable human implementer and a different human peer reviewer to each authorized card. It uses Jira for tracking and GitLab MRs and CI for integration evidence. AI assistance is optional and subject to D-24. The exact replacement remains draft and inactive. Existing authorization and security controls continue to apply. C07 closure, the frozen contract and the G01–G11 obligations are unchanged.
+
+### Governing inputs and Harness inventory
+
+The working copies below were read and their SHA-256 digests verified on 2026-12-11. The planning documents record prior reported agreements and their own outstanding exact-revision checks. These hashes identify files and grant no adoption or implementation authority.
+
+| Governing document | SHA-256 |
+|---|---|
+| [RISE-MASTER-00 v4](../../docs/development-plan/RISE_MASTER_PLAN_v4.md) | `d3aa098e79cd9ce23eb6178e9b6681e1218bca87cfea99096882247892d25745` |
+| [RISE-DEVELOPMENT-CARDS-01 v3](../../docs/development-plan/RISE_DEVELOPMENT_CARDS_v3.md) | `915142a53c959b27c84220f8adfb55e0c2bec739ac95236d35d94c391503dd6b` |
+| [RISE-TEAM-API-V1 v3](../../docs/contracts/RISE_TEAM_API_V1_v3.md) | `3c07db5e14fd8471485cae729f67c62691488796fb2ebccfa8b8946e8210a66e` |
+
+The proposed Harness replaces the README, Engineering Policy, role notes, threat model, evidence format, TASK/SNAPSHOT/REVIEW templates and checker/regression suite at their existing paths. It adds [Development Workflow](DEVELOPMENT_WORKFLOW.md) and [Review Policy](REVIEW_POLICY.md) and retains this migration record with its history intact. The manifest lists 14 content files: one README, seven documents in `docs/`, one policy, three templates, one checker and one test file. `SHA256SUMS.txt` is separate and excludes itself.
+
+### Regression and independent review record
+
+The independent verdicts below were reported by the owner from Claude's reviews. The local file, Git and test checks are identified separately. Each result applies to its own candidate.
+
+| Event | Result and provenance |
+|---|---|
+| Historical committed suite | 64 test definitions verified from source at `9081abe6630c942054dfc3335e0353c48bf338bc`. This revision was not rerun for finalization. |
+| Initial full independent Harness audit | Claude reported FAIL. The suite had 79 successful tests and one error caused by the incorrectly named Evidence Format file. |
+| Focused independent recheck | Claude reported all seven requested checks passed, 14/14 checksums matched, and 80/80 tests passed. The review covered file placement, integrity and regression. Complete Checker review and formal Harness acceptance were outside its scope. H-01, H-02, H-03, M-01 and the filename portion of M-03 were reported resolved. |
+| First Checker correction package | Codex implemented the changes. Claude then reported independent technical PASS with 95/95 tests. M-02, L-01, L-02, L-04 and the required LOCAL_MODEL evidence-tier gap were resolved. N-01 terminology was corrected in that package. |
+| Final Checker correction package | Codex implemented C-01 supplementary-check handling and C-02 CLI exit-code clarification. Claude then reported independent technical PASS with 99/99 tests. Codex verified the reviewed Checker, test, Evidence Format and README hashes against the working files. |
+| Review Policy governance audit | Claude reported independent technical governance PASS. |
+| Final documentation correction package | Codex applied RP-02 through RP-04 and recorded RP-01 as open. Claude reported independent technical PASS with 99/99 tests. Codex separately ran the local 99-test suite with no failures, errors or skips. |
+
+Codex directly verified the historical 12-entry manifest against committed files and reran the working-tree suite before this finalization on 2026-12-11: 99 tests passed with no failures, errors or skips. The owner reported no unresolved mandatory technical blockers in the reviewed candidates. Exact-revision review of the finalized files remains pending.
+
+RP-01 remains open. The team must explicitly record the pre-CI merge procedure and its approval authority before any pre-CI merge can proceed. C-03 (filesystem protection limits) and C-04 (invalid exit-code data types) remain documented residual limitations without formal risk acceptance.
+
+**F-01 (Nit, nonblocking).** The supplied independent finding cites `tools/evidence_check.py:276` and `EVIDENCE_FORMAT.md:108,110` in the reviewed candidate. Optional `blocker` information is validated and noted only for AUTOMATED checks. A supplementary HUMAN_OBSERVED check marked BLOCKED can remain structurally consistent with an empty `blocker` string. The reviewer found no regression. The documentation wording could be read as requiring a nonempty `blocker` for every observation method. F-01 remains open without formal risk acceptance. Checker behavior is unchanged.
+
+Root `AGENTS.md`, `CLAUDE.md` and `README.md` still need reconciliation. The manifest had four expected mismatches before the documentation correction package and seven before finalization. This finalization regenerates it from the 14 expected content files. Exact-revision acceptance of the governing documents, independent review of the assembled Harness, formal team acceptance and activation remain pending. No card authorization follows from this transition record.
+
+### Previous Harness and historical links
+
+The previous committed Harness is recoverable from `9081abe6630c942054dfc3335e0353c48bf338bc` (`docs: preserve reviewed RISE assistant team planning baseline`). All 12 entries in that commit's Harness manifest were verified against the committed bytes. Inspect its contents read-only with `git ls-tree -r 9081abe6630c942054dfc3335e0353c48bf338bc -- harness` and `git show 9081abe6630c942054dfc3335e0353c48bf338bc:harness/SHA256SUMS.txt`. For an authorized recovery, extract the required committed files into a separate approved local directory and verify the saved manifest against them before restoring any path. Compare with current files and preserve later edits before any scoped replacement. Also consult the root entry points at that commit for the matching historical instructions. These Git references recover the committed snapshot only. Intermediate uncommitted versions require separately verified copies.
+
+The four historical Markdown links below are broken in the current tree. The file blobs and both section anchors were verified at the same commit. In the table, `<commit>` means the full SHA above. Use `git show <commit>:<path>` for the recovered text. The original links and prose above remain as historical records.
+
+| Historical reference | Verified path in the commit and section |
+|---|---|
+| Team documentation integration change report | `docs/tasks/RISE_TEAM_PLAN_CHANGE_REPORT.md` |
+| FA-13–FA-17 cleanup change-report section | `docs/tasks/RISE_TEAM_PLAN_CHANGE_REPORT.md`, § “FA-13–FA-17 final audit cleanup — latest correction pass” (line 223) |
+| Historical V1 cards draft | `RISE_V1_DEVELOPMENT_CARDS_DRAFT.md`, SHA-256 `c6b0f80f8d66847be69b874755ba08506dfc331b92f5f78a72a31f5fe8c1b3c9` |
+| Previous Master Plan §18 | `docs/development-plan/00_MASTER_PLAN.md`, § “18. RISE team delivery revision — DRAFT” (line 1124) |
+
+Private recovery set `HARNESS-DOCS-TRANSITION-2026-12-11-w4o83c0u` holds the byte-verified copies of `DEVELOPMENT_WORKFLOW.md`, `REVIEW_POLICY.md` and `MIGRATION_MATRIX.md` from before the documentation correction package. The corresponding entries in the pre-finalization manifest identify those versions. Private recovery set `HARNESS-FINALIZATION-2026-12-11-iw95br2t` holds hash-verified copies of all three documents and the manifest from immediately before finalization. The owner-controlled recovery directory holds both locators. Recheck hashes and later edits before authorized restoration.

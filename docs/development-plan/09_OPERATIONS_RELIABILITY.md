@@ -1,604 +1,181 @@
-# RISE Local AI Coding Assistant
-## Section 09 — Operations & Reliability Development Plan
+# RISE Local AI Coding Assistant — 09 Operations & Reliability
 
-**Document ID:** RISE-DP-09\
-**Version:** 1.0 — Proposed baseline\
-**Status:** Draft for team review; not an implementation record\
-**Scope:** Testing, CI, deployment, observability, health, concurrency, performance, resilience, release management, and operations\
-**Related plans:** Sections 01–08; future `00_MASTER_PLAN.md`
+**Document ID:** RISE-DOMAIN-09  
+**Revision:** 1.0 — rebuilt technical design, 2026-12-10  
+**Status:** Proposed for team review; not implementation authorization or executed evidence.  
+**Repository destination:** `docs/development-plan/09_OPERATIONS_RELIABILITY.md`
 
-> **Evidence boundary:** This plan uses the November 16, 2026 read-only Claude Code architecture review supplied by the project team. The reviewer did **not** run the application or tests. All implementation-status statements below therefore mean *reported by static code inspection*, not runtime-verified. The repository should be re-inspected before execution. RISE infrastructure, identity, retention, network, and deployment policies are not yet confirmed.
+## 1. Purpose and authority
 
----
+Make the existing VS Code extension, FastAPI backend and approved inference runtime reproducible to build, test, diagnose, operate and roll back. Reliability includes safe failure and accurate evidence, not merely successful chat on a developer machine. Operations is a cross-cutting responsibility, not another runtime service.
 
-**Project authority.** This is the owner’s independent personal Local AI Coding Assistant, distinct from the separate Personal AI Coding Agent project. The owner-adopted [Master Plan](00_MASTER_PLAN.md) governs the working roadmap; CI is mandatory for V1 completion. RISE is not the owner or sponsor. RISE-specific infrastructure, policy and organizational approvals apply only to a proposed future RISE adoption, not ordinary personal development. Existing branding is retained; technical safety gates and individual task authorization remain required.
+| Authority | Revision | Responsibility |
+|---|---|---|
+| `RISE_MASTER_PLAN_v4.md` | v4 | Product scope, architecture, quality requirements, decisions and release gates |
+| `RISE_DEVELOPMENT_CARDS_v3.md` | v3 | Executable scope, dependencies, tests and acceptance |
+| `RISE_TEAM_API_V1_v3.md` | v3 | Proposed sole shared team API v1 and diagnostic/admission interfaces; acceptance through T01 |
 
-**C07/MS-01: CLOSED — Owner-approved, 2026-11-27.** The owner reports final independent Claude PASS and confirms every mandatory MS-01 criterion is satisfied under approved C07-REV-GUI-01, including the automated regression correction. This supersedes earlier BLOCKED/pending assessments; their original evidence remains historical. G01–G11 remain UNVERIFIED and mandatory before MS-11/V1 closure, any pilot or organizational deployment. MS-00 remains closed. The project remains personally owned, the Master Plan owner-adopted, and CI mandatory for V1. MS-02 and later development remain unauthorized. See [closure record](../VERIFICATION.md#11-c07ms-01-closure-2026-11-27).
+Principal inputs: Master Plan §§2, 4, 6, 7.4, 8–15; Cards T01, T02, T03a/b, T06, T10, T11a/b, T14a/b, T23–T27; Team API §§3, 5, 9–12, 14–17. Preserve frozen legacy chat and `../tasks/C07_TASK_CONTRACT.md`; use `../VERIFICATION.md` for executed evidence. Use card IDs rather than obsolete per-card paths. Canonical document placement, exact baseline and replacement Harness remain subject to review. This domain defines operational design, not an alternative roadmap, Harness policy, wire schema or acceptance authority. Conflicts block affected work until reconciled.
 
-## RISE team integration applicability — draft
+## 2. Scope and reported baseline
 
-**Historical/current applicability.** Original 2026-11-16 source assessments, examples and diagrams below are historical, not fresh verification. Streaming/Stop and the bounded [C07 contract](../tasks/C07_TASK_CONTRACT.md) were completed under [owner-approved MS-01 closure, 2026-11-27](../VERIFICATION.md#11-c07ms-01-closure-2026-11-27); G01–G11 remain **UNVERIFIED** mandatory MS-11/V1 checks. The owner-adopted personal roadmap remains distinct from proposed §18: **DRAFT / NOT OWNER-ACCEPTED**, team governance inactive, all 30 cards **PLANNED / NOT AUTHORIZED**. Team interfaces remain proposed pending owner acceptance, T01 freeze and separate card GO; no organizational adoption, infrastructure access or deployment permission is inferred. Historical sequencing does not waive applicable security controls or acceptance criteria.
+| Area | Reported existing behavior | Target first-release behavior |
+|---|---|---|
+| Build and tests | Existing Python and TypeScript suites; no functioning GitLab CI | Reproducible clean checkout, reviewed CI and traceable evidence |
+| Diagnostics | Request IDs and limited error logging | Versioned safe correlated diagnostics and governed audit |
+| Availability | Basic `/health`; loopback application | Distinct liveness, readiness, bounded admission and safe configuration |
+| Inference | Local Ollama adapter; no verified target capacity | Approved provider/model profile, measured GX10 compatibility and capacity |
+| Cancellation | C07 streaming/Stop within recorded scope | Preserved contract and verified cleanup at each observable boundary |
+| Deployment | No approved remote deployment verified | Gated internal topology, runbook, second-person setup and rollback |
+| GUI/platform | Outstanding G01–G11; reported Windows partial results | Qualifying build/platform evidence before release |
 
-**PLANNED / NOT AUTHORIZED.** The owner requests team development by John, Sahar and Philip. [Master Plan §18](00_MASTER_PLAN.md#18-rise-team-delivery-revision--draft) is the single proposed successor delivery/sequence; [team API v1](../contracts/RISE_TEAM_API_V1.md) owns shared interface details. Current proposed cards: [T02](../tasks/team/RISE-T02.md) · [T03](../tasks/team/RISE-T03.md) · [T10](../tasks/team/RISE-T10.md) · [T23](../tasks/team/RISE-T23.md) · [T24](../tasks/team/RISE-T24.md) · [T25](../tasks/team/RISE-T25.md) · [T26](../tasks/team/RISE-T26.md) · [T27](../tasks/team/RISE-T27.md).
+Reported 156 Python and 139 TypeScript tests with successful typechecking are historical evidence, not freshly executed results. Philip's reported Windows 156/156 backend and 137/139 extension outcomes do not establish full platform compatibility. Sahar's separate prototype and Philip's model evaluation notebooks inform planning, not shared-product acceptance. Actual RISE access, capacity, model and worker topology remain unverified. All new cards remain planned.
 
-GitLab MR/CI with dependency audit and traceable test tiers, bounded private diagnostics, readiness/admission, actual GX10 capacity/isolation and rollback. G01–G11 and applicable security gates precede pilot/deployment; no new metrics/queue platform.
+Excluded from first release: automatic production deployment, unapproved queueing, durable conversation storage, Auto Mode and Web Search. Do not introduce Kubernetes, brokers, a metrics stack, cloud telemetry, a new database or distributed tracing service without demonstrated need and approved scope.
 
-The final test policy permits existing mocks/FakeProvider, real local-model development tests and actual RISE verification; no mock/local PASS establishes RISE compatibility. Assignments rotate per card, with separate human reviewer, independent Claude review and owner acceptance. None of those future reviews/acceptances is claimed here. The personal-project origin, source-only observations and older future work packages below remain historical input; their conflicting future order/scope is explicitly reconciled by §18, not a second active sequence. MS-00/MS-01 and G01–G11 remain as recorded.
-
-## 1. Purpose and outcomes
-
-Build the minimum operational foundation needed to develop, validate, distribute, run, diagnose, and eventually support the personally owned Local AI Coding Assistant on owner-authorized local/on-premises infrastructure without sending confidential source code to external AI services.
-
-The desired result is not a large operations platform. It is a small, reliable, testable product whose failures can be diagnosed without collecting users' code or prompts.
-
-### Product-level success criteria
-
-- Every change is reproducibly tested in Python and TypeScript before merging.
-- A maintainer can start the extension, backend, and approved inference provider using documented steps.
-- Request failures are correlated across components using a request ID, without logging code contents.
-- A busy or unavailable model returns a predictable, user-readable outcome instead of appearing stuck indefinitely.
-- A release has explicit version compatibility, rollback instructions, and documented known limitations.
-- No network deployment is performed until authentication, approved encrypted transport, and network access policy are implemented and verified.
-- Pilot readiness is based on measured results and sign-off, not only a successful demonstration on one laptop.
-
-### Non-goals for the initial milestones
-
-No Kubernetes, distributed tracing platform, message broker, cloud telemetry, agent framework, production database, or sophisticated autoscaler is required merely to establish this section. Such dependencies require a documented need and measured benefit.
-
----
-
-## 2. System boundaries and ownership
+## 3. Operations architecture and ownership
 
 ```mermaid
 flowchart LR
-  subgraph D[Developer environment]
-    V[VS Code Extension]
-    W[Local workspace]
-    V --> W
-  end
-  subgraph R[owner-authorized local/on-premises infrastructure — target, not yet deployed]
-    A[FastAPI Backend]
-    I[Local Inference Service]
-    M[Privacy-safe metrics and logs]
-    A --> I
-    A --> M
-  end
-  V -->|HTTPS + authentication before network deployment| A
-  C[CI / build and release process] -.-> V
-  C -.-> A
+    J[Jira: assignment and status] --> R[GitLab branch and MR]
+    R --> C[Approved CI and Harness checks]
+    C --> E[Snapshot-bound safe evidence]
+    H[VS Code extension host and HTTP client] <-->|Approved transport| B[FastAPI and admission]
+    B <-->|Neutral adapter| I[Approved inference runtime]
+    H --> D[Versioned safe diagnostics]
+    B --> D
+    I -.->|Observed counters where available| D
+    D --> E
+    E --> A[Human review and applicable release gates]
+    A --> O[Authorized deployment and rollback rehearsal]
 ```
 
-**Current reported prototype:** VS Code Extension + FastAPI + Ollama all communicating over loopback. The backend is stateless, file reading is controlled by the Extension, and no remote shared-server deployment is implemented. This document does **not** authorize exposing the current unauthenticated server to the network.
+Logical design only. CI, logging and evidence are responsibilities and processes, not new product microservices. Inference-runtime tracing is conditional on actual instrumentation; the diagram grants no permission to collect source content or operate a remote service.
 
-**Ownership rule:** The Extension owns interactions with the developer workspace. The backend manages AI requests, and the inference service executes the approved model. Operations must not create a new backend path for opening arbitrary developer files.
-
----
-
-## 3. Historical planning inventory and verification gaps
-
-**Historical inventory, not current verification:** the November 16 static test counts and missing Streaming/Stop/in-flight observations below must not be used as today’s baseline or fresh PASS evidence. C07 subsequently completed streaming, Stop and per-view request lifecycle protection; use [VERIFICATION](../VERIFICATION.md) for recorded MS-00/MS-01 results and outstanding G01–G11/inference limits. No historical count or observation is rewritten or newly executed here.
-
-| Area | Evidence from static review | Status | Verification needed |
-|---|---|---|---|
-| Automated tests | Python and TypeScript test sources exist (reviewer estimated ~65 Python and ~113 TypeScript test functions) | Present; pass status unknown | Execute suites, list failures, record environment and commands |
-| Error handling | Typed error mapping and request IDs reported | Partial | Assert stability of status codes and error envelope |
-| Basic health | `/health` endpoint exists | Present | Identify whether it checks app only or inference readiness |
-| CI pipeline | No `.github` workflow tracked at review time | Missing | Confirm repository host and approved runner |
-| Structured logs | Very limited backend logging reported | Missing | Implement safe fields and verify no code or prompt logging |
-| Central monitoring | No metrics or GPU monitoring reported | Missing | Define minimum needed metrics |
-| In-flight control | Requests reported to execute independently with no limit | Missing | Test overload and concurrent requests |
-| Queueing | No application-level fair queue | Missing | Decide based on measured concurrency and RISE capacity |
-| Server deployment | Client/backend URLs reportedly restricted to loopback | Not implemented | Confirm target host, PKI, network and identity requirements |
-| Release discipline | Prototype packaging available; formal compatibility and rollback process unspecified | Partial / unknown | Inventory versioning and packaging approach |
-
-**Relevant code locations to verify:** `backend/app/main.py`, `backend/app/config.py` (if present), `backend/app/llm/ollama.py`, `backend/app/llm/base.py`, `vscode-extension/src/client.ts`, `vscode-extension/src/extension.ts`, `vscode-extension/package.json`, test directories, and `docs/LIMITATIONS.md`. These paths reflect the supplied review; confirm exact paths against the actual repository.
-
----
-
-## 4. Workstream requirements
-
-### 9.1 — Testing & Quality Assurance
-
-**Purpose:** Provide repeatable evidence for correctness, regressions, and safety-sensitive behavior.
-
-**Target capabilities**
-- Unit tests for schemas, prompt building, provider adapters, workspace access, and UI state transitions.
-- API integration tests for normal replies, streaming events, cancellation, errors, limits, and authentication when added.
-- Extension tests for context consent, path containment, secret-name blocks, symlink/race defenses, and approve/reject behavior when editing is added.
-- Protocol contract tests shared conceptually between backend and Extension; no duplicated incompatible event assumptions.
-- A small set of manually executed end-to-end scenarios on real Ollama, with known model version and machine characteristics.
-- Regression tests for every confirmed security defect.
-
-**Current:** Tests exist, but their latest results are unknown. **Priority:** P0.
-
-**Acceptance:** Clean checkout and documented commands produce a recorded test report; high-risk tests run on every change; failures prevent a release.
-
-### 9.2 — CI/CD Pipeline
-
-**Proposed team collaboration:** T02 and the [Harness policy](../../harness/policy/ENGINEERING_POLICY.md#7-proposed-team-governance-and-final-testing-decision) specify GitLab MRs/CI, dependency audit and snapshot-bound human/Claude review evidence. Team governance remains inactive until explicit §18 acceptance, with separate card and express branch commit/push authorization. Markdown cards/contracts own technical scope; Jira tracks work. CI remains mandatory for V1; this note creates no workflow, runner approval or merge/deployment permission.
-
-**Purpose:** Detect breakage before integration and create reproducible artifacts.
-
-**Target capabilities**
-- Separate Python and TypeScript build/test jobs.
-- Dependency pinning and lockfile policy appropriate to each ecosystem.
-- Syntax/type/lint checks where already established or demonstrably useful.
-- Secret scanning and dependency vulnerability review using owner-approved, preferably offline/self-hosted mechanisms; RISE tooling rules additionally apply only for proposed adoption. Existing mandatory MS-CI also covers supply-chain provenance and pinned manifest/lockfile review, with direct/transitive dependency-audit inputs, results, limitations and finding dispositions recorded. Use existing facilities; no new infrastructure or technology is introduced. Missing mandatory audit evidence blocks CI completion.
-- Generated VSIX and backend release artifact tagged with commit SHA and version.
-- Explicit gate for signed/approved release; do not auto-deploy; RISE production is only a conditional future adoption target.
-
-**Current:** No CI established in the supplied audit. **Priority:** P0.
-
-**Security caveat:** Public hosted CI can leak metadata and build content. Choose runner placement and access controls with the owner before enabling any confidential repository pipeline.
-
-**Acceptance:** A deliberately failing test blocks merge/release; artifacts are reproducible and traceable to a commit.
-
-### 9.3 — Deployment & Environment Management
-
-**Purpose:** Define environments and a safe, repeatable path from local development to internal pilot.
-
-**Target capabilities**
-- Environment definitions: developer loopback, controlled integration environment, internal pilot.
-- Explicit host/port policy with loopback as the default.
-- Approved inference endpoint, model tag/digest, and resource requirements documented per environment.
-- Install/start/stop/restart procedures and dependency checks.
-- Deployment checklist confirming authentication, TLS/internal CA, firewall rules, approved users, and data-handling requirements before any non-loopback binding.
-- Backup/restore or stateless recovery procedure for configuration; no assumption of server-side conversation persistence.
-
-**Current:** Loopback prototype only. **Priority:** P0 *before network pilot*; network work depends on Section 08 and owner decisions.
-
-**Acceptance:** An authorized maintainer can deploy and roll back using documented steps; unauthorized clients are rejected; the loopback configuration remains safe by default.
-
-### 9.4 — Logging & Observability
-
-**Proposed team privacy gate:** principal/project logging is conditional on D-13 plus access/retention approval, not automatically safe because an identifier is opaque. Follow the [diagnostic contract](../contracts/RISE_TEAM_API_V1.md#errors-diagnostics-and-acceptance): approved metadata only, no content/credentials/raw paths/transcripts, and no persistent application-managed logs absent approval. The historical field table below does not widen that permission.
-
-**Purpose:** Explain what went wrong without collecting sensitive source code.
-
-**Minimum structured event fields**
-
-| Field | Why | Privacy condition |
-|---|---|---|
-| `timestamp` | Sequence analysis | UTC; consistent format |
-| `request_id` | Cross-component correlation | Non-sensitive generated identifier |
-| `component` / `operation` | Error location | Fixed vocabulary |
-| `status` / `error_code` | Outcome analysis | Avoid raw exception payloads containing data |
-| `duration_ms` | End-to-end latency | No source content |
-| `queue_wait_ms` / `inference_ms` | Diagnose saturation | Only if separately measurable |
-| `model_id` | Reproducibility | Approved model identifier; review policy |
-| `input_tokens` / `output_tokens` | Capacity trends | Counts only, when available and accurate |
-
-**Do not log by default:** prompts, responses, source code, file contents, absolute workspace paths, auth headers/tokens, API keys, document text, or diffs. Any operational request to log more must undergo separate privacy review.
-
-**Current:** Request IDs exist; logging is minimal. **Priority:** P0.
-
-**Acceptance:** Correlate a test request through client/backend without storing the prompt. Automated tests assert secrets and sentinel source text do not appear in captured logs.
-
-### 9.5 — Monitoring & Health Checks
-
-**Purpose:** Distinguish a live API process from a ready inference path.
-
-**Target capabilities**
-- `liveness`: FastAPI process accepts requests.
-- `readiness`: configured provider is reachable and the intended model is available, with bounded timeout/caching to prevent expensive checks.
-- Connection states surfaced in VS Code: connected, unavailable, busy, and unknown.
-- Minimum operational metrics: request counts/statuses, latency distribution, active requests, queue depth if enabled, inference errors, and GPU utilization if infrastructure provides a trusted source.
-- Thresholds and alert routing determined by pilot expectations, not arbitrary production SLAs.
-
-**Current:** Basic `/health`; inference readiness not established by current evidence. **Priority:** P1, with a basic readiness check before pilot.
-
-**Acceptance:** Simulate backend down, Ollama down, and missing model; each produces a distinguishable documented diagnosis.
-
-### 9.6 — Concurrency & Queue Management
-
-**Team limits versus queue policy:** the proposed contract bounds Agent runs separately from admission (initial single-worker registry: at most three registered runs, one active run per principal and one model generation globally). Run/context/expiry limits remain subject to T01 freeze, profile clamps and actual capacity verification in T23; see [numeric limits](../contracts/RISE_TEAM_API_V1.md#proposed-numeric-limits). These are not a finalized general inference queue. D-15 and measured need still govern any separately authorized queue; no durable queue or multi-worker guarantee is inferred.
-
-**Purpose:** Avoid uncontrolled overload of limited local GPU capacity.
-
-**Design progression**
-1. Measure current behavior at 1, 2, and more concurrent requests in a controlled test.
-2. Add an explicit in-flight limit before adding a queue.
-3. Return a consistent busy response with retry guidance when a request cannot be accepted.
-4. Separate queue-wait timing from inference timing.
-5. Consider a bounded fair queue with cancellation, queue length limit, and per-user quotas **only** after user identity and workload requirements are known.
-
-**Current:** No app-level limit or fair queue identified. **Priority:** P1; a minimal limit is an early reliability improvement. Full queue is conditional.
-
-**Acceptance:** Under load, memory and active generations stay bounded; an excess request is rejected or queued according to a documented policy; cancelled requests release capacity.
-
-**Important:** A prior product-level decision favored enqueueing requests, but actual shared-server queue semantics and identity are not yet confirmed. Document that decision as provisional rather than silently implementing an arbitrary queue.
-
-### 9.7 — Performance & Capacity Planning
-
-**Purpose:** Select an inference and deployment arrangement using measurements, not model-size assumptions.
-
-**Baseline measurements**
-- Time to first token, end-to-end latency, and tokens per second.
-- Prompt/context size and token pre-check overhead.
-- Memory/GPU utilization and model load/warm-up time.
-- Concurrent request effect on median and tail latency.
-- Cancellation latency and whether upstream generation truly stops.
-- Payload sizes for selected file and attachment cases.
-
-**Current:** No verified benchmark baseline. **Priority:** P1.
-
-**Acceptance:** A reproducible benchmark sheet records model tag, parameters, hardware, test inputs, run count, and percentile results. No performance claim without measured evidence.
-
-### 9.8 — Failure Handling & Recovery
-
-**Cancellation evidence boundary:** request cancellation, transport close, released admission capacity and independently observed inference/GPU termination are different claims. C07 cleanup/isolated observations do not establish physical GPU kernel-end timing or shared-instance termination; those remain subject to the limits in [VERIFICATION](../VERIFICATION.md) and [LIMITATIONS](../LIMITATIONS.md). Do not label a disconnect alone as GPU-stop verification.
-
-**Purpose:** Fail predictably, without partial or misleading output or leaked resources.
-
-**Target cases**
-- Backend unavailable; inference provider unavailable; model not installed.
-- Timeout before response, idle timeout during stream, malformed SSE event, and broken connection.
-- Client cancellation with verified release of backend/inference resources.
-- Request denied by authentication or payload limits.
-- Extension reactivation or editor reload during an active request.
-- Safe retry policy: never blindly retry future edit/apply or other non-idempotent actions.
-
-**Historical source-only observation (2026-11-16):** Typed errors exist; cancellation, streaming, and recovery behavior remain incomplete. Bounded C07 streaming/cancellation is now owner-accepted under MS-01; verification §6 preserves remaining recovery/GUI limits. **Priority:** P1, tightly coupled to Sections 01, 04, 06, 07.
-
-**Acceptance:** Every failure class produces a distinct human-readable outcome; no stuck UI busy indicator; no silent partial success.
-
-### 9.9 — Versioning & Release Management
-
-**Purpose:** Prevent an updated Extension from unexpectedly breaking against an older backend.
-
-**Target capabilities**
-- Semantic or otherwise documented versioning policy.
-- API compatibility policy for `/v1` and streaming event versions.
-- Version/feature negotiation or explicit incompatibility messages when needed.
-- Changelog, known limitations, migration notes, signed-off release checklist.
-- Rollback path for Extension and Backend; preserve compatible older `/v1/chat` during the first streaming release.
-- Development, candidate, and pilot release labels; no automatic production promotion.
-
-**Current:** Formal process not verified. **Priority:** P1.
-
-**Acceptance:** A compatibility matrix identifies tested Extension/API/model combinations; a rollback drill succeeds without touching developer files.
-
-### 9.10 — Maintenance & Operational Documentation
-
-**Purpose:** Make the system supportable by someone other than its original author.
-
-**Required runbooks**
-- Local developer setup and troubleshooting.
-- Starting and stopping backend and Ollama safely.
-- Connection/auth/TLS troubleshooting for approved internal deployment.
-- Interpreting request IDs, error codes, model status, and timing metrics.
-- Handling GPU saturation, timeouts, and queue backlog.
-- Updating/reverting Extension and backend versions.
-- Incident handling, evidence collection, privacy-preserving logs, and escalation contacts.
-- Dependency update and model approval review cadence.
-
-**Current:** Some architecture/limitations documentation exists; complete runbooks not verified. **Priority:** P1.
-
-**Acceptance:** A team member who did not implement the feature can reproduce a documented install, diagnose a simulated failure, and perform a rollback.
-
----
-
-## 5. Phased implementation roadmap
-
-**Historical section packages.** OR-P0–OR-P9 and their original dependency/priority labels are retained as planning history, not a second active roadmap or implementation GO. Proposed team scheduling uses [Master Plan §18](00_MASTER_PLAN.md#18-rise-team-delivery-revision--draft) and T02, T03, T10, T23, T24, T25, T26 and T27 (linked above), with separate owner authorization and the existing acceptance/security gates. Recorded MS-00/MS-01 completion is not reopened, and unrelated packages are not declared complete.
-
-The IDs below describe **work packages**, not independent services. Some should be developed jointly with Section 04 or 08 to avoid duplicate code.
-
-| ID | Milestone | Priority | Depends on | Shippable proof |
-|---|---|---|---|---|
-| OR-P0 | Baseline tests and quality inventory — MS-00 scope COMPLETE | P0 | Existing repo | Recorded Python/TypeScript runs and failure classification; final Claude PASS and owner closure approval in verification §5.10 |
-| OR-P1 | Minimal CI for both languages — mandatory for V1 completion | P0 | OR-P0, runner policy | Failing tests block changes; artifacts traceable |
-| OR-P2 | Safe structured logs and latency metrics | P0 | Request IDs, Section 04 | Correlatable logs; no prompt/source leakage |
-| OR-P3 | Readiness and diagnostics | P1 | Provider API, Section 07 | Provider-down/missing-model states detected |
-| OR-P4 | Bounded concurrency | P1 | OR-P2, Section 04 | Stable overload response and cancellation cleanup |
-| OR-P5 | Capacity assessment / queue decision | P1 conditional | OR-P4, Owner-selected user count/GPU | Documented benchmarks and queue go/no-go |
-| OR-P6 | Internal deployment playbook and gates | P0 before pilot | Section 08, owner-selected infrastructure | Authenticated TLS deployment + rollback drill |
-| OR-P7 | Recovery scenarios | P1 | Streaming/cancellation, Sections 04/07 | Fault-injection tests with no stuck UI |
-| OR-P8 | Version/compatibility/release process | P1 | API contract, OR-P1 | Tested release and backward compatibility matrix |
-| OR-P9 | Operational runbooks and maintenance | P1 | Earlier phases | New maintainer completes install/diagnosis/rollback |
-
-### OR-P0 — Establish evidence before adding features
-
-**MS-00 reconciliation:** The original test/baseline evidence milestone is COMPLETE, with final Claude PASS and owner closure approval. CI, fresh-checkout/clean-stop validation, broader benchmarks and operations release/pilot gates remain separate and are not marked complete.
-
-**Tasks**
-1. Inventory Python/TypeScript versions, package managers, dependency manifests, and existing scripts.
-2. Run the test suites in a trusted isolated environment with no secret-bearing workspace attached.
-3. Record command, commit, runtime, passed/failed/skipped counts, and known flaky tests.
-4. Link defects to source and tests; distinguish test failure from environmental setup failure.
-5. Establish minimum regression scenarios for context security and basic chat.
-
-**Do not:** assume that the static test count means tests pass, or fix unrelated features as part of the inventory.
-
-**Exit gate:** a short baseline report exists, with reproducible commands and a prioritized failure list.
-
-### OR-P1 — CI minimal viable gate
-
-**Tasks:** Choose an approved runner; execute backend and Extension tests/build separately; produce machine-readable results; fail on test/build failure; retain only approved logs; document dependency handling.
-
-**Exit gate:** a controlled test regression prevents integration on the configured branch.
-
-### OR-P2 — Request-safe observability
-
-**Tasks:** Standardize structured events, include request ID end-to-end, measure queue wait/inference duration when available, sanitize errors, add log-leakage tests.
-
-**Exit gate:** maintainers can diagnose one intentionally failed request without accessing its code or prompt.
-
-### OR-P3 — Health/readiness distinction
-
-**Tasks:** Keep cheap liveness; add bounded readiness or a separate provider status; avoid exposing confidential details; reflect status in the Extension.
-
-**Exit gate:** backend-up/model-down is distinguishable from backend-down.
-
-### OR-P4 — Backpressure
-
-**Tasks:** Add a configurable active request cap, standard busy response, idempotent cleanup on disconnect, and concurrency tests; do not silently switch to unbounded queueing.
-
-**Exit gate:** overload never creates unbounded active work; resources are released after Stop.
-
-### OR-P5 — Capacity and queue evaluation
-
-**Tasks:** Benchmark defined workloads, estimate expected simultaneous users, measure user-visible queuing cost, review a bounded FIFO or fair-queue design with identity and cancellation; record decision.
-
-**Exit gate:** choose **ADOPT** a bounded queue only with measured need and an explicit capacity/ownership policy; otherwise **WATCH**.
-
-### OR-P6 — Safe network pilot
-
-**Tasks:** Confirm deployment topology, run host, identity, network/CA rules, secrets, approved model, logs, incident owner; implement Section 08 gates; execute secure connection and unauthorized-access tests; write rollback steps.
-
-**Exit gate:** sign-off checklist is complete **before** enabling non-loopback bind. If any mandatory policy is unresolved, pilot stays loopback-only.
-
-### OR-P7 — Failure and recovery verification
-
-**Tasks:** Inject disconnect, provider restart, no-model, timeout, parser failure and cancellation; verify consistent user-visible error states and no leaked in-flight work.
-
-**Exit gate:** failure matrix is green or residual failures are explicitly accepted for non-production testing.
-
-### OR-P8 — Release discipline
-
-**Tasks:** Define compatibility with the existing `/v1/chat`, version extension/backend packages, test rolling version combinations, publish internal changelog, and rehearse rollback.
-
-**Exit gate:** known-good release can be restored using runbook only.
-
-### OR-P9 — Handover and maintenance
-
-**Tasks:** Write stepwise runbooks, record owners/escalation, schedule dependency/model review, organize internal documentation links, train a second maintainer.
-
-**Exit gate:** an independent maintainer completes a scripted incident exercise.
-
----
-
-## 6. Acceptance test matrix
-
-| Test ID | Scenario | Expected result | Milestone |
-|---|---|---|---|
-| OR-T01 | Clean Python environment | Documented backend tests run and results recorded | P0 |
-| OR-T02 | Clean TypeScript environment | Extension compile/tests run and results recorded | P0 |
-| OR-T03 | Deliberately failing unit test | CI blocks integration | P0 |
-| OR-T04 | Source-code sentinel in request | Sentinel never appears in server logs | P2 |
-| OR-T05 | Fake token/secret in request | Credential never appears in logs or error text | P2 |
-| OR-T06 | Backend responds; Ollama stopped | Readiness reports inference unavailable | P3 |
-| OR-T07 | Required model unavailable | Diagnostic distinguishes model missing | P3 |
-| OR-T08 | Requests exceed configured cap | Bounded work; documented busy response | P4 |
-| OR-T09 | Cancel queued/active request | Slot released; no unintended generation continues | P4/P7 |
-| OR-T10 | Concurrent users on benchmark rig | Latency and GPU observations documented | P5 |
-| OR-T11 | Unauthenticated non-loopback request | Access refused, expected status verified | P6 |
-| OR-T12 | Certificate/host mismatch | Extension rejects connection; no HTTP fallback | P6 |
-| OR-T13 | Backend disconnect during stream | Visible interruption; no false complete state | P7 |
-| OR-T14 | Ollama restart during generation | Explicit failure and recoverable next request | P7 |
-| OR-T15 | Existing `/v1/chat` after streaming added | Backward compatible behavior | P8 |
-| OR-T16 | Extension/backend incompatible versions | Clear error or proven compatibility | P8 |
-| OR-T17 | Roll back a pilot release | Previous known-good state restored | P8 |
-| OR-T18 | New maintainer follows runbook | Setup and diagnosis completed independently | P9 |
-
-All results should record commit, environment, setup, observed behavior, and whether tests were automated or manual. **No test outcome in this plan is claimed to have already passed.**
-
----
-
-## 7. Performance measurement protocol
-
-1. **Fix the environment:** hardware model, RAM, GPU/VRAM, operating system, Ollama version, model tag/digest, context configuration, concurrency level.
-2. **Define representative tasks:** short explanation, selected-file analysis, long-file request, and a proposed edit after Section 06 is implemented. Use synthetic, non-confidential test content for portable benchmarks.
-3. **Measure separately:** request validation, queue wait, inference preflight/token-count call, first token, output rate, total latency, errors and cancellation.
-4. **Repeat runs:** include cold- and warm-model conditions and enough repeats to report distribution rather than a single anecdotal number.
-5. **Set thresholds only after baseline:** do not invent target milliseconds or tokens/second before hardware and expected usage are known.
-6. **Repeat after major changes:** provider adapter, context selection, stream protocol, model choice, or concurrency policy.
-
-### Required benchmark record
-
-| Field | Value to record |
+| Boundary | Ownership and operational responsibility |
 |---|---|
-| Commit and release | Exact SHA and version |
-| Machine and inference engine | Hardware, OS, Ollama/vLLM version |
-| Model | Tag/digest, quantization, context settings |
-| Workload | Test prompt ID, input size, expected output category |
-| Load | Concurrent clients and active request cap |
-| Performance | First token, total latency, throughput, percentiles |
-| Resource use | CPU, RAM, GPU/VRAM when measurable |
-| Reliability | Completion/error/cancellation outcomes |
+| Extension host / HTTP client | Local attempt correlation, UI timing, transport faults, terminal lifecycle and safe diagnostics; no credentials in Webview |
+| Backend | Server request identity, safe event classification, readiness/admission, authorization and bounded resource cleanup |
+| Provider adapter / runtime | Normalized errors, measured precheck/round-trip/usage and cancellation observations; no fabricated GPU metrics |
+| Repository / Harness / CI | Scoped reproducible checks, compatible builds, negative tests, safe evidence and dependency review |
+| Team / applicable RISE authority | Independent review, recorded decisions, approved access, operating limits, gate activation and release acceptance |
 
----
+## 4. Functional design
 
-## 8. Operational security and privacy controls
+### O01 — Repository preparation and cross-platform onboarding
 
-- Preserve **on-premises AI inference**: no external AI APIs, telemetry, font/CDN dependencies, or unapproved analytics.
-- Keep network-facing deployments disabled until Section 08 approves authentication, TLS, trust roots, host policy, firewall access, and secret handling.
-- Use least-privilege service accounts and avoid granting the backend direct access to developer workspaces.
-- Keep all user-selected file content inside the authorized request path; neither logs nor metrics may expose it.
-- Do not store transcripts or source code on the backend as a side effect of observability.
-- Clarify whether CI runners can process proprietary source and whether third-party dependency scans may contact external endpoints.
-- Ensure no access token is embedded in VSIX packages, checked into config, or printed in failure traces.
-- Scope operational logs by environment and user access; apply an approved retention/deletion policy.
-- Treat prompt injection, malicious filenames, untrusted project scripts, and Git hooks as risks for test/deployment automation.
+- Use Git for versioned source; Jira tracks assignments/status/dependencies, GitLab tracks branches/MRs/CI. Do not duplicate status or build custom synchronization. No new GitHub automation.
+- Before authorized GitLab migration, prepare MIT `LICENSE` under D-19 and `.gitattributes` with `* text=auto eol=lf`, preserving binary and line-ending-sensitive fixtures. Review normalization separately; verify no meaningful content changes. Revisit licence if required by RISE; record reuse/contribution terms.
+- Exclude generated/local dependency directories and stale build output from source transfer; preserve authoritative manifests, pinned requirements, extension lockfile and security ignore rules. The deleted root npm scaffold is not required for extension builds. Verify actual repository paths and scripts before use.
+- Provide short onboarding: authorized checkout, prerequisites, dependency installation, backend/extension setup/start/stop, tests, troubleshooting, known limitations and Jira/roadmap references. Keep it separate from the actual-target operational runbook. Do not transfer secrets or confidential evidence through unapproved tools.
+- D-17/D-23 govern supported operating systems, VS Code versions and accessibility. Verify Windows Developer Mode for symlink-dependent tests and the `code --extensionDevelopmentPath=...` terminal alternative to F5. Identify genuinely POSIX-only setups; explicitly document justified Windows skips and retain equivalent applicable protected-read/refusal assertions. Test supported platforms at the qualifying snapshot; macOS results do not prove Windows compatibility.
 
-### Specific threat-to-control mapping
+### O02 — GitLab CI, Harness and integration gates
 
-| Threat | Required control | Verification |
+- After accepted baseline and applicable D-18 approvals, T02 configures approved runners, protected integration branch, bounded card branches/MRs and required non-author review. Pin reviewed head, contract revision, allowed paths and prerequisite evidence. Changed heads require affected checks and review. A green pipeline is not permission to implement, disclose, merge outside policy or deploy.
+- CI uses the same accepted Harness checks as local engineering. Separate Python and TypeScript build/test jobs, frozen API regression, applicable security and sentinel checks, and deterministic evidence capture. Use actual pinned dependency inputs and installed approved reference model only where permitted; no automatic download or silent fallback.
+- Require dependency/provenance/licence/vulnerability audit, including direct/transitive inputs, findings, limitations and reviewed dispositions; safe SHA-bound artifacts, protected credentials and approved runner/artifact placement. Missing mandatory evidence blocks acceptance. Demonstrate a deliberately failing test prevents integration and required human review is enforced.
+- Preserve current effective security controls and existing Harness procedure until the team accepts its replacement. The exact new automation/enforcement mechanism belongs to Harness reconciliation, not this document. Do not discard historical evidence or change governing documents merely to make CI green.
+
+### O03 — Structured diagnostics and privacy
+
+Use the single closed event schema and fixed vocabulary in Team API §14. T01 establishes the minimum shared Logging/Authentication interface before T03a/b and T07a/b; T07 integration requires T03 diagnostic hooks. Feature cards extend the same approved contract. Correlation is server-authoritative: host attempt ID binds to returned server request ID when known; pre-response failures retain local attempt only. Adapter uses backend ID; no claim of runtime tracing without propagation evidence. Authenticated principal comes from trusted server identity; distinguish unauthenticated and synthetic Restricted Local events.
+
+| Coverage | Operational interpretation (see Master Plan §8.3 for exact acceptance) |
+|---|---|
+| L-01 | Request start, ordered progress, terminal success/fault/timeout/cancel; no stuck busy |
+| L-02 | Distinguish extension, HTTP, backend, adapter and observable inference faults or delays |
+| L-03 | Safe profile/model/prompt version, TTFT boundary, token/latency/precheck and usage measurements |
+| L-04 | Stream start/end, interruption, Stop, downstream close, attempted upstream abort and observed termination |
+| L-05 | Proposal, validation, native diff, approval/rejection, apply/undo and stale or security refusal |
+| L-06 | Stable safe errors and diagnostic-only likely-cause localization; unknown remains unknown |
+| L-07 | Startup/shutdown, classified exceptions, sink failure and recoverable versus process failure |
+| L-08 | Correct cross-component correlation; no cross-request mixing, stale events or frozen API change |
+| L-09 | Safe version/environment, health/readiness, connectivity and configuration/compatibility diagnosis |
+
+Measure local durations with monotonic clocks, UTC event timestamps for chronology; no cross-machine elapsed time inferred from timestamps. Mark measured/estimated/unavailable counters explicitly. Distinguish adapter first-token receipt from first visible UI token; whole-response TTFT unavailable. Separate precheck, provider round-trip, measured inference and (if approved) queue wait. Use fixed safe error classifications; never dump raw exceptions, request bodies, headers or configuration. One logical terminal outcome per observing component where possible; hard termination, pre-initialization failure or unflushed records may leave unknown outcomes. Missing terminal event is not success.
+
+Metadata is the default. Never log credentials, tokens or secrets; exclude prompts, code, paths, transcripts, attachments, diffs, query text and raw provider details. D-13 governs actual JSONL persistence, access, rotation, retention, deletion, caps and safe drop/failure behavior; persistence remains off pending approval. Optional per-project content mode remains off by default and requires Khaled's confirmed need/readers plus applicable data-policy authorization and explicit allowed classes. Diagnostic failure cannot change authorization, cancellation or request outcome. No automatic external upload.
+
+Operational diagnostics and access-controlled audit have distinct purposes. CAP-52 requires authorized accountability with opaque operation identifiers and trusted principal binding; CLI lifecycle audit records contain no one-time token or verifier. Host-reported native edit events are not independent server proof of user action or buffer content. Follow Team API §14.3 and actual native test evidence. Audit cannot grant permission; full audit acceptance remains blocked without required approved storage/access evidence.
+
+### O04 — Liveness, readiness and bounded admission
+
+- Preserve minimal `/health` liveness and existing legacy/C07 contracts. Implement the proposed readiness interface from Team API §§5/10 after T01; separate live process, available provider, missing model, invalid configuration, unsupported capability and busy admission. Bounded non-mutating checks, no downloads or sensitive addresses; caching/probe limits only as justified by T10.
+- Enforce validated finite global and per-principal/request/session limits, one active task per host view, atomic reserve/release and safe busy responses. Bound registered run state separately from provider generation slots: waiting for tool observations holds no generation slot. Release capacity on success, failure, timeout, cancellation and disconnect; account for unknown actual upstream termination without claiming the GPU is idle.
+- Initial fail-fast admission remains until D-15-approved queue. Seven concurrent submissions is a provisional minimum measurement target, not a verified capacity or seven parallel generations. Queue capacity, wait time, fairness, cancellation, overload and isolation require approved actual evidence; no durable source queue. D-16 governs GPU/worker topology; do not assume multi-worker safety.
+
+### O05 — Reliability, cancellation and recovery
+
+- Enforce finite connect/idle/total and run-expiry bounds from accepted contracts; use stable typed errors, preserve exactly one logical terminal UI state, suppress stale results and clear pending work. Stop aborts applicable transport/local work and invalidates matching run; no automatic retry of possibly dispatched Agent or edit requests.
+- Distinguish request cancellation, transport close, released application capacity, provider abort attempt and independently observed inference termination. Record actual upstream stop YES/NO/UNVERIFIED and method; mock close does not prove runtime or GPU stop. Legacy nonstreaming `/v1/chat` has no C07 disconnect-cancellation path; preserve its compatibility and recorded limitations.
+- Inject unavailable backend/provider, missing model, invalid configuration, timeout, malformed stream, busy, revoked/stale policy, read refusal, logging failure and unexpected exceptions. Verify safe diagnosis, resource cleanup and a valid subsequent operation where appropriate. Do not silently resume expired or revoked runs or label partial output complete.
+- Preserve distinct lifecycle and evidence-based change outcomes (Proposed, Applied, Checked, Tests Passed, Tests Failed, Not Tested) under Master Plan §7.4. No model assertion substitutes for executed checks; no product test execution tool, shell or subprocess authority.
+
+### O06 — Model evaluation, GX10 performance and shared capacity
+
+- Use T14a predeclared task suite, scoring, repeat conditions, thresholds, fallback policy and safety requirements; T14b records evaluated local profile and measured finite limits under D-11. Follow Domain 07 and the shared contract; no unapproved numeric thresholds or new benchmarking framework. Local profile GO/LIMITED GO/NO-GO and actual-target outcomes remain distinct.
+- T11a discovers approved target/runtime/protocol/model identity, context, licences, network boundaries and hardware; T11b verifies adapter compatibility only after required approvals. T23 executes approved actual RISE task variants, authenticated operations, tool/edit capability, policy isolation, revocation/replay, cancellation and capacity. No model substitution or silent removal of required Agent on target NO-GO.
+- Record exact snapshot, extension/backend/adapter/runtime build, model digest/profile/prompt version, hardware/GPU/memory, worker topology, workload/input size, context/settings, concurrency, repetitions and raw safe observations. Report latency/TTFT distribution and variability, precheck, generation speed, measured GPU/memory, failures, overload and cancellation method; separate cold/warm conditions when measured. Unavailable instrumentation stays unavailable; no invented production SLA.
+- Use T23/T26 evidence to settle actual admission/queue and operational limits under D-15/D-16. G-MULTIUSER requires real identity/project/session/run isolation and measured capacity before shared pilot. Real-target access and operations require approved topology, data and transport under G-REMOTE. No capacity or compatibility inference from fake/local runs.
+
+### O07 — Regression, GUI and release evidence
+
+| Test tier | Scope and evidence boundary |
+|---|---|
+| Deterministic mocks/FakeProvider | Schemas, permissions, parser, fault/lifecycle, bounded resources, security and regressions; no real inference claim |
+| Approved installed real local model | Local streaming/cutoff, tool/edit evaluation, context, cancellation and recovery; no RISE claim |
+| Actual approved RISE target | Required compatibility, authenticated isolation, model quality, capacity, real cancellation and release evidence; no substitution |
+
+T24 verifies integrated frozen legacy/C07, context, sessions/history, auth/policy/TLS, diagnostics, readiness, protected read-only Agent, manual edit/diff/Apply/Undo and truthful outcomes. Exercise all applicable SI-01–SI-10 plus project isolation, QG-01–08, L-01–09 and relevant CAP criteria. Include source/config/package checks for forbidden product execution and unauthorized writes, approved inference destinations, sentinel tests across every relevant sink and failure path, platform equivalents and actual-target evidence. Fix failures through reviewed owning scope, not broad opportunistic changes.
+
+T25 obtains the exact approved G01–G11 definitions from the preserved verification/criteria records, not summaries. Early authorized baseline evidence after T01 is useful but cannot close T25. Execute every required variant on qualifying build after T05/T18/T22 and affected UI changes; repeat affected checks. Record actual observations, safe screenshots/diagnostics and platform/profile/build. All G01–G11 remain UNVERIFIED until qualifying evidence exists. T27 verifies coverage; automated tests do not replace required manual GUI checks.
+
+Before functioning CI, follow Master Plan §10 and Cards §2: `backend/.venv/bin/python` is not a root-level test command to assume; from `backend/` use `.venv/bin/python -m pytest -q`; from `vscode-extension/` use `npm run typecheck` and `npm test`; from repository root use `python3 -B -m unittest discover -s harness/tests -v` and the applicable current checksum verification from `harness/`. Verify actual paths/scripts; after accepted Harness replacement reconcile the governing command references with the team. Record exact SHA, cwd/command, runtime/OS/profile/build, actual exit code, pass/fail/skip counts and reasons, warnings, observation method, safe artifacts and limitations. Do not claim prior counts as fresh or omit required unrun evidence.
+
+### O08 — Deployment, rollback and operational acceptance
+
+T26 documents approved environment/topology, compatible extension/backend/model profile, exact identity/digest/licence/configuration, installation/start/stop, health/readiness and incident diagnosis, permitted log access/retention, workload/capacity limits, upgrade and rollback. Reuse actual T23 GX10 evidence; distinguish deployment runbook from developer onboarding. A second person must reproduce setup and rollback in the approved environment, restore the previous working extension/backend and demonstrate working chat. Capture exact snapshots, safe artifacts, commands and observations. No unapproved production operations or automatic promotion.
+
+T27 requires accepted T02/T24/T25/T26, actual-target GO within required scope, all applicable capability/security/quality/diagnostic/GUI evidence, compatible versions and recorded gates (G-REMOTE, G-AGENT, G-WRITE, G-MULTIUSER; G-PERSIST deferred). Record exact accepted snapshot, evidence index, unresolved blockers, approved residual risks and pilot conditions. Final independent review and team/applicable RISE authority acceptance required. No silent Critical/High waiver. Actual-target tool NO-GO blocks T23 and unchanged first release; only approved capable target, bounded remediation/retest or explicit scope amendment can resolve it. T29/T30 remain later and separately gated.
+
+## 5. Delivery traceability
+
+| Card | Domain responsibility | Principal capability references (non-exhaustive) |
 |---|---|---|
-| Sensitive data in logs | Allowlisted fields and sanitization | OR-T04/T05 |
-| Unauthenticated LAN access | Auth + TLS + host/network policy | OR-T11/T12 |
-| GPU saturation | Active cap, measured queue, cancellation | OR-T08/T09/T10 |
-| Silent stream truncation | Terminal error/cancel event contract | OR-T13/T14 |
-| Incompatible release | Contract tests and version policy | OR-T15/T16 |
-| Unsafe deployment rollback | Documented known-good artifacts | OR-T17 |
+| T01, T02 | Shared contracts/decision readiness, repository preparation, CI and evidence | CAP-47, CAP-53, CAP-55, CAP-56 |
+| T03a, T03b | Safe backend/adapter and client diagnostics | CAP-51, CAP-57, CAP-61 |
+| T06, T10 | Provider regression, readiness and bounded admission | CAP-39, CAP-40, CAP-07, CAP-08 |
+| T11a, T11b | Target discovery and approved adapter integration | CAP-42, CAP-44, CAP-49, CAP-53 |
+| T14a, T14b | Evaluation protocol, measured capability and limits | CAP-37, CAP-45, CAP-46 |
+| T23 | Actual RISE model, isolation and GX10 capacity evidence | CAP-45, CAP-46, CAP-48, CAP-63 |
+| T24, T25 | Integrated regression and exact manual GUI acceptance | CAP-54, CAP-55, CAP-61 |
+| T26 | Runbook, deployment rehearsal and rollback | CAP-46, CAP-58, CAP-59, CAP-60 |
+| T27 | First release/pilot acceptance and evidence audit | CAP-53, CAP-54, CAP-55, CAP-59, CAP-60, CAP-63 |
 
----
+The Cards matrix remains authoritative: T02 follows T01 and D-18; T03b acceptance also needs T03a/T05. T10 follows T03a/b/T06; T14a follows T06, T14b follows T06/T14a. T11b requires T06/T09/T10/T11a and approved access. T23 requires full applicable policy/history, T10/T11b/T17/T18 and remote gates. T24 requires its full integration prerequisites; final T25 requires T05/T18/T22; T26 requires T09/T11b/T23; T27 requires T02/T24/T25/T26. No independent schedule or authorization is created here.
 
-## 9. Dependencies and cross-section boundaries
+## 6. Verification and acceptance
 
-| Section | Shared responsibility | Operational boundary |
-|---|---|---|
-| 01 — User Interface | Busy state, cancellation, status/error display | OR specifies diagnosis and behavior; UI owns rendering |
-| 02 — Workspace & Context | Local file access and sensitive context | OR must not log or bypass local file permissions |
-| 03 — Conversation & Memory | Privacy, persistence and session behavior | OR follows approved data retention; does not invent storage |
-| 04 — API & Communication | Streaming, request limits, error/timeout contracts | OR owns measurement, CI validation, load testing, runbooks |
-| 05 — Agent Orchestration | Bounded steps and action telemetry | OR observes limits without recording confidential reasoning or code |
-| 06 — Tools & Code Editing | Safe apply, approval and rollback semantics | OR tests/release controls; does not bypass approval |
-| 07 — Model & Inference | Provider health, performance, cancellation | OR benchmarks and diagnoses; provider owns inference implementation |
-| 08 — Security & Governance | Identity, TLS, secrets, audit, privacy policies | Section 08 defines policy; Section 09 verifies and operates it |
+| Verification focus | Expected evidence |
+|---|---|
+| O01/O02 — build and integration | Clean checkout, exact dependencies, normalized text review, safe artifacts, audit dispositions, passing and deliberately failing CI, protected MR and separate human reviewer |
+| O03 — diagnostics | All applicable L-01–09 scenarios, controlled delay/fault localization, correct correlation and measurements, zero prohibited disclosure with synthetic sentinels, bounded sink failure behavior |
+| O04/O05 — availability and reliability | Distinct liveness/readiness/busy, invalid configuration refusal, concurrent reservation/limit tests, cleanup at every exit, stable terminal state and separate real upstream-stop evidence |
+| O06 — actual model/capacity | Approved protocol/profile, raw scored results and observed GX10 measurements, cross-principal/project/session/run tests, recorded scoped decisions and applicable gates |
+| O07 — integrated regression/GUI | QG-01–08 and SI-01–SI-10 plus isolation, exact frozen contracts, all required CAP and G01–G11 variants, supported-platform evidence and justified skip reasons |
+| O08 — operations/release | Second-person deployment and rollback rehearsal with previous working chat, compatible versions, approved runbook, exact accepted snapshot and reviewed release decision or explicit NO-GO |
 
-**Avoid duplicate implementations:** request caps belong in the API/backend, while their validation and metrics belong to this plan. TLS/auth controls belong to Section 08, with Section 09 tracking deployment readiness and testing.
+Use the common Definition of Done and exact card-specific/appendix criteria; this table is a design-to-evidence map, not a substitute. Record actual commands, environment, outcomes, review and decision authority. Required absent/unrun checks remain UNVERIFIED and block affected acceptance. Existing recorded evidence retains its original scope. No test, build, deployment or approval is claimed by this document.
 
----
+## 7. Decisions and review constraints
 
-## 10. Owner decisions before a network pilot
+- D-01/D-02/D-04/D-05/D-16/D-21: actual model/runtime, topology, secure hops, classification, hardware/workers and conditional adapter choice remain subject to approved discovery and verification.
+- D-03/D-13: credential lifecycle and safe operational/audit fields, persistence, content policy, access, retention, rotation and deletion require applicable decisions. T07a resolves lifecycle/concurrency; T01 owns skew/replay. No persistence or content logging enabled here.
+- D-10/D-11: scoring/fallback and evaluated finite limits remain governed by T14 and approved profiles. D-15 queue target provisional; initial fail-fast preserved. D-14/G-PERSIST deferred.
+- D-17/D-18/D-19/D-23: platform support, runner/migration/artifact access, planned MIT licence and supported VS Code/accessibility need relevant evidence and approval. D-20 runtime model picker and CAP-62 monitoring infrastructure remain deferred.
+- D-22/D-24: bounded team implementation authorization and external developer-AI confidentiality permissions are distinct; current effective controls stay until accepted replacement. No disclosure, remote use, pilot or deployment permission granted by this document.
 
-| Decision | Why it matters | Default until decided |
-|---|---|---|
-| Backend location and network topology | Host bind and connectivity | Loopback-only |
-| Internal CA/TLS termination and trust distribution | Authenticated secure transport | No non-loopback deployment |
-| Identity system and approval flow | Token or SSO choice; per-user logging | No shared-server use |
-| Approved CI runner and artifact repository | Confidential code/build integrity | Local trusted builds only |
-| Authorized model and inference engine | GPU footprint and model operations | Existing local Ollama prototype |
-| Expected users and simultaneous requests | Concurrency and queue design | Bounded prototype behavior, no capacity promise |
-| Data classification and logs retention | Safe diagnostics | No prompt/body capture |
-| Operating systems and remote VS Code modes | Extension host file and loopback semantics | Validate each approved platform |
-| Operations owner and incident escalation | Who responds to failures | Pilot only with named owner |
-| Pilot success targets | SLIs/SLOs and go/no-go decision | Baseline first; no invented service-level targets |
+**Design decision:** ADOPT existing Python/TypeScript tests, approved GitLab CI, one structured diagnostics contract, bounded admission and rehearsed rollback as specified by the governing documents. Benefit: reproducible evidence, fault isolation and controlled releases without another operational platform. Trade-off: target-dependent measurements, privacy constraints and platform differences require explicit access and verification; simple instrumentation may leave some timings unknown. EVALUATE queueing, additional runtime instrumentation and optional infrastructure only when measured need and reviewed decisions justify them. AVOID speculative monitoring stacks, durable source queues, automatic deployment and duplicated status or evidence systems. AI Engineering Playbook and Technology Catalog principles support evaluation, safe observability, governance and rollback without adding product dependencies.
 
----
-
-## 11. Release and pilot readiness checklist
-
-### Engineering gate
-
-- [ ] Test commands and environments documented; actual test results recorded.
-- [ ] CI passes on the exact commit to be released.
-- [ ] Extension and Backend contract compatibility is verified.
-- [ ] Cancellation and streaming failure cases are exercised when those features exist.
-- [ ] Error codes and request IDs can be followed without leaking prompts.
-- [ ] Resource usage and overload behavior are measured on intended hardware.
-
-### Security gate
-
-- [ ] The owner approves the inference location, network endpoints and confidentiality rules under G-REMOTE; RISE approval is additional only for proposed RISE adoption.
-- [ ] Auth, TLS, trust/host policy and firewall rules are implemented and tested for non-loopback deployment.
-- [ ] Credentials are stored securely and absent from logs and artifacts.
-- [ ] File access remains controlled by the Extension and approval gates are enforced.
-- [ ] Audit/log retention and access rules are signed off.
-
-### Operations gate
-
-- [ ] Install/start/stop/rollback runbooks validated by someone else.
-- [ ] Readiness checks distinguish backend failure from inference failure.
-- [ ] A release version, changelog, known limitations and owner are recorded.
-- [ ] On-call or pilot support contact and incident escalation are defined.
-- [ ] The team has recorded explicit go/no-go approval.
-
-**Hard gate:** Missing authentication or encrypted transport blocks LAN exposure, regardless of other checklist results.
-
----
-
-## 12. Decision register
-
-| Proposal | Decision | Reason / condition |
-|---|---|---|
-| Run existing test suites and establish a baseline | **ADOPT** | Lowest-cost way to replace assumptions with evidence |
-| Minimal CI for Python and TypeScript | **ADOPT** | Prevents recurring regressions |
-| Privacy-safe structured logging and timings | **ADOPT** | Essential to diagnose pilot issues |
-| Distinct liveness and readiness | **ADOPT** | Avoid misleading “healthy” state |
-| Explicit active-request limit | **ADOPT** | Prevents uncontrolled overload |
-| Bounded fair queue | **EVALUATE** | Depends on user identity and measured GPU contention |
-| Internal TLS/auth deployment gates | **ADOPT** | Required before any network-accessible backend |
-| vLLM / GPU scheduling changes | **EVALUATE** | Only after provider and hardware benchmarks |
-| Prometheus/Grafana | **WATCH** | Useful with operational scale, not needed to start |
-| Kubernetes, microservices, message broker | **AVOID for now** | Adds complexity without a demonstrated requirement |
-| External hosted observability/telemetry | **AVOID** | Conflicts with the project’s local/confidential processing, no-cloud-AI and no code-bearing telemetry constraints |
-
----
-
-## 13. Suggested near-term work order
-
-**Historical near-term order:** retain the original OR-P0–OR-P9 sequence below as planning history. MS-00 and bounded C07/MS-01 are already closed; do not repeat or reopen them. Proposed team ordering is §18 with T02/T03/T10/T23/T24/T25/T26/T27, not this old streaming-first instruction. G01–G11 remain mandatory release checks, and any affected GUI checks must be repeated after relevant planned UI changes under T25/T27.
-
-Operations work should **support**, not displace, the near-term feature roadmap established in the architecture review:
-
-1. **OR-P0 / MS-00 baseline evidence: COMPLETE.** Reuse the recorded results; retain separate CI, supplementary reproducibility and operations gates.
-2. **OR-P1**: install a minimal CI gate on an owner-approved runner.
-3. Implement **streaming + cancellation** (Sections 01, 04, 07), with OR-P2 logging and OR-P7 failure tests included in that feature milestone where practical.
-4. **OR-P3 / OR-P4**: add useful readiness and a strict in-flight cap before large pilot usage.
-5. **OR-P5**: measure capacity and decide if the previously preferred enqueueing policy is actually warranted.
-6. **OR-P6**: perform deployment hardening when the owner defines the target network/identity requirements; RISE requirements apply only for proposed adoption; this gate cannot be postponed beyond first LAN exposure.
-7. **OR-P8 / OR-P9**: establish formal compatibility, release and handover procedures before a shared pilot.
-
-A larger monitoring system or elaborate queue should not be built until measured operational needs justify it.
-
----
-
-## 14. Definition of done for Section 09
-
-This section is **not** done merely because these paragraphs exist. It becomes complete for the defined pilot scope when:
-
-1. All relevant OR-P0–OR-P9 work packages are either verified as completed or explicitly deferred with approved rationale.
-2. The executed test and benchmark evidence can be reproduced by another engineer.
-3. A documented release can be deployed, diagnosed, and rolled back using a runbook.
-4. Security gates appropriate to the network topology are checked and approved.
-5. Privacy safeguards are confirmed by tests and review, not assumptions.
-6. Ownership, incident handling, and the expected service-level goals are clear.
-
-### Recommended immediate milestone
-
-**MS-00 baseline evidence is COMPLETE.** The original OR-P0 baseline component is closed following independent Claude PASS and owner approval. Any remaining OR-P0/operations work, CI or later feature needs separate authorization; do not repeat the baseline merely because this historical plan originally recommended it.
-
----
-
-## Appendix A — Evidence handling and update protocol
-
-When code changes, reviewers should update the current-state table with the exact commit and observed evidence. Use these labels consistently:
-
-- **Implemented (verified):** observed in source and confirmed by executed tests or controlled manual check.
-- **Implemented (static only):** source appears to provide the capability; runtime unverified.
-- **Partially implemented:** some paths exist but acceptance criteria are unmet.
-- **Not implemented:** no relevant capability found in reviewed scope.
-- **Unknown:** repository inspection, access, or test evidence is insufficient.
-- **Proposed:** design decision only, not an implementation claim.
-
-For test records, preserve execution commands, environment, commit ID, results, failures, and limitations. Never label a proposed milestone as completed until evidence exists.
-
-## Appendix B — Example privacy-safe operational event (illustrative, not current output)
-
-```json
-{
-  "timestamp": "2026-11-16T12:00:00Z",
-  "request_id": "example-request-id",
-  "component": "backend",
-  "operation": "chat",
-  "status": "error",
-  "error_code": "MODEL_UNAVAILABLE",
-  "duration_ms": 245,
-  "model_id": "approved-model-tag"
-}
-```
-
-**Excluded by design:** user prompt, code snippets, file paths, tokens, response body and full exception text.
-
-## Appendix C — Required links once adopted
-
-- `docs/ARCHITECTURE.md` — Current architecture (actual system)
-- `docs/LIMITATIONS.md` — Current known limitations
-- `docs/development-plan/04_API_COMMUNICATION.md` — API and streaming requirements
-- `docs/development-plan/07_MODEL_INFERENCE.md` — Inference/provider and performance requirements
-- `docs/development-plan/08_SECURITY_GOVERNANCE.md` — Security policy and deployment gates
-- `docs/development-plan/00_MASTER_PLAN.md` — Future consolidated roadmap
-
-**Document control:** Review this plan after the owner confirms infrastructure choices and after the first tested streaming/cancellation milestone. Until then, it remains a supporting plan under the owner-adopted Master Plan rather than evidence of completed operations.
+**Review status:** Newly authored from the three specified planning revisions, following Domain 01–08 format without using the superseded Domain 09 as design authority. No product changes, tests, builds, inference, fresh repository audit or independent acceptance were performed. Canonical paths, T01 acceptance, outstanding decisions, replacement Harness, exact GUI criteria and target access remain subject to reconciliation and verification. The three governing documents are unchanged.

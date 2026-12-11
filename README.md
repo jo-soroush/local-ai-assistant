@@ -1,24 +1,25 @@
-# RISE Local AI Coding Assistant (prototype)
+# RISE Local AI Coding Assistant
 
-This Local AI Coding Assistant began as an **independently developed, personally owned prototype**, distinct from the separate Personal AI Coding Agent project. The owner now requests planning for a RISE team of John, Sahar and Philip. That transition is documentation-only at this stage; organizational deployment, data permissions and ownership/IP decisions are not inferred. Existing names and codebase are retained.
+**Status (2026-12-11): working local prototype; proposed team development baseline pending acceptance.**
 
-The owner has final roadmap authority and has adopted the [Master Plan](docs/development-plan/00_MASTER_PLAN.md) as the working development roadmap. **CI is mandatory for V1 completion**; adoption does not authorize starting another milestone. RISE organizational requirements apply only if future RISE adoption is proposed.
+The current documented prototype has three parts: a **VS Code extension**, a **FastAPI backend**, and a local **Ollama model**, reached through a provider adapter. Its intended local configuration uses loopback HTTP only, with no cloud inference or external fallback. This is not a general network-isolation certification.
 
-The current prototype runs **entirely on your own Mac**. It has three parts:
+> **Prototype only — not production ready.** The current application is single-user and unauthenticated, without TLS. Keep both services on loopback; the current launch convention is not an enforced network boundary. Do not expose the prototype to a LAN or remote users, or use confidential data without the applicable permission. See [known limitations](docs/LIMITATIONS.md). The final RISE model, endpoint and target hardware/profile have not been accepted.
 
-- a **VS Code extension** (the chat window you use),
-- a **backend** (a small FastAPI program you start in a terminal),
-- **Ollama** (runs the AI model locally).
+## Team development baseline
 
-The application sends prompts and code only to the local backend and Ollama. There is no cloud inference or external fallback.
+The proposed development baseline consists of:
 
-> **Prototype only.** This is a learning prototype. It is **not production ready**. Any future proposal for RISE adoption or deployment would require separate organizational approval. It has no login or TLS transport encryption, and is meant for one developer on one machine. See [docs/LIMITATIONS.md](docs/LIMITATIONS.md). The owner has not selected a final model/server beyond the current local Ollama prototype; no RISE infrastructure is assumed.
+| Document | Purpose |
+|---|---|
+| [Master Plan v4](docs/development-plan/RISE_MASTER_PLAN_v4.md) | Product scope, architecture, dependencies, security gates and roadmap (RISE-MASTER-00). |
+| [Development Cards v3](docs/development-plan/RISE_DEVELOPMENT_CARDS_v3.md) | Technical work and acceptance criteria (RISE-DEVELOPMENT-CARDS-01). |
+| [Team API v3](docs/contracts/RISE_TEAM_API_V1_v3.md) | Shared interface and identity/tool contracts (RISE-TEAM-API-V1). |
+| [Engineering Harness](harness/README.md) | Development, review, evidence and integration controls. |
 
-## Team development planning — draft
+The 37 executable-card decomposition (35 first-release cards and two separately gated later cards, T29 Auto Mode and T30 Web Search) was accepted by the team as reported on 2026-12-10; seven parent IDs are aggregate-only. Exact-revision acceptance and an authorized baseline commit are still pending. All cards remain PLANNED; this README does not authorize implementation.
 
-The [Master Plan team revision](docs/development-plan/00_MASTER_PLAN.md#18-rise-team-delivery-revision--draft) contains the capability-to-card map, proposed backlog, dependencies and rotating assignments for John, Sahar and Philip. The owner reports that the latest independent Claude audit found the team baseline ready for owner acceptance, with FA-01–FA-17 resolved. It remains a **reviewed proposal — NOT OWNER-ACCEPTED**. All 30 team card IDs remain **PLANNED / NOT AUTHORIZED**; accepting the baseline would still require separate card authorization. Existing application behavior and C07/MS-01 closure are unchanged; G01–G11 remain outstanding below.
-
-Proposed work extends this codebase with an Extension Host Agent Engine, conversation/session management, protected model-driven tools and edit proposals with native Diff and explicit Apply/Reject/Undo. The backend would add authentication, project/tool authorization and resource limits behind model-independent provider capability contracts. Diagnostics, GitLab CI, actual RISE/GX10 integration, multi-user verification and release gates are planned, not implemented or deployment-approved. The [team API contract](docs/contracts/RISE_TEAM_API_V1.md) and [engineering harness](harness/README.md) define the proposed interfaces and governance; the RISE model/runtime and access remain undecided.
+The first release plans host-owned sessions/history and a bounded read-only Agent Engine, protected model-driven tools, and single-existing-file edit proposals with native Diff and explicit Apply/Reject/Undo. The backend plans individual authentication, project/tool policy, readiness, admission limits, safe diagnostics and provider-neutral model integration. GitLab CI, actual RISE/GX10 compatibility, multi-user isolation and release verification are also planned. None of these planned capabilities is claimed as implemented merely because its design exists. See the Master Plan and Cards for the exact scope and prerequisites.
 
 ## What it does
 - **Ask** a coding question in the **RISE Assistant** chat view and watch the local model’s reply stream into the view.
@@ -30,7 +31,7 @@ Proposed work extends this codebase with an Extension Host Agent Engine, convers
 It cannot edit files or run commands. There is no autonomous Agent Engine, model-driven tool calling, authentication, remote/multi-user mode or native Diff/Apply workflow. The model never chooses what to read; you do. The temporary visible chat log is not sent as multi-turn history or persisted.
 
 ```
-VS Code extension ──(HTTP, this Mac only)──▶ Backend (FastAPI) ──▶ LLM adapter ──▶ Ollama (this Mac only)
+VS Code extension ──(loopback HTTP)──▶ Backend (FastAPI) ──▶ LLM adapter ──▶ Ollama (local)
 ```
 Model-specific formats stay in the adapter. More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
@@ -38,17 +39,19 @@ Model-specific formats stay in the adapter. More detail: [docs/ARCHITECTURE.md](
 
 ## 1. Prerequisites
 
+Sections 1–10 describe the documented macOS setup. Windows onboarding is provisional and based on contributor-reported results; it is not a validated installation guide. Check the commands and version requirements against your checked-out revision.
+
 | You need | Version | Notes |
 |---|---|---|
-| macOS | — | The only system this has been run on. Windows and Linux are untested. |
+| macOS | — | Documented prototype setup. Windows has partial contributor-reported evidence; Linux remains unverified. |
 | [VS Code](https://code.visualstudio.com) | 1.141.0 or newer (below 2.0) | Required by the extension (`engines.vscode`). |
 | `code` command in your terminal | — | In VS Code: Command Palette → **Shell Command: Install 'code' command in PATH**. |
-| Python | 3.13 | Developed and tested with 3.13.12. Other versions have not been tried. |
-| Node.js and npm | Node 24 tested | Used only to build the extension. The minimum version has not been checked. |
+| Python | 3.13 | Documented macOS environment: 3.13.12. Philip reported Windows tests with Python 3.14; supported versions remain to be verified. |
+| Node.js and npm | Node 24 tested | Used to build and test the extension. Philip reported Node 26 on Windows; the minimum supported version has not been established. |
 | [Ollama](https://ollama.com) | recent | Runs the model. |
 | Free disk space | several GB | For the model download. |
 
-Internet is needed only for setup (cloning, installing packages, downloading the model). Once set up, the assistant works without sending anything outside your Mac.
+Setup may require network access for repository checkout, dependencies, packaging tools and model download. Use approved sources in authorized environments. Runtime inference is local, with no external AI fallback; this is not an offline certification of VS Code, dependencies or the operating system. Never automatically download models or switch to external inference if the configured model is unavailable.
 
 Check what you have:
 ```bash
@@ -59,7 +62,7 @@ git --version
 ```
 
 ## 2. Get the code
-Replace the placeholder with the repository URL your team gives you:
+Use the approved repository URL and source revision supplied by the team. GitLab migration is planned, not assumed complete. Replace the placeholder:
 ```bash
 git clone <REPOSITORY_URL> rise-local-ai-assistant
 cd rise-local-ai-assistant
@@ -67,7 +70,7 @@ cd rise-local-ai-assistant
 All commands below start from this folder (the **repository root**), unless stated otherwise.
 
 ## 3. Install Ollama and the model
-1. Install Ollama from [ollama.com](https://ollama.com), or with Homebrew: `brew install ollama`.
+1. If approved and not already installed, install Ollama from [ollama.com](https://ollama.com), or with Homebrew: `brew install ollama`. This is the documented local development provider, not a selected RISE deployment model.
 2. Start it. The Ollama app starts the server for you when opened. If you installed only the command line tool, run this in its own terminal window and leave it open:
    ```bash
    ollama serve
@@ -126,7 +129,7 @@ npm run compile
 npx --yes @vscode/vsce@3 package --no-dependencies --allow-missing-repository --no-rewrite-relative-links
 code --install-extension rise-local-ai-assistant-0.0.1.vsix --force
 ```
-The current `package.json` version is `0.0.1`, so this builds `rise-local-ai-assistant-0.0.1.vsix` and installs it in your normal VS Code. `--force` replaces an installed copy with the same version; the version alone does not identify the loaded code. If the package version changes, use the matching VSIX filename. (`vsce` is downloaded temporarily by `npx`; it is not a project dependency.)
+The documented prototype `package.json` version is `0.0.1`, so this builds `rise-local-ai-assistant-0.0.1.vsix` and installs it in your normal VS Code. `--force` replaces an installed copy with the same version; the version alone does not identify the loaded code. If the package version changes, use the matching VSIX filename. (`vsce` is downloaded temporarily by `npx`; it is not a project dependency.)
 
 `--no-rewrite-relative-links` allows packaging without a repository URL, but relative links in the packaged extension README may not work inside VS Code. The generated VSIX is currently a local build artifact; building it does not automatically commit it to Git.
 
@@ -173,13 +176,13 @@ The extension does not start Ollama or the backend for you. The extension stays 
 
 **Restart the backend.** Stop it as above, then run the start command from section 5 again. Do this after changing any `RISE_…` setting.
 
-**Update the installed extension.** First obtain the newer owner-approved source, for example by running `git pull` from the repository root when the working tree is clean and the configured branch/remote is the intended update source. Preserve local changes before updating. Then repeat the corrected [Section 6 build and packaging procedure](#6-build-and-install-the-extension-once-then-after-updates) from the repository root and run **Developer: Reload Window**. Rebuild and reinstall even when the package version is still `0.0.1`. If backend dependencies changed, repeat section 4's dependency installation in the existing environment, then restart the backend (section 5). The installed extension is a snapshot of the packaged code.
+**Update the installed extension.** First obtain the newer authorized source, for example by running `git pull` from the repository root when the working tree is clean and the configured branch/remote is the intended update source. Preserve local changes before updating. Then repeat the corrected [Section 6 build and packaging procedure](#6-build-and-install-the-extension-once-then-after-updates) from the repository root and run **Developer: Reload Window**. Rebuild and reinstall even when the package version is still `0.0.1`. If backend dependencies changed, repeat section 4's dependency installation in the existing environment, then restart the backend (section 5). The installed extension is a snapshot of the packaged code.
 
 **Uninstall the extension.**
 ```bash
 code --uninstall-extension local.rise-local-ai-assistant
 ```
-Then run **Developer: Reload Window**. To remove everything else, delete the cloned folder and (optionally) the model with `ollama rm qwen2.5-coder:7b`.
+Then run **Developer: Reload Window**. To remove the local checkout, first preserve all uncommitted and untracked work and any required recovery evidence. Remove the folder only when it is safe to do so. Optionally remove the local model with `ollama rm qwen2.5-coder:7b` if no other user or project needs it.
 
 ## 9. Troubleshooting
 
@@ -228,18 +231,56 @@ Defaults work without any changes.
 
 | Setting | Default | Where |
 |---|---|---|
-| `riseAssistant.backendUrl` | `http://127.0.0.1:8765` (http, this Mac only) | VS Code settings |
+| `riseAssistant.backendUrl` | `http://127.0.0.1:8765` (HTTP, local loopback only) | VS Code settings |
 | `riseAssistant.requestTimeoutMs` | `130000` (1000–180000) | VS Code settings |
 
 The extension timeout is an **inactivity budget** for streaming: it starts at the request and resets on complete accepted events, not partial bytes. A progressing stream has no fixed total deadline. Backend preparation and idle timeouts are separate; see [backend configuration](backend/README.md#configuration) for environment variables, model selection and token limits.
 
-Both component URLs must use `http` loopback addresses (127.0.0.1, localhost or ::1). Backend binding is a launch convention, not enforced by the application: always use section 5's loopback command. There is no authentication or TLS.
+In this prototype, both component URLs must use `http` loopback addresses (127.0.0.1, localhost or ::1). Backend binding is a launch convention, not enforced by the application: always use section 5's loopback command. There is no authentication or TLS.
+
+---
+
+## Windows onboarding — provisional
+
+Philip reported testing the existing application on Windows with Python 3.14, Node 26 and PowerShell. With Developer Mode enabled, 156/156 backend tests and 137/139 extension tests passed; the two remaining failures were reported as POSIX-specific test setups. Without Developer Mode, symlink permission errors and a suite-load failure were reported. These results have not established equivalent platform security or full Windows support.
+
+Local Ollama chat, selection context and model display reportedly worked after the model probe fix. F5 did not keep the Extension Development Host open; launching through the terminal reportedly worked. The exact successful terminal launch command and environment are not established in the supplied baseline, so no verified Windows F5 workaround is asserted here. Obtain Philip's reproducible procedure and verify it on the qualifying build rather than guessing a launch command or weakening symlink safeguards. Enable Developer Mode only if permitted by local/organizational policy.
+
+For an authorized Windows checkout, the following are **proposed PowerShell equivalents** of the documented backend setup (not newly executed or independently accepted Windows instructions). First confirm the interpreter and approved dependency sources; `py -3.14` assumes that Python 3.14 and the Python launcher are installed. If the team has selected a different supported interpreter, use that version instead.
+
+```powershell
+py -3.14 --version
+node --version
+npm --version
+code --version
+Set-Location backend
+py -3.14 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8765
+```
+
+Keep the backend running in its terminal. Use another terminal for health/model-info checks as in section 5 (on Windows, `curl.exe` avoids PowerShell alias ambiguity). Local Ollama must already be running with the approved model. The extension build commands in section 6 are candidates for the Windows workflow; verify the VSIX filename, installed identity, and actual F5/terminal procedure before claiming reproducibility. Do not silently skip failing platform-specific tests.
+
+From the repository root, proposed PowerShell test equivalents are:
+
+```powershell
+Push-Location backend
+.\.venv\Scripts\python.exe -m pytest -q
+Pop-Location
+Push-Location vscode-extension
+npm run typecheck
+npm test
+Pop-Location
+py -3.14 -B -m unittest discover -s harness/tests -v
+```
+
+Check each command's exit code independently before proceeding; a later successful command does not erase an earlier failure. The reported Windows results are product-test evidence only; Windows execution of the rebuilt Harness is not established by them. D-17, T04, T24 and T25 retain the applicable platform, security and GUI verification obligations. Linux remains unverified. See [verification §13](docs/VERIFICATION.md#13-team-development-baseline-reconciliation--2026-12-10) and Master Plan §§2.1 and 11.3.
 
 ---
 
 ## Developer section
 
-Only needed if you are changing the code. Everyday users should use the installed extension above.
+For authorized development and verification only. Everyday users should use the installed extension above. The proposed team Harness has passed technical review but is not yet activated. Follow the currently effective authorization controls.
 
 ### Run with F5 (Extension Development Host)
 Before the first development build, run `npm install` in `vscode-extension` as described in [section 6](#6-build-and-install-the-extension-once-then-after-updates). Then follow the [extension F5 workflow](vscode-extension/README.md#developer-notes). It opens the [sample workspace](dev-workspace/README.md); F5 runs the development copy even when a VSIX is installed.
@@ -249,28 +290,38 @@ From the repository root:
 ```bash
 (cd backend && .venv/bin/python -m pytest -q)
 (cd vscode-extension && npm run typecheck && npm test)
+python3 -B -m unittest discover -s harness/tests -v
+(cd harness && shasum -a 256 -c SHA256SUMS.txt)
 ```
 Some tests open local sockets. In a restricted sandbox that forbids this they fail with `EPERM`/`PermissionError`; run them in a normal terminal. Recorded baseline results: [docs/VERIFICATION.md](docs/VERIFICATION.md); streaming checks and their limits: [C07 evidence](docs/tasks/C07_EVIDENCE.md).
+
+The last reported independent final Harness audit (2026-12-11) verified 14/14 content hashes and 99/99 Harness tests, exit 0. This is a technical PASS for the reviewed Harness candidate, not a fresh product regression run, CI result, team acceptance or activation. The recorded product baseline is 156 Python and 139 TypeScript tests with successful typechecking as reported; actual results must be recorded for the tested snapshot. The optional JSON Evidence Checker is diagnostic only and is not an approval mechanism. See [Harness README](harness/README.md). GitLab CI and its approved runner configuration remain T02 work; no functioning pipeline is claimed.
+
+## Contributor inputs and evidence
+
+| Contribution | Evidence and integration boundary |
+|---|---|
+| Sahar — authentication/logging prototype | Separate `prototypeRiSE` commit `2f7e179`, tested against a loopback fake-model backend in an isolated environment. Six of seven original scenarios passed; Selected Code failed twice (saved and unsaved). Token issuance/valid-token HTTP checks and extension compilation also passed. This is reuse evidence, not proof of product authentication or security. |
+| Philip — Windows verification | Contributor-reported results described in Windows onboarding above. Remaining test/setup and GUI issues require qualifying platform evidence. |
+| Philip — model research | Four notebooks were reviewed as stored research results; v4 is the primary research baseline, v1–v3 historical. V4 Test 1 used 40 synthetic task runs on Kaggle T4. This is not actual RISE/GX10 or product acceptance evidence and does not select a final model. |
+
+T03 and T07 may reuse compatible authentication/logging components from Sahar's prototype only after the applicable contract, security/contribution review and card authorization. The agreed D-03 direction replaces the prototype admin HTTP interface with a local operator CLI; do not copy the admin route or key. The shared application's existing context safeguards remain authoritative; T04 addresses context protection parity. Philip's research informs T14a/T14b evaluation and finite-limit decisions; actual approved RISE evidence is still required. Separate deterministic/mock, real local-model and actual RISE-target evidence. Neither contributor's separate work is represented as already merged into this product. See [Master Plan v4](docs/development-plan/RISE_MASTER_PLAN_v4.md) §§2.1, 4 and 11 and [Verification §13](docs/VERIFICATION.md#13-team-development-baseline-reconciliation--2026-12-10).
 
 ## More
 - [backend/README.md](backend/README.md): API reference and error codes.
 - [vscode-extension/README.md](vscode-extension/README.md): extension features, context and file rules, developer notes.
-- [harness/README.md](harness/README.md): development workflow, independent review and owner gates.
+- [harness/README.md](harness/README.md): proposed development workflow, independent review, evidence and authorization gates (pending activation).
 - [dev-workspace/README.md](dev-workspace/README.md): short manual test.
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): component boundaries and request flow.
 - [docs/LIMITATIONS.md](docs/LIMITATIONS.md): known limitations and risks.
-- [Master Plan](docs/development-plan/00_MASTER_PLAN.md): owner-adopted working roadmap and separately gated later work.
+- [Verification](docs/VERIFICATION.md): historical results, contributor evidence and pending acceptance checks.
+- [Master Plan v4](docs/development-plan/RISE_MASTER_PLAN_v4.md), [Development Cards v3](docs/development-plan/RISE_DEVELOPMENT_CARDS_v3.md), [Team API v3](docs/contracts/RISE_TEAM_API_V1_v3.md): proposed governing baseline; exact-revision acceptance pending.
+- Technical domain documents in `docs/development-plan/` (01–09): UI, workspace context, conversation memory, API communication, agent orchestration, tools/code editing, model inference, security/governance and operations/reliability. Their source alignment and installed paths are subject to final integrated review.
 
 ## Pending Manual GUI Tests — G01–G11
 
-All eleven checks remain **UNVERIFIED** and mandatory before MS-11/V1 closure, any pilot or organizational deployment. MS-01 closure does not mark them completed.
+All eleven checks remain **UNVERIFIED** and mandatory before first-release closure (T25/T27, previously MS-11/V1), any pilot or organizational deployment. MS-01 closure does not mark them completed.
 
 Use the [authoritative G01–G11 checklist](docs/tasks/C07_CLOSURE_AMENDMENT_PROPOSED.md#exhaustive-pending-manual-gui-subchecks-in-the-inspected-records) for each check’s exact scope, and the [execution instructions, expected behavior and evidence-recording location](docs/VERIFICATION.md#12-pending-g01g11-manual-gui-execution) to run and report them. Full setup remains in this README; no GUI tests were performed for closure.
 
-Early GUI results are baseline evidence only. Repeat affected checks after the planned T05, T18 and T22 UI changes; [T25](docs/tasks/team/RISE-T25.md) and [T27](docs/tasks/team/RISE-T27.md) require applicable final-build evidence before pilot/release acceptance. Planned work cannot supply a PASS.
-
-## Milestone status
-
-**MS-00: COMPLETE (closed).** Independent Claude Code PASS and project-owner closure approval are recorded in [docs/VERIFICATION.md §5.10](docs/VERIFICATION.md). Its historical evidence and supplementary limitations remain unchanged.
-
-**C07/MS-01: CLOSED — Owner-approved, 2026-11-27.** The owner reports final independent Claude PASS and confirms every mandatory MS-01 criterion is satisfied under approved C07-REV-GUI-01, including the automated regression correction. This supersedes earlier BLOCKED/pending assessments; their original evidence remains historical. G01–G11 remain UNVERIFIED and mandatory before MS-11/V1 closure, any pilot or organizational deployment. MS-00 remains closed. The project remains personally owned, the Master Plan owner-adopted, and CI mandatory for V1. MS-02 and later development remain unauthorized. See [closure record](docs/VERIFICATION.md#11-c07ms-01-closure-2026-11-27).
+Early GUI results are baseline evidence only. Repeat affected checks after the planned T05, T18 and T22 UI changes; T25 and T27 in the [Development Cards v3](docs/development-plan/RISE_DEVELOPMENT_CARDS_v3.md) require applicable final-build evidence before pilot/release acceptance. Planned work cannot supply a PASS.
