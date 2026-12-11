@@ -305,6 +305,18 @@ The last reported independent final Harness audit (2026-12-11) verified 14/14 co
 | Philip — Windows verification | Contributor-reported results described in Windows onboarding above. Remaining test/setup and GUI issues require qualifying platform evidence. |
 | Philip — model research | Four notebooks were reviewed as stored research results; v4 is the primary research baseline, v1–v3 historical. V4 Test 1 used 40 synthetic task runs on Kaggle T4. This is not actual RISE/GX10 or product acceptance evidence and does not select a final model. |
 
+Sahar's reference source is available in
+[references/sahar-prototype/](references/sahar-prototype/).
+
+It is preserved for reuse in T03 and T07 and is not
+yet integrated into the main application.
+
+Philip's research notebooks are available in
+[references/philip-research/](references/philip-research/).
+All four versions are preserved, with v4 serving as the
+primary research baseline and v1–v3 retained for
+historical reference.
+
 T03 and T07 may reuse compatible authentication/logging components from Sahar's prototype only after the applicable contract, security/contribution review and card authorization. The agreed D-03 direction replaces the prototype admin HTTP interface with a local operator CLI; do not copy the admin route or key. The shared application's existing context safeguards remain authoritative; T04 addresses context protection parity. Philip's research informs T14a/T14b evaluation and finite-limit decisions; actual approved RISE evidence is still required. Separate deterministic/mock, real local-model and actual RISE-target evidence. Neither contributor's separate work is represented as already merged into this product. See [Master Plan v4](docs/development-plan/RISE_MASTER_PLAN_v4.md) §§2.1, 4 and 11 and [Verification §13](docs/VERIFICATION.md#13-team-development-baseline-reconciliation--2026-12-10).
 
 ## More

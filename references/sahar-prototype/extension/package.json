@@ -1,0 +1,16 @@
+{
+  "name": "local-assistant", "displayName": "Local Assistant (prototype)", "version": "0.0.1",
+  "engines": { "vscode": "^1.85.0" }, "main": "./out/extension.js",
+  "activationEvents": [],
+  "contributes": {
+    "commands": [
+      { "command": "localAssistant.open", "title": "Local Assistant: Open chat" },
+      { "command": "localAssistant.setToken", "title": "Local Assistant: Set token" }
+    ],
+    "configuration": { "properties": {
+      "localAssistant.backendUrl": { "type": "string", "default": "http://localhost:8765", "description": "Backend URL" }
+    } }
+  },
+  "scripts": { "compile": "tsc -p ./" },
+  "devDependencies": { "@types/vscode": "^1.85.0", "@types/node": "^20.0.0", "typescript": "^5.4.0" }
+}
