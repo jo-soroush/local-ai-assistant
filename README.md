@@ -242,39 +242,88 @@ In this prototype, both component URLs must use `http` loopback addresses (127.0
 
 ## Windows onboarding — provisional
 
-Philip reported testing the existing application on Windows with Python 3.14, Node 26 and PowerShell. With Developer Mode enabled, 156/156 backend tests and 137/139 extension tests passed; the two remaining failures were reported as POSIX-specific test setups. Without Developer Mode, symlink permission errors and a suite-load failure were reported. These results have not established equivalent platform security or full Windows support.
+This is the procedure Philip used on a personal Windows 11 machine (PowerShell, Python 3.14, Node 26, Ollama 0.40.21, model `qwen2.5-coder:7b`). It is contributor-reported, not independently verified, and does not establish full Windows support (D-17). Building and installing the VSIX on Windows has not been tested.
 
-Local Ollama chat, selection context and model display reportedly worked after the model probe fix. F5 did not keep the Extension Development Host open; launching through the terminal reportedly worked. The exact successful terminal launch command and environment are not established in the supplied baseline, so no verified Windows F5 workaround is asserted here. Obtain Philip's reproducible procedure and verify it on the qualifying build rather than guessing a launch command or weakening symlink safeguards. Enable Developer Mode only if permitted by local/organizational policy.
+### 1. One-time machine setup
 
-For an authorized Windows checkout, the following are **proposed PowerShell equivalents** of the documented backend setup (not newly executed or independently accepted Windows instructions). First confirm the interpreter and approved dependency sources; `py -3.14` assumes that Python 3.14 and the Python launcher are installed. If the team has selected a different supported interpreter, use that version instead.
+- Install Python, Node.js LTS, VS Code and Ollama. Check with `python --version`, `node --version`, `npm --version`, `code --version` and `ollama --version`.
+- If PowerShell blocks `npm`/`npx` scripts, Philip’s procedure uses this user-scoped setting:
 
 ```powershell
-py -3.14 --version
-node --version
-npm --version
-code --version
-Set-Location backend
-py -3.14 -m venv .venv
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+```
+
+- To run the full extension test suite, turn on **Developer Mode** (Windows 11: *Settings → System → Advanced → For developers*). Without it, Windows refuses to create the symlinks the tests use. Only enable it if your organization allows it. It is not needed to use the assistant.
+
+### 2. Open the right folder
+
+Open the repository root folder itself in VS Code (*File → Open Folder…*). Do not open a parent folder or a multi-root workspace: the launch configuration in `.vscode/` is only found when the repository root is the opened folder.
+
+### 3. Model
+
+```powershell
+ollama pull qwen2.5-coder:7b
+ollama list
+curl.exe http://127.0.0.1:11434/api/tags
+```
+
+Use `curl.exe`, not `curl`, because `curl` is an alias for another command in PowerShell.
+
+### 4. Backend
+
+```powershell
+cd backend
+python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8765
 ```
 
-Keep the backend running in its terminal. Use another terminal for health/model-info checks as in section 5 (on Windows, `curl.exe` avoids PowerShell alias ambiguity). Local Ollama must already be running with the approved model. The extension build commands in section 6 are candidates for the Windows workflow; verify the VSIX filename, installed identity, and actual F5/terminal procedure before claiming reproducibility. Do not silently skip failing platform-specific tests.
-
-From the repository root, proposed PowerShell test equivalents are:
+Starting uvicorn through `python -m` also works where application-control policies (such as AppLocker) block `.venv\Scripts\uvicorn.exe`. Keep this terminal open and check from a second terminal:
 
 ```powershell
-Push-Location backend
-.\.venv\Scripts\python.exe -m pytest -q
-Pop-Location
-Push-Location vscode-extension
-npm run typecheck
-npm test
-Pop-Location
-py -3.14 -B -m unittest discover -s harness/tests -v
+curl.exe http://127.0.0.1:8765/health
+curl.exe http://127.0.0.1:8765/v1/model-info
 ```
 
-Check each command's exit code independently before proceeding; a later successful command does not erase an earlier failure. The reported Windows results are product-test evidence only; Windows execution of the rebuilt Harness is not established by them. D-17, T04, T24 and T25 retain the applicable platform, security and GUI verification obligations. Linux remains unverified. See [verification §13](docs/VERIFICATION.md#13-team-development-baseline-reconciliation--2026-12-10) and Master Plan §§2.1 and 11.3.
+**Known issue with newer Ollama versions (until T06 is completed):** With Ollama 0.40.19 and 0.40.21, the backend's context-overflow check does not recognize the reported error message, and chat fails with "This Ollama server does not reject oversized prompts…". For local testing only, Philip temporarily changed the check in `backend/app/llm/ollama.py` (around line 215) from `if response.status_code == 400 and _OVERFLOW_RE.search(response.text):` to `if response.status_code == 400:`. This records Philip's original test procedure. **Project guidance:** Do not apply or commit this workaround because it weakens the overflow-rejection check. T06 covers the complete fix for all four overflow paths.
+
+### 5. Extension
+
+```powershell
+cd vscode-extension
+npm install
+npm run compile
+```
+
+### 6. Start the Extension Development Host
+
+On Philip's machine, F5 opened the Extension Development Host and closed it immediately, with an empty Debug Console. Starting it from a terminal in the repository root works:
+
+```powershell
+code --extensionDevelopmentPath="$PWD\vscode-extension" "$PWD\dev-workspace"
+```
+
+Open the RISE Assistant view in the new window, check that the model line shows the configured model, open `sample.py` and ask a question. After changing extension code, run `npm run compile` and reload the development window (Ctrl+R). Breakpoints are not available with this method.
+
+### 7. Tests
+
+```powershell
+cd backend
+.\.venv\Scripts\python.exe -m pytest -q
+cd ..\vscode-extension
+npm run typecheck
+npm test
+```
+
+Results reported by Philip:
+
+| Suite | Result |
+|---|---|
+| Backend (pytest) | 156/156 passed |
+| Extension, without Developer Mode | 88/96 passed; `workspace.test.js` failed at load (symlink EPERM), so its tests did not run |
+| Extension, with Developer Mode | 137/139 passed |
+
+The two remaining extension failures are POSIX-only test setups (renaming a file that is still open, and a FIFO). They should be skipped on Windows with a documented reason, keeping equivalent Windows security checks (T04). The Harness test suite has not been run on Windows. D-17, T04, T24 and T25 keep the platform, security and GUI verification obligations. See [verification §13](docs/VERIFICATION.md#13-team-development-baseline-reconciliation--2026-12-10) and Master Plan §§2.1 and 11.3.
 
 ---
 
